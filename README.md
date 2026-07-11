@@ -2,15 +2,18 @@
 
 ## Local development
 
-Start PostgreSQL with `docker compose up -d postgres`. Run the API health
-check with `uv run --directory apps/api pytest tests/api/test_health.py -q`.
+1. `docker compose up -d postgres`
+2. `uv run --directory apps/api alembic -c alembic.ini upgrade head`
+3. `uv run --directory apps/api python -m app.services.seed_rules`
+4. `uv run --directory apps/api uvicorn app.main:app --reload --port 8000`
+5. `pnpm --dir apps/web dev`
 
-Install web dependencies with `corepack pnpm install`, then run the web app
-with `corepack pnpm dev:web` at http://localhost:3000. Use
-`corepack pnpm lint:web` and `corepack pnpm build:web` for web quality checks.
+Use `corepack pnpm --dir apps/web dev` when pnpm is managed by Corepack. On
+Windows hosts that reserve port 3000, run
+`corepack pnpm --dir apps/web dev --hostname 127.0.0.1 --port 3200`.
 
-The runtime and API intentionally contain no grades, scores, GPA, or ranking
-fields or logic.
+The API stores only public rules. Student course inputs are analyzed in memory
+and are not persisted.
 
 南京农业大学个人课程规划助手，面向已经完成大类分流的学生。
 
@@ -21,7 +24,7 @@ fields or logic.
 - 已完成生态学（2024 级）与环境科学（2024 级）需求分析。
 - 已确认南京农业大学通识教育六类、8 门、10 学分规则。
 - 已完成 V1 产品需求与阶段一实施计划。
-- 正在建设项目基础和课程规则引擎。
+- 阶段一项目基础和课程规则引擎已完成。
 
 ## 文档
 
