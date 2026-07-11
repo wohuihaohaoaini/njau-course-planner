@@ -1,5 +1,17 @@
 # NJAU Course Planner
 
+## Local development
+
+Start PostgreSQL with `docker compose up -d postgres`. Run the API health
+check with `uv run --directory apps/api pytest tests/api/test_health.py -q`.
+
+Install web dependencies with `corepack pnpm install`, then run the web app
+with `corepack pnpm dev:web` at http://localhost:3000. Use
+`corepack pnpm lint:web` and `corepack pnpm build:web` for web quality checks.
+
+The runtime and API intentionally contain no grades, scores, GPA, or ranking
+fields or logic.
+
 南京农业大学个人课程规划助手，面向已经完成大类分流的学生。
 
 项目根据培养方案、已完成课程和本轮选课情况，帮助学生了解课程模块进度与下一学期需要关注的课程类别。它不连接教务系统账号，不代替学校正式选课或毕业审核，也不分析分数、绩点和排名。
