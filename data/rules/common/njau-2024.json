@@ -1,0 +1,152 @@
+{
+  "program_version_id": "njau-common-2024",
+  "rule_version": "2024-2025-1",
+  "requirements": [
+    {
+      "requirement_id": "general.literature",
+      "name": "文学艺术",
+      "minimum_credits": "2.0",
+      "minimum_courses": 2,
+      "recommendation_priority": 30,
+      "kind": "GENERAL_EDUCATION",
+      "counting_mode": "PRIMARY",
+      "included_in_scope": true,
+      "active_goals": [],
+      "source_document": "2024-2025 学年第一学期本科生选课说明",
+      "source_version": "2024-2025-1"
+    },
+    {
+      "requirement_id": "general.history",
+      "name": "历史研究",
+      "minimum_credits": "2.0",
+      "minimum_courses": 1,
+      "recommendation_priority": 10,
+      "kind": "GENERAL_EDUCATION",
+      "counting_mode": "PRIMARY",
+      "included_in_scope": true,
+      "active_goals": [],
+      "source_document": "2024-2025 学年第一学期本科生选课说明",
+      "source_version": "2024-2025-1"
+    },
+    {
+      "requirement_id": "general.foreign",
+      "name": "外国文化",
+      "minimum_credits": "1.0",
+      "minimum_courses": 1,
+      "recommendation_priority": 60,
+      "kind": "GENERAL_EDUCATION",
+      "counting_mode": "PRIMARY",
+      "included_in_scope": true,
+      "active_goals": [],
+      "source_document": "2024-2025 学年第一学期本科生选课说明",
+      "source_version": "2024-2025-1"
+    },
+    {
+      "requirement_id": "general.philosophy",
+      "name": "哲学方法",
+      "minimum_credits": "2.0",
+      "minimum_courses": 2,
+      "recommendation_priority": 20,
+      "kind": "GENERAL_EDUCATION",
+      "counting_mode": "PRIMARY",
+      "included_in_scope": true,
+      "active_goals": [],
+      "source_document": "2024-2025 学年第一学期本科生选课说明",
+      "source_version": "2024-2025-1"
+    },
+    {
+      "requirement_id": "general.social",
+      "name": "社会分析",
+      "minimum_credits": "1.0",
+      "minimum_courses": 1,
+      "recommendation_priority": 40,
+      "kind": "GENERAL_EDUCATION",
+      "counting_mode": "PRIMARY",
+      "included_in_scope": true,
+      "active_goals": [],
+      "source_document": "2024-2025 学年第一学期本科生选课说明",
+      "source_version": "2024-2025-1"
+    },
+    {
+      "requirement_id": "general.science",
+      "name": "科学探索",
+      "minimum_credits": "2.0",
+      "minimum_courses": 1,
+      "recommendation_priority": 50,
+      "kind": "GENERAL_EDUCATION",
+      "counting_mode": "PRIMARY",
+      "included_in_scope": true,
+      "active_goals": [],
+      "source_document": "2024-2025 学年第一学期本科生选课说明",
+      "source_version": "2024-2025-1"
+    }
+  ],
+  "catalog": [
+    {
+      "course_id": "njau.chinese-writing",
+      "course_code": null,
+      "name": "中文写作",
+      "credits": "1.0",
+      "aliases": [],
+      "primary_requirement_id": "general.literature",
+      "tag_requirement_ids": [],
+      "recommended_term": 1,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.jingju-appreciation",
+      "course_code": null,
+      "name": "京剧鉴赏",
+      "credits": "1.0",
+      "aliases": [],
+      "primary_requirement_id": "general.literature",
+      "tag_requirement_ids": [],
+      "recommended_term": null,
+      "selection_mode": "LOTTERY"
+    },
+    {
+      "course_id": "njau.people-and-society",
+      "course_code": null,
+      "name": "人与社会",
+      "credits": "1.0",
+      "aliases": [],
+      "primary_requirement_id": "general.social",
+      "tag_requirement_ids": [],
+      "recommended_term": null,
+      "selection_mode": "LOTTERY"
+    },
+    {
+      "course_id": "njau.system-science",
+      "course_code": null,
+      "name": "系统科学概论",
+      "credits": "1.0",
+      "aliases": [],
+      "primary_requirement_id": "general.philosophy",
+      "tag_requirement_ids": [],
+      "recommended_term": null,
+      "selection_mode": "LOTTERY"
+    },
+    {
+      "course_id": "njau.animal-husbandry-intro",
+      "course_code": null,
+      "name": "畜牧概论",
+      "credits": "2.0",
+      "aliases": [],
+      "primary_requirement_id": "general.science",
+      "tag_requirement_ids": [],
+      "recommended_term": null,
+      "selection_mode": "LOTTERY"
+    },
+    {
+      "course_id": "njau.british-american-culture",
+      "course_code": null,
+      "name": "英美文化",
+      "credits": "1.0",
+      "aliases": [],
+      "primary_requirement_id": "general.foreign",
+      "tag_requirement_ids": [],
+      "recommended_term": null,
+      "selection_mode": "LOTTERY"
+    }
+  ]
+}
