@@ -66,3 +66,18 @@ def test_unknown_program_returns_404() -> None:
     response = client.post("/api/v1/analysis/course-plan", json=invalid)
 
     assert response.status_code == 404
+
+
+def test_local_validation_page_origin_is_allowed() -> None:
+    response = client.options(
+        "/api/v1/analysis/course-plan",
+        headers={
+            "origin": "http://127.0.0.1:3200",
+            "access-control-request-method": "POST",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == (
+        "http://127.0.0.1:3200"
+    )

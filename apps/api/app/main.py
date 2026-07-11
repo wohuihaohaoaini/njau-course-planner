@@ -10,7 +10,10 @@ def create_app() -> FastAPI:
     application = FastAPI(title="NJAU Course Planner API", version="0.1.0")
     application.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://localhost:3000"],
+        allow_origins=[
+            "http://localhost:3000",
+            "http://127.0.0.1:3200",
+        ],
         allow_credentials=False,
         allow_methods=["GET", "POST"],
         allow_headers=["content-type"],
