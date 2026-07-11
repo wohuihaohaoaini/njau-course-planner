@@ -1,0 +1,180 @@
+from decimal import Decimal
+
+from app.domain.catalog import CatalogCourse
+from app.domain.contracts import (
+    AnalysisRequest,
+    AnalysisResponse,
+    Evidence,
+    RequirementProgress,
+    StudentCourseRecord,
+    UnresolvedCourse,
+)
+from app.domain.enums import (
+    AnalysisGoal,
+    Confidence,
+    CourseStatus,
+)
+from app.domain.matcher import match_course
+from app.domain.rules import RequirementRule, RuleSet
+
+
+COMPLETED = {CourseStatus.COMPLETED}
+STABLE_PROJECTED = {
+    CourseStatus.IN_PROGRESS,
+    CourseStatus.SELECTED_STABLE,
+    CourseStatus.AUTO_PRELOADED,
+}
+LOTTERY_PROJECTED = {CourseStatus.LOTTERY_PENDING}
+STATUS_PRIORITY = {
+    CourseStatus.UNRESOLVED: 0,
+    CourseStatus.NOT_SELECTED: 0,
+    CourseStatus.INCOMPLETE_MANUAL: 0,
+    CourseStatus.LOTTERY_PENDING: 1,
+    CourseStatus.IN_PROGRESS: 2,
+    CourseStatus.SELECTED_STABLE: 2,
+    CourseStatus.AUTO_PRELOADED: 2,
+    CourseStatus.COMPLETED: 3,
+}
+
+
+def active_for_goal(rule: RequirementRule, goal: AnalysisGoal) -> bool:
+    return not rule.active_goals or goal in rule.active_goals
+
+
+def non_negative(value: Decimal) -> Decimal:
+    return max(value, Decimal("0"))
+
+
+def analyze_progress(
+    request: AnalysisRequest,
+    rules: RuleSet,
+) -> AnalysisResponse:
+    catalog_by_id = {course.course_id: course for course in rules.catalog}
+    resolved: list[tuple[StudentCourseRecord, CatalogCourse]] = []
+    unresolved: list[UnresolvedCourse] = []
+
+    for record in request.courses:
+        match = match_course(record, rules.catalog)
+        if match.course_id is None:
+            unresolved.append(
+                UnresolvedCourse(
+                    record_id=record.record_id,
+                    course_name=record.course_name,
+                    reason=match.reason,
+                )
+            )
+            continue
+        resolved.append((record, catalog_by_id[match.course_id]))
+
+    best_by_course: dict[str, tuple[StudentCourseRecord, CatalogCourse]] = {}
+    for record, course in resolved:
+        current = best_by_course.get(course.course_id)
+        if (
+            current is None
+            or STATUS_PRIORITY[record.status]
+            > STATUS_PRIORITY[current[0].status]
+        ):
+            best_by_course[course.course_id] = (record, course)
+    resolved = list(best_by_course.values())
+
+    progress: list[RequirementProgress] = []
+    for rule in rules.requirements:
+        if not rule.included_in_scope or not active_for_goal(rule, request.goal):
+            continue
+
+        matching = [
+            (record, course)
+            for record, course in resolved
+            if rule.requirement_id
+            in {
+                course.primary_requirement_id,
+                *course.tag_requirement_ids,
+            }
+        ]
+
+        completed_records = [
+            record for record, _course in matching if record.status in COMPLETED
+        ]
+        stable_records = [
+            record
+            for record, _course in matching
+            if record.status in STABLE_PROJECTED
+        ]
+        lottery_records = [
+            record
+            for record, _course in matching
+            if record.status in LOTTERY_PROJECTED
+        ]
+
+        completed_credits = sum(
+            (record.credits for record in completed_records), Decimal("0")
+        )
+        stable_credits = sum(
+            (record.credits for record in stable_records), Decimal("0")
+        )
+        lottery_credits = sum(
+            (record.credits for record in lottery_records), Decimal("0")
+        )
+
+        progress.append(
+            RequirementProgress(
+                requirement_id=rule.requirement_id,
+                name=rule.name,
+                required_credits=rule.minimum_credits,
+                required_courses=rule.minimum_courses,
+                completed_credits=completed_credits,
+                completed_courses=len(completed_records),
+                stable_projected_credits=stable_credits,
+                stable_projected_courses=len(stable_records),
+                lottery_projected_credits=lottery_credits,
+                lottery_projected_courses=len(lottery_records),
+                missing_credits=non_negative(
+                    rule.minimum_credits - completed_credits
+                ),
+                missing_courses=max(
+                    rule.minimum_courses - len(completed_records), 0
+                ),
+                remaining_after_stable_credits=non_negative(
+                    rule.minimum_credits - completed_credits - stable_credits
+                ),
+                remaining_after_stable_courses=max(
+                    rule.minimum_courses
+                    - len(completed_records)
+                    - len(stable_records),
+                    0,
+                ),
+                remaining_if_lottery_wins_credits=non_negative(
+                    rule.minimum_credits
+                    - completed_credits
+                    - stable_credits
+                    - lottery_credits
+                ),
+                remaining_if_lottery_wins_courses=max(
+                    rule.minimum_courses
+                    - len(completed_records)
+                    - len(stable_records)
+                    - len(lottery_records),
+                    0,
+                ),
+                confidence=Confidence.HIGH,
+                evidence=[
+                    Evidence(
+                        source_document=rule.source_document,
+                        source_version=rule.source_version,
+                        rule_id=rule.requirement_id,
+                        explanation=(
+                            f"要求 {rule.minimum_courses} 门、"
+                            f"{rule.minimum_credits} 学分"
+                        ),
+                    )
+                ],
+            )
+        )
+
+    return AnalysisResponse(
+        program_version_id=request.program_version_id,
+        rule_version=rules.rule_version,
+        progress=progress,
+        recommendations=[],
+        unresolved_courses=unresolved,
+    )
