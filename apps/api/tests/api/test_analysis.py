@@ -1,0 +1,68 @@
+from fastapi.testclient import TestClient
+from sqlalchemy import func, select
+
+from app.db.base import Base
+from app.db.session import SessionFactory
+from app.main import app
+
+
+client = TestClient(app)
+
+
+def public_row_counts() -> dict[str, int]:
+    with SessionFactory() as session:
+        return {
+            table.name: session.scalar(select(func.count()).select_from(table))
+            for table in Base.metadata.sorted_tables
+        }
+
+
+def payload() -> dict[str, object]:
+    return {
+        "program_version_id": "ecology-2024",
+        "goal": "NORMAL",
+        "current_academic_year": "2025-2026",
+        "current_term": 2,
+        "courses": [
+            {
+                "record_id": "1",
+                "course_name": "中文写作",
+                "credits": "1.0",
+                "academic_year": "2024-2025",
+                "term": 1,
+                "source_attribute": "选修",
+                "source_system": "文学艺术",
+                "status": "COMPLETED",
+            }
+        ],
+    }
+
+
+def test_analysis_returns_versioned_evidence_without_database_writes() -> None:
+    before = public_row_counts()
+    response = client.post("/api/v1/analysis/course-plan", json=payload())
+    after = public_row_counts()
+
+    assert response.status_code == 200
+    assert response.json()["program_version_id"] == "ecology-2024"
+    assert all(item["evidence"] for item in response.json()["progress"])
+    assert before == after
+
+
+def test_analysis_rejects_grade_field() -> None:
+    invalid = payload()
+    invalid["courses"][0]["grade"] = 90
+
+    response = client.post("/api/v1/analysis/course-plan", json=invalid)
+
+    assert response.status_code == 422
+    assert "grade" in response.text
+
+
+def test_unknown_program_returns_404() -> None:
+    invalid = payload()
+    invalid["program_version_id"] = "missing-program"
+
+    response = client.post("/api/v1/analysis/course-plan", json=invalid)
+
+    assert response.status_code == 404
