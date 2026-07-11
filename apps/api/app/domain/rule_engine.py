@@ -15,6 +15,7 @@ from app.domain.enums import (
     CourseStatus,
 )
 from app.domain.matcher import match_course
+from app.domain.planner import build_recommendations
 from app.domain.rules import RequirementRule, RuleSet
 
 
@@ -171,10 +172,11 @@ def analyze_progress(
             )
         )
 
+    recommendations = build_recommendations(request, rules, progress)
     return AnalysisResponse(
         program_version_id=request.program_version_id,
         rule_version=rules.rule_version,
         progress=progress,
-        recommendations=[],
+        recommendations=recommendations,
         unresolved_courses=unresolved,
     )
