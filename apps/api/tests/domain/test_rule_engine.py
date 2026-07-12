@@ -222,6 +222,22 @@ def test_same_canonical_course_is_counted_once() -> None:
     assert literature.completed_courses == 1
 
 
+def test_inflated_confirmed_credits_do_not_contribute_to_progress() -> None:
+    inflated = completed("writing-confirmed", "submitted name", "2.0").model_copy(
+        update={"confirmed_course_id": "c-writing"}
+    )
+
+    result = analyze_progress(request([inflated]), RULES)
+    literature = next(
+        item
+        for item in result.progress
+        if item.requirement_id == "general.literature"
+    )
+
+    assert literature.completed_credits == Decimal("0")
+    assert result.unresolved_courses[0].record_id == "writing-confirmed"
+
+
 def test_course_uses_one_primary_module_and_can_update_one_tag() -> None:
     tagged_rule = RequirementRule(
         requirement_id="tag.innovation",

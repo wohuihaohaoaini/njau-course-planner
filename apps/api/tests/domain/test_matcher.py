@@ -54,6 +54,110 @@ def test_code_match_has_high_confidence() -> None:
     assert result.method == "COURSE_CODE"
 
 
+def test_confirmed_id_with_inflated_credits_is_unresolved() -> None:
+    result = match_course(
+        record("submitted name", "2.0").model_copy(
+            update={"confirmed_course_id": "njau.chinese-writing"}
+        ),
+        CATALOG,
+    )
+
+    assert result.course_id is None
+    assert result.confidence is Confidence.NEEDS_CONFIRMATION
+    assert "credits" in result.reason
+
+
+def test_code_with_inflated_credits_is_unresolved() -> None:
+    result = match_course(record("submitted name", "2.0", "GE1001"), CATALOG)
+
+    assert result.course_id is None
+    assert result.confidence is Confidence.NEEDS_CONFIRMATION
+    assert "credits" in result.reason
+
+
+def test_duplicate_course_codes_are_unresolved() -> None:
+    catalog = [
+        CatalogCourse(
+            course_id="duplicate-code-first",
+            course_code="DUP100",
+            name="First course",
+            credits=Decimal("1.0"),
+            aliases=[],
+            primary_requirement_id="general.literature",
+            tag_requirement_ids=[],
+        ),
+        CatalogCourse(
+            course_id="duplicate-code-second",
+            course_code="DUP100",
+            name="Second course",
+            credits=Decimal("1.0"),
+            aliases=[],
+            primary_requirement_id="general.literature",
+            tag_requirement_ids=[],
+        ),
+    ]
+
+    result = match_course(record("submitted name", "1.0", "DUP100"), catalog)
+
+    assert result.course_id is None
+    assert result.method == "UNRESOLVED"
+    assert "Multiple catalog courses" in result.reason
+
+
+def test_duplicate_normalized_names_are_unresolved() -> None:
+    catalog = [
+        CatalogCourse(
+            course_id="duplicate-name-first",
+            name="Duplicate course",
+            credits=Decimal("1.0"),
+            aliases=[],
+            primary_requirement_id="general.literature",
+            tag_requirement_ids=[],
+        ),
+        CatalogCourse(
+            course_id="duplicate-name-second",
+            name="Duplicate course",
+            credits=Decimal("1.0"),
+            aliases=[],
+            primary_requirement_id="general.literature",
+            tag_requirement_ids=[],
+        ),
+    ]
+
+    result = match_course(record("Duplicate course", "1.0"), catalog)
+
+    assert result.course_id is None
+    assert result.method == "UNRESOLVED"
+    assert "Multiple catalog courses" in result.reason
+
+
+def test_duplicate_aliases_are_unresolved() -> None:
+    catalog = [
+        CatalogCourse(
+            course_id="duplicate-alias-first",
+            name="First course",
+            credits=Decimal("1.0"),
+            aliases=["Shared alias"],
+            primary_requirement_id="general.literature",
+            tag_requirement_ids=[],
+        ),
+        CatalogCourse(
+            course_id="duplicate-alias-second",
+            name="Second course",
+            credits=Decimal("1.0"),
+            aliases=["Shared alias"],
+            primary_requirement_id="general.literature",
+            tag_requirement_ids=[],
+        ),
+    ]
+
+    result = match_course(record("Shared alias", "1.0"), catalog)
+
+    assert result.course_id is None
+    assert result.method == "UNRESOLVED"
+    assert "Multiple catalog courses" in result.reason
+
+
 def test_name_and_credit_match_without_course_code() -> None:
     result = match_course(record("普通生态学I(个体、种群)", "2.0"), CATALOG)
 

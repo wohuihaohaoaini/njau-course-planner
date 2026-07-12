@@ -106,28 +106,29 @@ def analyze_progress(
             if course_counts_toward_rule(course, rule)
         ]
 
-        completed_records = [
-            record for record, _course in matching if record.status in COMPLETED
+        completed_courses = [
+            course for record, course in matching if record.status in COMPLETED
         ]
-        stable_records = [
-            record
-            for record, _course in matching
+        stable_courses = [
+            course
+            for record, course in matching
             if record.status in STABLE_PROJECTED
         ]
-        lottery_records = [
-            record
-            for record, _course in matching
+        lottery_courses = [
+            course
+            for record, course in matching
             if record.status in LOTTERY_PROJECTED
         ]
 
+        # A resolved catalog course is authoritative for credit totals.
         completed_credits = sum(
-            (record.credits for record in completed_records), Decimal("0")
+            (course.credits for course in completed_courses), Decimal("0")
         )
         stable_credits = sum(
-            (record.credits for record in stable_records), Decimal("0")
+            (course.credits for course in stable_courses), Decimal("0")
         )
         lottery_credits = sum(
-            (record.credits for record in lottery_records), Decimal("0")
+            (course.credits for course in lottery_courses), Decimal("0")
         )
 
         progress.append(
@@ -137,24 +138,24 @@ def analyze_progress(
                 required_credits=rule.minimum_credits,
                 required_courses=rule.minimum_courses,
                 completed_credits=completed_credits,
-                completed_courses=len(completed_records),
+                completed_courses=len(completed_courses),
                 stable_projected_credits=stable_credits,
-                stable_projected_courses=len(stable_records),
+                stable_projected_courses=len(stable_courses),
                 lottery_projected_credits=lottery_credits,
-                lottery_projected_courses=len(lottery_records),
+                lottery_projected_courses=len(lottery_courses),
                 missing_credits=non_negative(
                     rule.minimum_credits - completed_credits
                 ),
                 missing_courses=max(
-                    rule.minimum_courses - len(completed_records), 0
+                    rule.minimum_courses - len(completed_courses), 0
                 ),
                 remaining_after_stable_credits=non_negative(
                     rule.minimum_credits - completed_credits - stable_credits
                 ),
                 remaining_after_stable_courses=max(
                     rule.minimum_courses
-                    - len(completed_records)
-                    - len(stable_records),
+                    - len(completed_courses)
+                    - len(stable_courses),
                     0,
                 ),
                 remaining_if_lottery_wins_credits=non_negative(
@@ -165,9 +166,9 @@ def analyze_progress(
                 ),
                 remaining_if_lottery_wins_courses=max(
                     rule.minimum_courses
-                    - len(completed_records)
-                    - len(stable_records)
-                    - len(lottery_records),
+                    - len(completed_courses)
+                    - len(stable_courses)
+                    - len(lottery_courses),
                     0,
                 ),
                 confidence=Confidence.HIGH,

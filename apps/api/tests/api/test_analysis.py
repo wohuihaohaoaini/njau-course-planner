@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
@@ -57,6 +59,30 @@ def test_analysis_rejects_grade_field() -> None:
 
     assert response.status_code == 422
     assert "grade" in response.text
+
+
+def test_analysis_rejects_inflated_confirmed_catalog_credits() -> None:
+    invalid = payload()
+    invalid["courses"][0]["credits"] = "30.0"
+    invalid["courses"][0]["confirmed_course_id"] = "njau.chinese-writing"
+
+    response = client.post("/api/v1/analysis/course-plan", json=invalid)
+
+    assert response.status_code == 200
+    body = response.json()
+    literature = next(
+        item
+        for item in body["progress"]
+        if item["requirement_id"] == "general.literature"
+    )
+    assert Decimal(literature["completed_credits"]) == Decimal("0")
+    assert body["unresolved_courses"] == [
+        {
+            "record_id": "1",
+            "course_name": "中文写作",
+            "reason": "Submitted credits do not match the confirmed catalog course.",
+        }
+    ]
 
 
 def test_unknown_program_returns_404() -> None:

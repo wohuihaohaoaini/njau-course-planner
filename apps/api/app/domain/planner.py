@@ -27,6 +27,12 @@ def build_recommendations(
     progress: list[RequirementProgress],
 ) -> list[Recommendation]:
     rule_by_id = {rule.requirement_id: rule for rule in rules.requirements}
+    total_limit_reached = (
+        request.limits is not None
+        and request.limits.maximum_total_credits is not None
+        and request.limits.current_selected_credits
+        >= request.limits.maximum_total_credits
+    )
     limit_reached = (
         request.limits is not None
         and request.limits.maximum_general_education_credits is not None
@@ -42,7 +48,13 @@ def build_recommendations(
         if rule.kind is RequirementKind.PRACTICE_EXCLUDED:
             continue
 
-        if (
+        if total_limit_reached:
+            action = "DEFER_TO_LATER_TERM"
+            reason = (
+                "Current selected credits have reached the total hard limit; "
+                "defer this requirement to a later term."
+            )
+        elif (
             rule.kind is RequirementKind.GENERAL_EDUCATION
             and item.lottery_projected_credits > Decimal("0")
         ):
