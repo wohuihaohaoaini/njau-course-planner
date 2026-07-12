@@ -125,6 +125,10 @@ class ParsedOfferingCandidate(StrictModel):
 class ParsedRequirementCandidate(StrictModel):
     requirement_name: str = Field(min_length=1)
     required_credit: CreditValue
+    required_course_count: int = Field(ge=0)
+    mandatory_course_names: list[Annotated[str, Field(min_length=1)]] = Field(
+        default_factory=list
+    )
     confidence: CandidateConfidence
     evidence: SourceEvidence
 

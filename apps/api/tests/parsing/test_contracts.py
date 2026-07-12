@@ -256,6 +256,7 @@ def test_document_parse_result_contains_only_public_parse_outputs() -> None:
                 required_credit=CreditValue(
                     value=Decimal("2.0"), counted=True, original="2"
                 ),
+                required_course_count=1,
                 confidence=CandidateConfidence.HIGH,
                 evidence=evidence,
             )
