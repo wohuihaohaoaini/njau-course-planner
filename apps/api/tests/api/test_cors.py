@@ -1,7 +1,25 @@
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 from app.core.config import Settings
 from app.main import create_app
+
+
+API_ROOT = Path(__file__).parents[2]
+
+
+def test_default_cors_origins_are_local_only() -> None:
+    assert Settings().cors_origins == [
+        "http://localhost:3000",
+        "http://127.0.0.1:3200",
+    ]
+
+
+def test_settings_load_the_documented_api_env_file() -> None:
+    assert Path(Settings.model_config["env_file"]).resolve() == (
+        API_ROOT / ".env"
+    ).resolve()
 
 
 def test_configured_production_origin_is_allowed() -> None:
