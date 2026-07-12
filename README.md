@@ -2,15 +2,61 @@
 
 ## Local development
 
-1. `docker compose up -d postgres`
-2. `uv run --directory apps/api alembic -c alembic.ini upgrade head`
-3. `uv run --directory apps/api python -m app.services.seed_rules`
-4. `uv run --directory apps/api uvicorn app.main:app --reload --port 8000`
-5. `pnpm --dir apps/web dev`
+From a clean checkout, install the locked Python and Node dependencies from
+the repository root:
 
-Use `corepack pnpm --dir apps/web dev` when pnpm is managed by Corepack. On
-Windows hosts that reserve port 3000, run
-`corepack pnpm --dir apps/web dev --hostname 127.0.0.1 --port 3200`.
+```powershell
+uv sync --directory apps/api --locked --all-groups
+corepack pnpm install --frozen-lockfile
+```
+
+Start PostgreSQL, migrate the public schema, and seed the public rule data:
+
+```powershell
+docker compose up -d postgres
+docker compose ps postgres
+uv run --directory apps/api alembic -c alembic.ini upgrade head
+uv run --directory apps/api python -m app.services.seed_rules
+```
+
+`docker compose ps postgres` should show a healthy service before starting the
+API. The seed command is idempotent and may be run again after rule-data
+changes.
+
+The web client defaults to `http://localhost:8000` when
+`NEXT_PUBLIC_API_BASE_URL` is unset. To configure it explicitly, copy
+`apps/web/.env.example` to `apps/web/.env.local` and set, for local
+development:
+
+```powershell
+Copy-Item apps/web/.env.example apps/web/.env.local
+```
+
+Set `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000` in
+`apps/web/.env.local` for local development.
+
+Run the API and web development servers in separate terminals:
+
+In the first terminal, start the API:
+
+```powershell
+uv run --directory apps/api uvicorn app.main:app --reload --port 8000
+```
+
+In a second terminal, start the web client:
+
+```powershell
+corepack pnpm --dir apps/web dev
+```
+
+On Windows hosts where port 3000 is unavailable, start the web terminal with:
+
+```powershell
+corepack pnpm --dir apps/web dev --hostname 127.0.0.1 --port 3200
+```
+
+The API permits the `http://127.0.0.1:3200` development origin for this
+fallback.
 
 The API stores only public rules. Student course inputs are analyzed in memory
 and are not persisted.
