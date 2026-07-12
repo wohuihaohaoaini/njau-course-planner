@@ -40,6 +40,13 @@ class CandidateConfidence(StrEnum):
     LOW = "LOW"
 
 
+class OfferingProfile(StrEnum):
+    GENERAL_EDUCATION_CORE = "GENERAL_EDUCATION_CORE"
+    CULTURAL_QUALITY_ELECTIVE = "CULTURAL_QUALITY_ELECTIVE"
+    PROFESSOR_OPEN_RESEARCH = "PROFESSOR_OPEN_RESEARCH"
+    OTHER_MAJOR_RECOMMENDED_ELECTIVE = "OTHER_MAJOR_RECOMMENDED_ELECTIVE"
+
+
 class CreditValue(StrictModel):
     value: Decimal = Field(ge=0)
     counted: bool
@@ -92,9 +99,14 @@ class ParsedCourseCandidate(StrictModel):
 
 
 class ParsedOfferingCandidate(StrictModel):
+    profile: OfferingProfile
     course_code: str | None = Field(default=None, min_length=1)
     course_name: str = Field(min_length=1)
-    credit: CreditValue
+    section_number: str | None = Field(default=None, min_length=1)
+    credit: CreditValue | None = None
+    teacher: str | None = Field(default=None, min_length=1)
+    campus: str | None = Field(default=None, min_length=1)
+    category: str | None = Field(default=None, min_length=1)
     confidence: CandidateConfidence
     evidence: SourceEvidence
 

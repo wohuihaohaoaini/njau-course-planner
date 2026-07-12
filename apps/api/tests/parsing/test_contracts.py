@@ -9,6 +9,7 @@ from app.parsing.contracts import (
     DocumentFormat,
     DocumentKind,
     DocumentParseResult,
+    OfferingProfile,
     ParseWarning,
     ParsedCourseCandidate,
     ParsedOfferingCandidate,
@@ -210,6 +211,7 @@ def test_document_parse_result_contains_only_public_parse_outputs() -> None:
         course_candidates=[ParsedCourseCandidate.model_validate(valid_course_payload())],
         offering_candidates=[
             ParsedOfferingCandidate(
+                profile=OfferingProfile.GENERAL_EDUCATION_CORE,
                 course_code="MATH101",
                 course_name="Calculus",
                 credit=CreditValue(value=Decimal("2.0"), counted=True, original="2"),
@@ -233,3 +235,44 @@ def test_document_parse_result_contains_only_public_parse_outputs() -> None:
     assert result.detected_kind is DocumentKind.CURRICULUM
     assert result.detected_format is DocumentFormat.DOCX
     assert result.course_candidates[0].credit.value == Decimal("2.0")
+
+
+def test_offering_candidate_preserves_public_listing_metadata() -> None:
+    evidence = valid_source_evidence().model_copy(
+        update={"sheet_name": "Offerings", "row_number": 12}
+    )
+
+    candidate = ParsedOfferingCandidate(
+        profile=OfferingProfile.GENERAL_EDUCATION_CORE,
+        course_code="BIOL1001C",
+        course_name="Life Sciences Overview",
+        section_number="2",
+        credit=CreditValue(value=Decimal("2"), counted=True, original="2"),
+        teacher="Teacher A",
+        campus="West Campus",
+        category="Scientific Exploration",
+        confidence=CandidateConfidence.HIGH,
+        evidence=evidence,
+    )
+
+    assert candidate.profile is OfferingProfile.GENERAL_EDUCATION_CORE
+    assert candidate.section_number == "2"
+    assert candidate.teacher == "Teacher A"
+    assert candidate.campus == "West Campus"
+    assert candidate.category == "Scientific Exploration"
+
+
+def test_offering_candidate_rejects_unknown_profile() -> None:
+    with pytest.raises(ValidationError):
+        ParsedOfferingCandidate(
+            profile="UNLISTED",
+            course_code="BIOL1001C",
+            course_name="Life Sciences Overview",
+            section_number=None,
+            credit=None,
+            teacher=None,
+            campus=None,
+            category=None,
+            confidence=CandidateConfidence.HIGH,
+            evidence=valid_source_evidence(),
+        )
