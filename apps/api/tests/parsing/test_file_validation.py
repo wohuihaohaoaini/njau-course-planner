@@ -6,6 +6,7 @@ from io import BytesIO
 from zipfile import ZipFile
 
 import pytest
+import xlwt
 from starlette.datastructures import Headers, UploadFile
 
 from app.parsing.contracts import DocumentFormat
@@ -23,6 +24,15 @@ def make_zip(*members: str) -> bytes:
     return stream.getvalue()
 
 
+def make_xls() -> bytes:
+    stream = BytesIO()
+    workbook = xlwt.Workbook()
+    worksheet = workbook.add_sheet("Courses")
+    worksheet.write(0, 0, "CS101")
+    workbook.save(stream)
+    return stream.getvalue()
+
+
 def make_upload(name: str, content: bytes, content_type: str) -> UploadFile:
     return UploadFile(
         file=BytesIO(content),
@@ -31,8 +41,8 @@ def make_upload(name: str, content: bytes, content_type: str) -> UploadFile:
     )
 
 
-def validate(upload: UploadFile):
-    return asyncio.run(read_validated_upload(upload))
+def validate(upload: UploadFile, maximum_bytes: int = MAXIMUM_BYTES):
+    return asyncio.run(read_validated_upload(upload, maximum_bytes))
 
 
 class ReadTrackingBytesIO(BytesIO):
@@ -63,7 +73,7 @@ class ReadTrackingBytesIO(BytesIO):
         (
             "legacy.xls",
             "application/vnd.ms-excel",
-            b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1legacy workbook",
+            make_xls(),
             DocumentFormat.XLS,
         ),
         ("handbook.pdf", "application/pdf", b"%PDF-1.7\ncontent", DocumentFormat.PDF),
@@ -111,6 +121,22 @@ def test_rejects_a_file_larger_than_the_size_limit_and_closes_it() -> None:
     assert upload.file.closed
 
 
+def test_hard_limit_rejects_larger_upload_when_caller_relaxes_limit() -> None:
+    stream = ReadTrackingBytesIO(b"%PDF" + (b"0" * (MAXIMUM_BYTES - 3)))
+    upload = UploadFile(
+        file=stream,
+        filename="oversized.pdf",
+        headers=Headers({"content-type": "application/pdf"}),
+    )
+
+    with pytest.raises(DocumentValidationError) as error:
+        validate(upload, MAXIMUM_BYTES + 1)
+
+    assert error.value.code == "FILE_TOO_LARGE"
+    assert stream.read_sizes == [MAXIMUM_BYTES + 1]
+    assert upload.file.closed
+
+
 def test_reads_no_more_than_one_byte_past_the_size_limit() -> None:
     stream = ReadTrackingBytesIO(b"%PDF" + (b"0" * MAXIMUM_BYTES))
     upload = UploadFile(
@@ -154,6 +180,20 @@ def test_rejects_empty_files() -> None:
         validate(upload)
 
     assert error.value.code == "EMPTY_FILE"
+    assert upload.file.closed
+
+
+def test_rejects_ole_signature_without_a_valid_xls_workbook() -> None:
+    upload = make_upload(
+        "legacy.xls",
+        b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1not a workbook",
+        "application/vnd.ms-excel",
+    )
+
+    with pytest.raises(DocumentValidationError) as error:
+        validate(upload)
+
+    assert error.value.code == "UNSUPPORTED_FORMAT"
     assert upload.file.closed
 
 

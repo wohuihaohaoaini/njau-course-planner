@@ -7,6 +7,8 @@ from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
 from fastapi import UploadFile
+from xlrd import XLRDError, open_workbook
+from xlrd.compdoc import CompDocError
 
 from app.parsing.contracts import DocumentFormat
 
@@ -27,6 +29,8 @@ _EXTENSIONS = {
     ".pdf": DocumentFormat.PDF,
 }
 
+MAXIMUM_UPLOAD_BYTES = 15 * 1024 * 1024
+
 
 class DocumentValidationError(Exception):
     def __init__(self, code: str) -> None:
@@ -44,13 +48,14 @@ class ValidatedDocument:
 
 
 async def read_validated_upload(
-    upload: UploadFile, maximum_bytes: int = 15 * 1024 * 1024
+    upload: UploadFile, maximum_bytes: int = MAXIMUM_UPLOAD_BYTES
 ) -> ValidatedDocument:
     try:
-        content = await upload.read(maximum_bytes + 1)
+        effective_maximum_bytes = max(0, min(maximum_bytes, MAXIMUM_UPLOAD_BYTES))
+        content = await upload.read(effective_maximum_bytes + 1)
         if not content:
             raise DocumentValidationError("EMPTY_FILE")
-        if len(content) > maximum_bytes:
+        if len(content) > effective_maximum_bytes:
             raise DocumentValidationError("FILE_TOO_LARGE")
 
         safe_name = _validated_name(upload.filename)
@@ -88,7 +93,7 @@ def _detect_format(content: bytes) -> DocumentFormat:
     if content.startswith(b"%PDF"):
         return DocumentFormat.PDF
     if content.startswith(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"):
-        return DocumentFormat.XLS
+        return _detect_xls_format(content)
 
     try:
         with ZipFile(BytesIO(content)) as archive:
@@ -103,6 +108,15 @@ def _detect_format(content: bytes) -> DocumentFormat:
     if has_xl_workbook and not has_word_document:
         return DocumentFormat.XLSX
     raise DocumentValidationError("UNSUPPORTED_FORMAT")
+
+
+def _detect_xls_format(content: bytes) -> DocumentFormat:
+    try:
+        workbook = open_workbook(file_contents=content)
+    except (CompDocError, XLRDError):
+        raise DocumentValidationError("UNSUPPORTED_FORMAT") from None
+    workbook.release_resources()
+    return DocumentFormat.XLS
 
 
 def _validate_metadata(
