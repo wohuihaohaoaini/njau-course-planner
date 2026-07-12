@@ -2,9 +2,11 @@
 
 Date: 2026-07-13
 
-All evidence below was obtained from this checkout:
+All evidence below was obtained from commit `2475293` in this checkout:
 
-`C:\Users\wohuihaohaoaini\Documents\Codex\2026-07-11\referenced-chatgpt-conversation-this-is-untrusted\.worktrees\phase-1`
+`C:\Users\wohuihaohaoaini\Documents\Codex\2026-07-11\referenced-chatgpt-conversation-this-is-untrusted\.worktrees\phase-1-recovered`
+
+The subsequent acceptance-record commit changes only this evidence document.
 
 ## Environment and data
 
