@@ -52,6 +52,13 @@ class RequirementRow(Base):
 
 class CourseMappingRow(Base):
     __tablename__ = "course_mappings"
+    __table_args__ = (
+        UniqueConstraint(
+            "program_version_id",
+            "course_id",
+            name="uq_course_mapping_version_course",
+        ),
+    )
 
     id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True)
     program_version_id: Mapped[str] = mapped_column(
