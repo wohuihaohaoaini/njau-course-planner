@@ -68,6 +68,26 @@ def test_unknown_program_returns_404() -> None:
     assert response.status_code == 404
 
 
+def test_internal_common_program_returns_the_public_program_404() -> None:
+    invalid = payload()
+    invalid["program_version_id"] = "njau-common-2024"
+
+    response = client.post("/api/v1/analysis/course-plan", json=invalid)
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "\u57f9\u517b\u65b9\u6848\u7248\u672c\u4e0d\u5b58\u5728\u6216\u5c1a\u672a\u53d1\u5e03"
+
+
+def test_programs_lists_only_supported_public_programs() -> None:
+    response = client.get("/api/v1/programs")
+
+    assert response.status_code == 200
+    assert {program["id"] for program in response.json()} == {
+        "ecology-2024",
+        "environmental-science-2024",
+    }
+
+
 def test_local_validation_page_origin_is_allowed() -> None:
     response = client.options(
         "/api/v1/analysis/course-plan",

@@ -12,12 +12,18 @@ from app.domain.catalog import CatalogCourse
 from app.domain.rules import RequirementRule, RuleSet
 
 
+COMMON_PROGRAM_VERSION_ID = "njau-common-2024"
+
+
 class PublicRuleRepository:
     def __init__(self, session: Session) -> None:
         self.session = session
 
     def get_rule_set(self, program_version_id: str) -> RuleSet:
-        common = self._load_rule_set("njau-common-2024")
+        if program_version_id == COMMON_PROGRAM_VERSION_ID:
+            raise KeyError(program_version_id)
+
+        common = self._load_rule_set(COMMON_PROGRAM_VERSION_ID)
         program = self._load_rule_set(program_version_id)
         return RuleSet(
             program_version_id=program.program_version_id,

@@ -3,11 +3,15 @@ import type { components } from "./generated";
 export type AnalysisRequest = components["schemas"]["AnalysisRequest"];
 export type AnalysisResponse = components["schemas"]["AnalysisResponse"];
 
+const apiBaseUrl = (
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000"
+).replace(/\/+$/, "");
+
 export async function analyzeCoursePlan(
   input: AnalysisRequest,
 ): Promise<AnalysisResponse> {
   const response = await fetch(
-    "http://localhost:8000/api/v1/analysis/course-plan",
+    `${apiBaseUrl}/api/v1/analysis/course-plan`,
     {
       method: "POST",
       headers: { "content-type": "application/json" },

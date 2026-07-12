@@ -85,6 +85,13 @@ type Props = {
 };
 
 
+function isPositiveDecimal(value: string): boolean {
+  // Only the mantissa determines whether a Decimal value is zero.
+  const mantissa = value.split(/[eE]/, 1)[0] ?? "";
+  return !mantissa.startsWith("-") && /[1-9]/.test(mantissa);
+}
+
+
 export function RuleCheckPanel({
   analyze = analyzeCoursePlan,
 }: Props) {
@@ -118,7 +125,7 @@ export function RuleCheckPanel({
             .filter(
               (item) =>
                 item.missing_courses > 0 ||
-                Number(item.missing_credits) > 0,
+                isPositiveDecimal(item.missing_credits),
             )
             .map((item) => (
               <li key={item.requirement_id}>
