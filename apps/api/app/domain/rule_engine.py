@@ -12,6 +12,7 @@ from app.domain.contracts import (
 from app.domain.enums import (
     AnalysisGoal,
     Confidence,
+    CountingMode,
     CourseStatus,
 )
 from app.domain.matcher import match_course
@@ -46,10 +47,26 @@ def non_negative(value: Decimal) -> Decimal:
     return max(value, Decimal("0"))
 
 
+def course_counts_toward_rule(
+    course: CatalogCourse,
+    rule: RequirementRule,
+) -> bool:
+    # Respect the rule's declared relation even if model_copy bypassed validation.
+    if rule.counting_mode is CountingMode.PRIMARY:
+        return course.primary_requirement_id == rule.requirement_id
+    return rule.requirement_id in course.tag_requirement_ids
+
+
 def analyze_progress(
     request: AnalysisRequest,
     rules: RuleSet,
 ) -> AnalysisResponse:
+    if request.program_version_id != rules.program_version_id:
+        raise ValueError(
+            "request program_version_id does not match rules.program_version_id: "
+            f"{request.program_version_id!r} != {rules.program_version_id!r}"
+        )
+
     catalog_by_id = {course.course_id: course for course in rules.catalog}
     resolved: list[tuple[StudentCourseRecord, CatalogCourse]] = []
     unresolved: list[UnresolvedCourse] = []
@@ -86,11 +103,7 @@ def analyze_progress(
         matching = [
             (record, course)
             for record, course in resolved
-            if rule.requirement_id
-            in {
-                course.primary_requirement_id,
-                *course.tag_requirement_ids,
-            }
+            if course_counts_toward_rule(course, rule)
         ]
 
         completed_records = [

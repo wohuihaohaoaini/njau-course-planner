@@ -1,6 +1,7 @@
 from decimal import Decimal
+from typing import Self
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from app.domain.catalog import CatalogCourse
 from app.domain.contracts import StrictModel
@@ -30,3 +31,38 @@ class RuleSet(StrictModel):
     rule_version: str
     requirements: list[RequirementRule]
     catalog: list[CatalogCourse]
+
+    @model_validator(mode="after")
+    def validate_course_requirement_references(self) -> Self:
+        requirements_by_id = {
+            requirement.requirement_id: requirement
+            for requirement in self.requirements
+        }
+
+        for course in self.catalog:
+            primary_rule = requirements_by_id.get(course.primary_requirement_id)
+            if primary_rule is None:
+                raise ValueError(
+                    f"course {course.course_id} references unknown primary requirement "
+                    f"{course.primary_requirement_id}"
+                )
+            if primary_rule.counting_mode is not CountingMode.PRIMARY:
+                raise ValueError(
+                    f"course {course.course_id} primary requirement "
+                    f"{course.primary_requirement_id} must use PRIMARY counting mode"
+                )
+
+            for tag_requirement_id in course.tag_requirement_ids:
+                tag_rule = requirements_by_id.get(tag_requirement_id)
+                if tag_rule is None:
+                    raise ValueError(
+                        f"course {course.course_id} references unknown tag requirement "
+                        f"{tag_requirement_id}"
+                    )
+                if tag_rule.counting_mode is not CountingMode.TAG:
+                    raise ValueError(
+                        f"course {course.course_id} tag requirement "
+                        f"{tag_requirement_id} must use TAG counting mode"
+                    )
+
+        return self

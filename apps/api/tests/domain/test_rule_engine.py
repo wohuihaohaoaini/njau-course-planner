@@ -1,5 +1,8 @@
 from decimal import Decimal
 
+import pytest
+from pydantic import ValidationError
+
 from app.domain.catalog import CatalogCourse
 from app.domain.contracts import AnalysisRequest, StudentCourseRecord
 from app.domain.enums import (
@@ -274,3 +277,80 @@ def test_course_uses_one_primary_module_and_can_update_one_tag() -> None:
         for item in result.progress
         if item.requirement_id == "ecology.foundation"
     ) == Decimal("1.0")
+
+
+def test_ruleset_rejects_primary_rule_referenced_as_tag() -> None:
+    ordinary_rule = RequirementRule(
+        requirement_id="ordinary.requirement",
+        name="Ordinary requirement",
+        minimum_credits=Decimal("1.0"),
+        minimum_courses=1,
+        kind=RequirementKind.ORDINARY,
+        counting_mode=CountingMode.PRIMARY,
+        included_in_scope=True,
+        active_goals=[],
+        source_document="source",
+        source_version="1",
+    )
+    tagged_course = CatalogCourse(
+        course_id="tagged-course",
+        name="Tagged course",
+        credits=Decimal("1.0"),
+        aliases=[],
+        primary_requirement_id="ordinary.requirement",
+        tag_requirement_ids=["ordinary.requirement"],
+    )
+
+    with pytest.raises(ValidationError, match="tag requirement .* TAG counting mode"):
+        RuleSet(
+            program_version_id="program",
+            rule_version="1",
+            requirements=[ordinary_rule],
+            catalog=[tagged_course],
+        )
+
+
+def test_primary_rule_is_not_credited_via_tag_in_unvalidated_ruleset() -> None:
+    ordinary_rule = RequirementRule(
+        requirement_id="ordinary.requirement",
+        name="Ordinary requirement",
+        minimum_credits=Decimal("1.0"),
+        minimum_courses=1,
+        kind=RequirementKind.ORDINARY,
+        counting_mode=CountingMode.PRIMARY,
+        included_in_scope=True,
+        active_goals=[],
+        source_document="source",
+        source_version="1",
+    )
+    tagged_course = CatalogCourse(
+        course_id="tagged-course",
+        name="Tagged course",
+        credits=Decimal("1.0"),
+        aliases=[],
+        primary_requirement_id="missing.requirement",
+        tag_requirement_ids=["ordinary.requirement"],
+    )
+    unvalidated_rules = RULES.model_copy(
+        update={"requirements": [ordinary_rule], "catalog": [tagged_course]}
+    )
+
+    result = analyze_progress(
+        request([completed("tagged", "Tagged course", "1.0")]), unvalidated_rules
+    )
+
+    assert result.progress[0].completed_credits == Decimal("0")
+    assert result.progress[0].completed_courses == 0
+
+
+def test_analysis_rejects_request_for_different_program_version() -> None:
+    incompatible_request = AnalysisRequest(
+        program_version_id="different-program",
+        goal=AnalysisGoal.NORMAL,
+        current_academic_year="2025-2026",
+        current_term=2,
+        courses=[],
+    )
+
+    with pytest.raises(ValueError, match="program_version_id does not match rules"):
+        analyze_progress(incompatible_request, RULES)

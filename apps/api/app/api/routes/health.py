@@ -1,13 +1,14 @@
 from typing import Literal
 
 from fastapi import APIRouter
-from pydantic import BaseModel
+
+from app.domain.contracts import StrictModel
 
 
 router = APIRouter(prefix="/health", tags=["health"])
 
 
-class HealthResponse(BaseModel):
+class HealthResponse(StrictModel):
     status: Literal["ok"]
 
 
