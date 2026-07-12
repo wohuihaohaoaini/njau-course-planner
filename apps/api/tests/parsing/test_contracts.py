@@ -67,6 +67,12 @@ def test_parenthesized_credit_is_decimal_but_not_counted() -> None:
     assert credit.counted is False
 
 
+@pytest.mark.parametrize("original", ["(2)", "（2）"])
+def test_parenthesized_credit_cannot_be_counted(original: str) -> None:
+    with pytest.raises(ValidationError):
+        CreditValue(value=Decimal("2.0"), counted=True, original=original)
+
+
 def test_parse_contracts_reject_coercion_and_unexpected_fields() -> None:
     with pytest.raises(ValidationError):
         CreditValue.model_validate(
@@ -78,6 +84,73 @@ def test_parse_contracts_reject_coercion_and_unexpected_fields() -> None:
             {
                 **valid_source_evidence().model_dump(),
                 "source_row": "MATH101 Calculus 2",
+            }
+        )
+
+
+@pytest.mark.parametrize("invalid_sha256", ["source row", "a" * 63, "g" * 64])
+def test_source_evidence_rejects_non_sha256_original_text(
+    invalid_sha256: str,
+) -> None:
+    with pytest.raises(ValidationError):
+        SourceEvidence.model_validate(
+            {
+                **valid_source_evidence().model_dump(),
+                "original_text_sha256": invalid_sha256,
+            }
+        )
+
+
+@pytest.mark.parametrize("invalid_sha256", ["source document", "b" * 65, "z" * 64])
+def test_parse_result_rejects_non_sha256_source(invalid_sha256: str) -> None:
+    with pytest.raises(ValidationError):
+        DocumentParseResult(
+            detected_kind=DocumentKind.CURRICULUM,
+            detected_format=DocumentFormat.DOCX,
+            source_sha256=invalid_sha256,
+        )
+
+
+def test_sha256_contract_fields_reject_whitespace_padded_digests() -> None:
+    with pytest.raises(ValidationError):
+        SourceEvidence.model_validate(
+            {
+                **valid_source_evidence().model_dump(),
+                "original_text_sha256": f" {'a' * 64}",
+            }
+        )
+
+    with pytest.raises(ValidationError):
+        DocumentParseResult(
+            detected_kind=DocumentKind.CURRICULUM,
+            detected_format=DocumentFormat.DOCX,
+            source_sha256=f"{'b' * 64} ",
+        )
+
+
+def test_course_candidate_includes_progress_by_default() -> None:
+    candidate = ParsedCourseCandidate.model_validate(valid_course_payload())
+
+    assert candidate.included_in_progress is True
+
+
+def test_course_candidate_allows_explicit_progress_exclusion() -> None:
+    candidate = ParsedCourseCandidate.model_validate(
+        {
+            **valid_course_payload(),
+            "included_in_progress": False,
+        }
+    )
+
+    assert candidate.included_in_progress is False
+
+
+def test_course_candidate_rejects_non_boolean_progress_inclusion() -> None:
+    with pytest.raises(ValidationError):
+        ParsedCourseCandidate.model_validate(
+            {
+                **valid_course_payload(),
+                "included_in_progress": 0,
             }
         )
 

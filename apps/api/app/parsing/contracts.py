@@ -1,7 +1,17 @@
 from decimal import Decimal
 from enum import StrEnum
+import re
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+
+SHA256_PATTERN = re.compile(r"[0-9a-fA-F]{64}")
+
+
+def require_sha256(value: object) -> str:
+    if not isinstance(value, str) or SHA256_PATTERN.fullmatch(value) is None:
+        raise ValueError("value must be a 64-character hexadecimal SHA-256 digest")
+    return value
 
 
 class StrictModel(BaseModel):
@@ -34,6 +44,14 @@ class CreditValue(StrictModel):
     counted: bool
     original: str = Field(min_length=1)
 
+    @model_validator(mode="after")
+    def parenthesized_credit_cannot_be_counted(self) -> "CreditValue":
+        if self.counted and self.original.startswith(("(", "（")) and self.original.endswith(
+            (")", "）")
+        ):
+            raise ValueError("parenthesized credits cannot be counted")
+        return self
+
 
 class SourceEvidence(StrictModel):
     file_name: str = Field(min_length=1)
@@ -42,7 +60,12 @@ class SourceEvidence(StrictModel):
     page_number: int | None = Field(default=None, ge=0)
     sheet_name: str | None = Field(default=None, min_length=1)
     section_path: list[str] = Field(default_factory=list)
-    original_text_sha256: str = Field(min_length=1)
+    original_text_sha256: str = Field(pattern=r"^[0-9a-fA-F]{64}$")
+
+    @field_validator("original_text_sha256", mode="before")
+    @classmethod
+    def validate_original_text_sha256(cls, value: object) -> str:
+        return require_sha256(value)
 
 
 class ParsedCourseCandidate(StrictModel):
@@ -51,6 +74,7 @@ class ParsedCourseCandidate(StrictModel):
     credit: CreditValue
     confidence: CandidateConfidence
     evidence: SourceEvidence
+    included_in_progress: bool = True
 
 
 class ParsedOfferingCandidate(StrictModel):
@@ -77,10 +101,15 @@ class ParseWarning(StrictModel):
 class DocumentParseResult(StrictModel):
     detected_kind: DocumentKind
     detected_format: DocumentFormat
-    source_sha256: str = Field(min_length=1)
+    source_sha256: str = Field(pattern=r"^[0-9a-fA-F]{64}$")
     course_candidates: list[ParsedCourseCandidate] = Field(default_factory=list)
     offering_candidates: list[ParsedOfferingCandidate] = Field(default_factory=list)
     requirement_candidates: list[ParsedRequirementCandidate] = Field(
         default_factory=list
     )
     warnings: list[ParseWarning] = Field(default_factory=list)
+
+    @field_validator("source_sha256", mode="before")
+    @classmethod
+    def validate_source_sha256(cls, value: object) -> str:
+        return require_sha256(value)
