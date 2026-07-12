@@ -77,6 +77,20 @@ def curriculum_document() -> ValidatedDocument:
     practice_course[2].text = "2"
     practice_course[3].text = "第8学期"
 
+    document.add_paragraph("（四）专业拓展课程")
+    category_practice = document.add_table(rows=1, cols=5)
+    category_practice.rows[0].cells[0].text = "课程类别"
+    category_practice.rows[0].cells[1].text = "课程编码"
+    category_practice.rows[0].cells[2].text = "课程名称"
+    category_practice.rows[0].cells[3].text = "学分"
+    category_practice.rows[0].cells[4].text = "学期"
+    category_practice_course = category_practice.add_row().cells
+    category_practice_course[0].text = "实践教学"
+    category_practice_course[1].text = "E0301"
+    category_practice_course[2].text = "专题训练\nSpecial Topics"
+    category_practice_course[3].text = "1"
+    category_practice_course[4].text = "6"
+
     document.add_paragraph("毕业要求达成矩阵")
     matrix = document.add_table(rows=1, cols=4)
     matrix.rows[0].cells[0].text = "毕业要求"
@@ -121,7 +135,7 @@ def test_parses_course_tables_with_section_evidence() -> None:
 
     assert result.detected_kind is DocumentKind.CURRICULUM
     assert result.detected_format is DocumentFormat.DOCX
-    assert len(result.course_candidates) == 6
+    assert len(result.course_candidates) == 7
 
     public_course = result.course_candidates[0]
     assert public_course.course_code == "G0001"
@@ -182,6 +196,12 @@ def test_parses_course_tables_with_section_evidence() -> None:
     assert practice_course.included_in_progress is False
     assert practice_course.evidence.section_path == ["集中实践环节"]
 
+    category_practice_course = result.course_candidates[6]
+    assert category_practice_course.course_name == "专题训练"
+    assert category_practice_course.category == "实践教学"
+    assert category_practice_course.evidence.section_path == ["专业拓展课程"]
+    assert category_practice_course.included_in_progress is False
+
     assert all("毕业要求" not in course.course_name for course in result.course_candidates)
     assert all(course.course_code != "MATRIX01" for course in result.course_candidates)
     assert {warning.code for warning in result.warnings} == {
@@ -213,4 +233,5 @@ def test_parses_course_tables_with_section_evidence() -> None:
         [],
         ["△"],
         ["★"],
+        [],
     ]

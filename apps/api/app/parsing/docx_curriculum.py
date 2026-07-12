@@ -160,7 +160,7 @@ def _parse_course_row(
     if course_code is None:
         _warn(result, "MISSING_COURSE_CODE", "Course row has no course code", evidence)
 
-    progress_text = " ".join([*evidence.section_path, title.course_name])
+    progress_text = " ".join([*evidence.section_path, category or "", title.course_name])
     result.course_candidates.append(
         ParsedCourseCandidate(
             course_code=course_code,

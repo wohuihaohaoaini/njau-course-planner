@@ -64,6 +64,13 @@ def test_course_candidate_rejects_invalid_curriculum_terms(terms: list[object]) 
         ParsedCourseCandidate.model_validate({**valid_course_payload(), "terms": terms})
 
 
+def test_course_candidate_rejects_duplicate_curriculum_terms() -> None:
+    with pytest.raises(ValidationError):
+        ParsedCourseCandidate.model_validate(
+            {**valid_course_payload(), "terms": [3, 3]}
+        )
+
+
 def test_course_candidate_rejects_unknown_curriculum_marker() -> None:
     with pytest.raises(ValidationError):
         ParsedCourseCandidate.model_validate(

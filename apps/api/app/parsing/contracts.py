@@ -84,6 +84,8 @@ class ParsedCourseCandidate(StrictModel):
 
     @model_validator(mode="after")
     def term_note_cannot_duplicate_a_standard_term(self) -> "ParsedCourseCandidate":
+        if len(self.terms) != len(set(self.terms)):
+            raise ValueError("terms cannot contain duplicate values")
         if self.term_note in {str(term) for term in range(1, 9)}:
             raise ValueError("term_note cannot duplicate a standard term")
         return self
