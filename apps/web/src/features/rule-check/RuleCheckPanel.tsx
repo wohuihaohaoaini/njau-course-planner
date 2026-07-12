@@ -100,6 +100,7 @@ export function RuleCheckPanel({
   const [loading, setLoading] = useState(false);
 
   async function runExample() {
+    setResult(null);
     setLoading(true);
     setError(null);
     try {

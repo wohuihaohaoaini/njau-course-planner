@@ -66,6 +66,52 @@ test("keeps an exactly positive decimal missing-credit requirement visible", asy
 });
 
 
+test("clears the previous result when a rerun fails", async () => {
+  const analyze = vi
+    .fn()
+    .mockResolvedValueOnce({
+      program_version_id: "ecology-2024",
+      rule_version: "2025.3+2024-2025-1",
+      progress: [
+        {
+          requirement_id: "first-run",
+          name: "first run result",
+          required_credits: "1.0",
+          required_courses: 0,
+          completed_credits: "0",
+          completed_courses: 0,
+          stable_projected_credits: "0",
+          stable_projected_courses: 0,
+          lottery_projected_credits: "0",
+          lottery_projected_courses: 0,
+          missing_credits: "1.0",
+          missing_courses: 0,
+          remaining_after_stable_credits: "1.0",
+          remaining_after_stable_courses: 0,
+          remaining_if_lottery_wins_credits: "1.0",
+          remaining_if_lottery_wins_courses: 0,
+          confidence: "HIGH",
+          evidence: [],
+        },
+      ],
+      recommendations: [],
+      unresolved_courses: [],
+    })
+    .mockRejectedValueOnce(new Error("request failed"));
+
+  render(<RuleCheckPanel analyze={analyze} />);
+  const button = screen.getByRole("button");
+
+  await userEvent.click(button);
+  expect(await screen.findByText("first run result")).toBeInTheDocument();
+
+  await userEvent.click(button);
+
+  expect(screen.queryByText("first run result")).not.toBeInTheDocument();
+  expect(await screen.findByRole("alert")).toBeInTheDocument();
+});
+
+
 test("shows missing history and philosophy without forbidden metrics", async () => {
   const analyze = vi.fn().mockResolvedValue({
     program_version_id: "ecology-2024",

@@ -4,16 +4,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.routes.analysis import router as analysis_router
 from app.api.routes.health import router as health_router
 from app.api.routes.programs import router as programs_router
+from app.core.config import Settings, get_settings
 
 
-def create_app() -> FastAPI:
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or get_settings()
     application = FastAPI(title="NJAU Course Planner API", version="0.1.0")
     application.add_middleware(
         CORSMiddleware,
-        allow_origins=[
-            "http://localhost:3000",
-            "http://127.0.0.1:3200",
-        ],
+        allow_origins=settings.cors_origins,
         allow_credentials=False,
         allow_methods=["GET", "POST"],
         allow_headers=["content-type"],

@@ -5,7 +5,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
-$forbiddenPattern = "(?i)(?<![A-Za-z])(grade|score|gpa|rank|average_score)(?![A-Za-z])"
+$forbiddenPattern = "(?i)(?<![A-Za-z])(?:grade|score|gpa|rank|average[_-]score|recommendation(?:[_ -]?probability))(?![A-Za-z])|(?<![A-Za-z])average(?![A-Za-z_])|(?<![\p{L}\p{N}_])\x{5E73}\x{5747}(?:\x{5206}|\x{6210}\x{7EE9})?(?![\p{L}\p{N}_])|(?<![\p{L}\p{N}_])\x{63A8}\x{8350}(?:\x{6982}\x{7387}|\x{6210}\x{529F}\x{7387})(?![\p{L}\p{N}_])"
 $surfaces = @(
     "apps/api/app",
     "apps/api/alembic/versions",

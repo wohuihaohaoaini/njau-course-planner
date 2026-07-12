@@ -58,6 +58,24 @@ corepack pnpm --dir apps/web dev --hostname 127.0.0.1 --port 3200
 The API permits the `http://127.0.0.1:3200` development origin for this
 fallback.
 
+For a deployed web client, configure the API's permitted origins in
+`apps/api/.env` (or the deployment environment) as a JSON array. The value
+must use this exact JSON syntax:
+
+```dotenv
+NJAU_CORS_ORIGINS=["https://planner.example.edu","https://planner-preview.example.edu"]
+```
+
+Without `NJAU_CORS_ORIGINS`, the API permits only the two local development
+origins: `http://localhost:3000` and `http://127.0.0.1:3200`.
+
+## Service checks
+
+`GET /api/v1/health` is a liveness check only; it does not establish a
+database connection. Database-dependent readiness is demonstrated by the
+accepted `GET /api/v1/programs` and `POST /api/v1/analysis/course-plan`
+requests used in the acceptance checks.
+
 The API stores only public rules. Student course inputs are analyzed in memory
 and are not persisted.
 
