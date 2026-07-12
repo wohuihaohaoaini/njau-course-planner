@@ -92,7 +92,7 @@ def _parse_table(
     table_index: int,
     sections: dict[int, str],
 ) -> None:
-    if not table.rows:
+    if not table.rows or len(table.rows[0].cells) not in {4, 5}:
         return
     header = [_normalize_header(cell.text) for cell in table.rows[0].cells]
     positions = _course_positions(header)
@@ -100,8 +100,8 @@ def _parse_table(
         return
 
     for row_number, row in enumerate(table.rows[1:], start=1):
-        values = [cell.text.strip() for cell in row.cells]
-        if not any(values):
+        values = [cell.text for cell in row.cells]
+        if not any(compact_text(value) for value in values):
             continue
         evidence = _evidence(document, table_index, row_number, sections, values)
         _parse_course_row(result, evidence, positions, values, sections)
@@ -148,23 +148,28 @@ def _parse_course_row(
     elif terms.note is not None:
         _warn(result, "NONSTANDARD_TERM", "Course term requires confirmation", evidence)
 
-    section_path = list(sections.values())
     category_position = positions.get("category")
+    category: str | None = None
     if category_position is not None:
         category = compact_text(_value_at(values, category_position))
-        if category:
-            section_path.append(category)
-    evidence.section_path = section_path
+        if not category:
+            _warn(result, "MISSING_CATEGORY", "Course row has no category", evidence)
+            category = None
 
     course_code = compact_text(_value_at(values, positions["code"])) or None
     if course_code is None:
         _warn(result, "MISSING_COURSE_CODE", "Course row has no course code", evidence)
 
-    progress_text = " ".join([*section_path, title.course_name])
+    progress_text = " ".join([*evidence.section_path, title.course_name])
     result.course_candidates.append(
         ParsedCourseCandidate(
             course_code=course_code,
             course_name=title.course_name,
+            english_name=title.english_name,
+            terms=list(terms.terms),
+            term_note=terms.note,
+            category=category,
+            markers=list(title.markers),
             credit=credit,
             confidence=(
                 CandidateConfidence.HIGH

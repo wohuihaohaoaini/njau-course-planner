@@ -39,6 +39,45 @@ def valid_course_payload() -> dict[str, object]:
     }
 
 
+def test_course_candidate_exposes_curriculum_metadata() -> None:
+    candidate = ParsedCourseCandidate.model_validate(
+        {
+            **valid_course_payload(),
+            "english_name": "Calculus",
+            "terms": [1, 2],
+            "term_note": "First and second semesters",
+            "category": "Mathematics",
+            "markers": ["*", "#", "△", "★"],
+        }
+    )
+
+    assert candidate.english_name == "Calculus"
+    assert candidate.terms == [1, 2]
+    assert candidate.term_note == "First and second semesters"
+    assert candidate.category == "Mathematics"
+    assert candidate.markers == ["*", "#", "△", "★"]
+
+
+@pytest.mark.parametrize("terms", [[0], [9], ["1"]])
+def test_course_candidate_rejects_invalid_curriculum_terms(terms: list[object]) -> None:
+    with pytest.raises(ValidationError):
+        ParsedCourseCandidate.model_validate({**valid_course_payload(), "terms": terms})
+
+
+def test_course_candidate_rejects_unknown_curriculum_marker() -> None:
+    with pytest.raises(ValidationError):
+        ParsedCourseCandidate.model_validate(
+            {**valid_course_payload(), "markers": ["!"]}
+        )
+
+
+def test_course_candidate_rejects_a_term_note_that_only_duplicates_terms() -> None:
+    with pytest.raises(ValidationError):
+        ParsedCourseCandidate.model_validate(
+            {**valid_course_payload(), "terms": [3], "term_note": "3"}
+        )
+
+
 def test_parse_contract_rejects_academic_performance_fields() -> None:
     with pytest.raises(ValidationError):
         ParsedCourseCandidate.model_validate(

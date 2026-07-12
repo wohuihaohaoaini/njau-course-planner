@@ -1,6 +1,7 @@
 from decimal import Decimal
 from enum import StrEnum
 import re
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -71,10 +72,21 @@ class SourceEvidence(StrictModel):
 class ParsedCourseCandidate(StrictModel):
     course_code: str | None = Field(default=None, min_length=1)
     course_name: str = Field(min_length=1)
+    english_name: str | None = Field(default=None, min_length=1)
+    terms: list[Annotated[int, Field(ge=1, le=8)]] = Field(default_factory=list)
+    term_note: str | None = Field(default=None, min_length=1)
+    category: str | None = Field(default=None, min_length=1)
+    markers: list[Literal["*", "#", "△", "★"]] = Field(default_factory=list)
     credit: CreditValue
     confidence: CandidateConfidence
     evidence: SourceEvidence
     included_in_progress: bool = True
+
+    @model_validator(mode="after")
+    def term_note_cannot_duplicate_a_standard_term(self) -> "ParsedCourseCandidate":
+        if self.term_note in {str(term) for term in range(1, 9)}:
+            raise ValueError("term_note cannot duplicate a standard term")
+        return self
 
 
 class ParsedOfferingCandidate(StrictModel):
