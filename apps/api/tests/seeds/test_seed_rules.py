@@ -1,9 +1,11 @@
 from decimal import Decimal
 from pathlib import Path
+from uuid import uuid4
 
 from sqlalchemy import func, select
 
 from app.db.base import Base
+from app.db.models import CourseMappingRow, CourseRow, RequirementRow
 from app.db.session import SessionFactory
 from app.services.seed_rules import load_seed_file, seed_public_rules
 
@@ -71,6 +73,82 @@ def test_seed_is_idempotent() -> None:
         seed_public_rules(session, ROOT)
     before = table_counts()
 
+    with SessionFactory() as session:
+        seed_public_rules(session, ROOT)
+    after = table_counts()
+
+    assert after == before
+
+
+def test_seed_reconciles_obsolete_public_rule_rows() -> None:
+    program_version_id = "ecology-2024"
+    obsolete_requirement_id = f"{program_version_id}:obsolete-requirement"
+    obsolete_course_id = "obsolete.ecology-course"
+
+    with SessionFactory() as session:
+        seed_public_rules(session, ROOT)
+        current_requirement = session.get(
+            RequirementRow,
+            f"{program_version_id}:ecology.professional-required",
+        )
+        assert current_requirement is not None
+
+        session.add_all(
+            [
+                RequirementRow(
+                    id=obsolete_requirement_id,
+                    program_version_id=program_version_id,
+                    rule_key="obsolete-requirement",
+                    name="Obsolete requirement",
+                    kind="ORDINARY",
+                    counting_mode="PRIMARY",
+                    minimum_credits=Decimal("1.0"),
+                    minimum_courses=1,
+                    recommendation_priority=50,
+                    included_in_scope=True,
+                    active_goals=[],
+                    source_document_id=current_requirement.source_document_id,
+                ),
+                CourseRow(
+                    id=obsolete_course_id,
+                    course_code="OBSOLETE-101",
+                    name="Obsolete ecology course",
+                    normalized_name="obsolete ecology course",
+                    credits=Decimal("1.0"),
+                    aliases=[],
+                ),
+            ]
+        )
+        session.flush()
+        session.add(
+            CourseMappingRow(
+                id=uuid4(),
+                program_version_id=program_version_id,
+                course_id=obsolete_course_id,
+                primary_requirement_id=obsolete_requirement_id,
+                tag_requirement_ids=[],
+                recommended_term=None,
+                selection_mode="UNKNOWN",
+            )
+        )
+        session.commit()
+
+    with SessionFactory() as session:
+        seed_public_rules(session, ROOT)
+        assert session.get(RequirementRow, obsolete_requirement_id) is None
+        assert session.scalar(
+            select(CourseMappingRow).where(
+                CourseMappingRow.program_version_id == program_version_id,
+                CourseMappingRow.course_id == obsolete_course_id,
+            )
+        ) is None
+        assert session.get(CourseRow, obsolete_course_id) is None
+        assert session.get(
+            RequirementRow,
+            f"{program_version_id}:ecology.professional-required",
+        ) is not None
+
+    before = table_counts()
     with SessionFactory() as session:
         seed_public_rules(session, ROOT)
     after = table_counts()

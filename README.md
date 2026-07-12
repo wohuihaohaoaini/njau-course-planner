@@ -79,6 +79,11 @@ requests used in the acceptance checks.
 The API stores only public rules. Student course inputs are analyzed in memory
 and are not persisted.
 
+Phase 1 maintains one current published public-rule snapshot for each
+cohort-based `program_version_id`; reseeding reconciles that snapshot with the
+checked-in JSON. Immutable publication history, draft/review workflows, and
+rollback are deliberately deferred to Phase 5 governance work.
+
 南京农业大学个人课程规划助手，面向已经完成大类分流的学生。
 
 项目根据培养方案、已完成课程和本轮选课情况，帮助学生了解课程模块进度与下一学期需要关注的课程类别。它不连接教务系统账号，不代替学校正式选课或毕业审核，也不分析分数、绩点和排名。

@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 from uuid import NAMESPACE_URL, uuid5
 
+from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
@@ -121,10 +122,12 @@ def upsert_rule_set(
         },
     )
 
+    desired_requirement_ids = set[str]()
     for requirement in rule_set.requirements:
         requirement_row_id = (
             f"{rule_set.program_version_id}:{requirement.requirement_id}"
         )
+        desired_requirement_ids.add(requirement_row_id)
         upsert(
             session,
             RequirementRow,
@@ -144,6 +147,7 @@ def upsert_rule_set(
             },
         )
 
+    desired_mapping_ids = set()
     for course in rule_set.catalog:
         upsert(
             session,
@@ -161,6 +165,7 @@ def upsert_rule_set(
             NAMESPACE_URL,
             f"njau-mapping:{rule_set.program_version_id}:{course.course_id}",
         )
+        desired_mapping_ids.add(mapping_id)
         upsert(
             session,
             CourseMappingRow,
@@ -178,6 +183,36 @@ def upsert_rule_set(
             },
         )
 
+    obsolete_course_ids = set(
+        session.scalars(
+            select(CourseMappingRow.course_id).where(
+                CourseMappingRow.program_version_id == rule_set.program_version_id,
+                CourseMappingRow.id.not_in(desired_mapping_ids),
+            )
+        )
+    )
+    session.execute(
+        delete(CourseMappingRow).where(
+            CourseMappingRow.program_version_id == rule_set.program_version_id,
+            CourseMappingRow.id.not_in(desired_mapping_ids),
+        )
+    )
+    session.execute(
+        delete(RequirementRow).where(
+            RequirementRow.program_version_id == rule_set.program_version_id,
+            RequirementRow.id.not_in(desired_requirement_ids),
+        )
+    )
+    if obsolete_course_ids:
+        session.execute(
+            delete(CourseRow).where(
+                CourseRow.id.in_(obsolete_course_ids),
+                ~select(CourseMappingRow.id)
+                .where(CourseMappingRow.course_id == CourseRow.id)
+                .exists(),
+            )
+        )
+
 
 def seed_public_rules(session: Session, root: Path) -> None:
     seed_paths = [
@@ -187,7 +222,8 @@ def seed_public_rules(session: Session, root: Path) -> None:
     ]
     for path in seed_paths:
         rule_set = load_seed_file(path)
-        upsert_rule_set(session, rule_set, path)
+        with session.begin_nested():
+            upsert_rule_set(session, rule_set, path)
     session.commit()
 
 
