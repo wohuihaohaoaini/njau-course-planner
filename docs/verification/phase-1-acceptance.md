@@ -1,6 +1,6 @@
 # Phase 1 Acceptance
 
-Date: 2026-07-12
+Date: 2026-07-13
 
 All evidence below was obtained from this checkout:
 
@@ -22,11 +22,11 @@ All evidence below was obtained from this checkout:
 
 | Command | Result |
 | --- | --- |
-| `uv run --directory apps/api pytest` | 38 passed. |
-| `uv run --directory apps/api pytest --cov=app.domain --cov-report=term-missing --cov-fail-under=90` | 38 passed; domain coverage 96.34%. This command enforces the 90% minimum for domain modules. |
-| `uv run --directory apps/api pytest --cov=app.api --cov-report=term-missing --cov-fail-under=90` | 38 passed; API coverage 100.00%. This command enforces the 90% minimum for API modules. |
+| `uv run --directory apps/api pytest` | 55 passed. |
+| `uv run --directory apps/api pytest --cov=app.domain --cov-report=term-missing --cov-fail-under=90` | 55 passed; domain coverage 97.59%. This command enforces the 90% minimum for domain modules. |
+| `uv run --directory apps/api pytest --cov=app.api --cov-report=term-missing --cov-fail-under=90` | 55 passed; API coverage 100.00%. This command enforces the 90% minimum for API modules. |
 | `uv run --directory apps/api ruff check .` | All checks passed. |
-| `corepack pnpm --dir apps/web test` | 2 test files and 5 tests passed. |
+| `corepack pnpm --dir apps/web test` | 2 test files and 6 tests passed. |
 | `corepack pnpm --dir apps/web lint` | Passed. |
 | `corepack pnpm --dir apps/web build` | Production build completed successfully. |
 | `powershell -ExecutionPolicy Bypass -File scripts/verify-privacy-boundary.ps1` | Passed; no forbidden academic-performance terms found in production surfaces. |
