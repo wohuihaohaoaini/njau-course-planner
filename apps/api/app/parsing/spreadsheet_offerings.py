@@ -4,6 +4,7 @@ from collections.abc import Iterable, Iterator
 from decimal import Decimal, InvalidOperation
 from hashlib import sha256
 from io import BytesIO
+from itertools import chain
 import json
 from numbers import Number
 import re
@@ -28,6 +29,7 @@ from app.parsing.text import compact_text
 
 
 SpreadsheetRow: TypeAlias = tuple[object, ...]
+SourceRow: TypeAlias = tuple[int, SpreadsheetRow]
 
 _NUMERIC_CREDIT = re.compile(r"^\d+(?:\.\d+)?$")
 _HEADER_ALIASES = {
@@ -93,13 +95,24 @@ def _parse_sheet(
             break
         inspected_rows.append((row_number, row))
         positions = _column_positions(row)
-        profile = _detect_profile(positions)
-        if profile is not None:
-            header = (row_number, positions, profile)
+        profiles = _matching_profiles(positions)
+        if len(profiles) == 1:
+            header = (row_number, positions, profiles[0])
             break
+        if len(profiles) > 1:
+            _warn_sheet(
+                document,
+                result,
+                sheet_name,
+                row_number,
+                row,
+                "AMBIGUOUS_SHEET_PROFILE",
+                "Sheet layout matches multiple public offering profiles",
+            )
+            return
 
     if header is None:
-        _warn_unrecognized_sheet(document, result, sheet_name, inspected_rows)
+        _warn_unrecognized_sheet(document, result, sheet_name, chain(inspected_rows, row_iterator))
         return
 
     header_row, positions, profile = header
@@ -112,7 +125,7 @@ def _parse_sheet(
         if not any(_cell_text(value) for value in row):
             continue
         _parse_offering_row(
-            document, result, sheet_name, row_number, row, positions, profile, (row,)
+            document, result, sheet_name, row_number, row, positions, profile, ((row_number, row),)
         )
 
 
@@ -134,49 +147,85 @@ def _parse_professor_rows(
     positions: dict[str, int],
     profile: OfferingProfile,
 ) -> None:
-    current: tuple[int, list[object], list[SpreadsheetRow]] | None = None
+    current: tuple[int, list[object], list[SourceRow]] | None = None
     for row_number, row in data_rows:
         if not any(_cell_text(value) for value in row) or _is_sheet_note(row):
             continue
         if _value_at(row, positions["course_name"]) is not None:
             if current is not None:
-                _parse_offering_row(
+                _parse_professor_current(
+                    document, result, sheet_name, current, positions, profile
+                )
+            current = (row_number, list(row), [(row_number, row)])
+            continue
+        if _is_teacher_continuation(row, positions):
+            if current is None:
+                _warn_sheet(
                     document,
                     result,
                     sheet_name,
-                    current[0],
-                    tuple(current[1]),
-                    positions,
-                    profile,
-                    tuple(current[2]),
+                    row_number,
+                    row,
+                    "ORPHAN_CONTINUATION",
+                    "Teacher continuation has no preceding course row",
                 )
-            current = (row_number, list(row), [row])
+                continue
+            _merge_teacher_continuation(current[1], row, positions["teacher"])
+            current[2].append((row_number, row))
             continue
         if current is not None:
-            _merge_continuation_row(current[1], row)
-            current[2].append(row)
-    if current is not None:
+            _parse_professor_current(
+                document, result, sheet_name, current, positions, profile
+            )
+            current = None
         _parse_offering_row(
-            document,
-            result,
-            sheet_name,
-            current[0],
-            tuple(current[1]),
-            positions,
-            profile,
-            tuple(current[2]),
+            document, result, sheet_name, row_number, row, positions, profile, ((row_number, row),)
         )
+    if current is not None:
+        _parse_professor_current(document, result, sheet_name, current, positions, profile)
 
 
-def _merge_continuation_row(current: list[object], continuation: SpreadsheetRow) -> None:
-    for index, value in enumerate(continuation):
-        addition = _cell_text(value)
-        if not addition:
-            continue
-        existing = _cell_text(current[index]) if index < len(current) else ""
-        if index >= len(current):
-            current.extend([None] * (index - len(current) + 1))
-        current[index] = _join_cell_text(existing, addition)
+def _parse_professor_current(
+    document: ValidatedDocument,
+    result: DocumentParseResult,
+    sheet_name: str,
+    current: tuple[int, list[object], list[SourceRow]],
+    positions: dict[str, int],
+    profile: OfferingProfile,
+) -> None:
+    _parse_offering_row(
+        document,
+        result,
+        sheet_name,
+        current[0],
+        tuple(current[1]),
+        positions,
+        profile,
+        tuple(current[2]),
+    )
+
+
+def _is_teacher_continuation(
+    row: SpreadsheetRow,
+    positions: dict[str, int],
+) -> bool:
+    teacher_position = positions["teacher"]
+    return _value_at(row, teacher_position) is not None and all(
+        index == teacher_position or not _cell_text(value)
+        for index, value in enumerate(row)
+    )
+
+
+def _merge_teacher_continuation(
+    current: list[object],
+    continuation: SpreadsheetRow,
+    teacher_position: int,
+) -> None:
+    addition = _value_at(continuation, teacher_position)
+    if addition is None:
+        return
+    existing = _cell_text(current[teacher_position])
+    current[teacher_position] = _join_cell_text(existing, addition)
 
 
 def _join_cell_text(existing: str, addition: str) -> str:
@@ -203,20 +252,21 @@ def _column_positions(row: SpreadsheetRow) -> dict[str, int]:
     return positions
 
 
-def _detect_profile(positions: dict[str, int]) -> OfferingProfile | None:
+def _matching_profiles(positions: dict[str, int]) -> list[OfferingProfile]:
     # Profiles are recognized only from distinctive column combinations, not sheet titles.
     required = {"course_code", "course_name"}
     if not required.issubset(positions):
-        return None
+        return []
+    profiles: list[OfferingProfile] = []
     if {"section_number", "campus", "category"}.issubset(positions):
-        return OfferingProfile.GENERAL_EDUCATION_CORE
-    if {"section_number", "category"}.issubset(positions):
-        return OfferingProfile.CULTURAL_QUALITY_ELECTIVE
+        profiles.append(OfferingProfile.GENERAL_EDUCATION_CORE)
+    if {"section_number", "category"}.issubset(positions) and "campus" not in positions:
+        profiles.append(OfferingProfile.CULTURAL_QUALITY_ELECTIVE)
     if {"research_audience", "capacity", "teacher", "campus"}.issubset(positions):
-        return OfferingProfile.PROFESSOR_OPEN_RESEARCH
+        profiles.append(OfferingProfile.PROFESSOR_OPEN_RESEARCH)
     if {"section_number", "teacher", "campus", "planned_hours"}.issubset(positions):
-        return OfferingProfile.OTHER_MAJOR_RECOMMENDED_ELECTIVE
-    return None
+        profiles.append(OfferingProfile.OTHER_MAJOR_RECOMMENDED_ELECTIVE)
+    return profiles
 
 
 def _parse_offering_row(
@@ -227,7 +277,7 @@ def _parse_offering_row(
     row: SpreadsheetRow,
     positions: dict[str, int],
     profile: OfferingProfile,
-    source_rows: tuple[SpreadsheetRow, ...],
+    source_rows: tuple[SourceRow, ...],
 ) -> None:
     if _is_sheet_note(row):
         return
@@ -266,20 +316,37 @@ def _warn_unrecognized_sheet(
     document: ValidatedDocument,
     result: DocumentParseResult,
     sheet_name: str,
-    inspected_rows: list[tuple[int, SpreadsheetRow]],
+    rows: Iterable[SourceRow],
 ) -> None:
-    nonempty_row = next(
-        ((row_number, row) for row_number, row in inspected_rows if any(_cell_text(value) for value in row)),
-        None,
-    )
+    nonempty_row = next((entry for entry in rows if any(_cell_text(value) for value in entry[1])), None)
     if nonempty_row is None:
         return
     row_number, row = nonempty_row
+    _warn_sheet(
+        document,
+        result,
+        sheet_name,
+        row_number,
+        row,
+        "UNRECOGNIZED_SHEET",
+        "Sheet layout does not match a public offering profile",
+    )
+
+
+def _warn_sheet(
+    document: ValidatedDocument,
+    result: DocumentParseResult,
+    sheet_name: str,
+    row_number: int,
+    row: SpreadsheetRow,
+    code: str,
+    message: str,
+) -> None:
     result.warnings.append(
         ParseWarning(
-            code="UNRECOGNIZED_SHEET",
-            message="Sheet layout does not match a public offering profile",
-            evidence=_evidence(document, sheet_name, row_number, (row,)),
+            code=code,
+            message=message,
+            evidence=_evidence(document, sheet_name, row_number, ((row_number, row),)),
         )
     )
 
@@ -304,13 +371,19 @@ def _evidence(
     document: ValidatedDocument,
     sheet_name: str,
     row_number: int,
-    rows: tuple[SpreadsheetRow, ...],
+    source_rows: tuple[SourceRow, ...],
 ) -> SourceEvidence:
-    raw_row = json.dumps(rows, ensure_ascii=False, default=str, separators=(",", ":"))
+    raw_row = json.dumps(
+        tuple(row for _, row in source_rows),
+        ensure_ascii=False,
+        default=str,
+        separators=(",", ":"),
+    )
     return SourceEvidence(
         file_name=document.safe_name,
         row_number=row_number,
         sheet_name=sheet_name,
+        related_row_numbers=[number for number, _ in source_rows if number != row_number],
         original_text_sha256=sha256(raw_row.encode("utf-8")).hexdigest(),
     )
 

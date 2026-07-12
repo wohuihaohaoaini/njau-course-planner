@@ -148,6 +148,37 @@ def test_source_evidence_rejects_non_sha256_original_text(
         )
 
 
+@pytest.mark.parametrize(
+    "related_row_numbers",
+    [
+        [0],
+        [2, 2],
+        [2],
+    ],
+)
+def test_source_evidence_rejects_invalid_related_rows(
+    related_row_numbers: list[int],
+) -> None:
+    with pytest.raises(ValidationError):
+        SourceEvidence.model_validate(
+            {
+                **valid_source_evidence().model_dump(),
+                "related_row_numbers": related_row_numbers,
+            }
+        )
+
+
+def test_source_evidence_preserves_related_continuation_rows() -> None:
+    evidence = SourceEvidence.model_validate(
+        {
+            **valid_source_evidence().model_dump(),
+            "related_row_numbers": [3, 4],
+        }
+    )
+
+    assert evidence.related_row_numbers == [3, 4]
+
+
 @pytest.mark.parametrize("invalid_sha256", ["source document", "b" * 65, "z" * 64])
 def test_parse_result_rejects_non_sha256_source(invalid_sha256: str) -> None:
     with pytest.raises(ValidationError):

@@ -74,6 +74,23 @@ def _xlsx_document() -> ValidatedDocument:
     )
     research.append(["College B", "North", "Teacher D", "Research Methods", "GRS4208W", 1, "Any", 30])
     research.append([None, None, "Teacher E"])
+    research.append([None, None, "Teacher F", None, "NEWCODE", 1])
+
+    orphan = workbook.create_sheet("Orphan research")
+    orphan.append(["Professor open research offerings"])
+    orphan.append(
+        [
+            "Offering college",
+            "\u5f00\u8bfe\u6821\u533a",
+            "\u5f00\u8bfe\u6559\u5e08",
+            "\u8bfe\u7a0b\u540d\u79f0",
+            "\u8bfe\u7a0b\u7f16\u7801",
+            "\u5b66\u5206",
+            "\u9762\u5411\u4e13\u4e1a\u5e74\u7ea7",
+            "\u8bfe\u5bb9\u91cf",
+        ]
+    )
+    orphan.append([None, None, "Teacher Orphan"])
 
     blank = workbook.create_sheet("Blank")
     blank.append([None, None])
@@ -172,12 +189,14 @@ def test_parses_xlsx_profiles_with_header_evidence_and_duplicate_sections() -> N
     assert research.teacher == "Teacher D Teacher E"
     assert research.evidence.sheet_name == "Research"
     assert research.evidence.row_number == 3
+    assert research.evidence.related_row_numbers == [4]
     assert all(candidate.evidence.sheet_name for candidate in result.offering_candidates)
     assert all(candidate.evidence.row_number for candidate in result.offering_candidates)
-    assert len(result.warnings) == 1
-    assert result.warnings[0].code == "UNRECOGNIZED_SHEET"
-    assert result.warnings[0].evidence is not None
-    assert result.warnings[0].evidence.sheet_name == "Unknown"
+    assert {(warning.code, warning.evidence.row_number if warning.evidence else None) for warning in result.warnings} == {
+        ("MISSING_COURSE_NAME", 5),
+        ("ORPHAN_CONTINUATION", 3),
+        ("UNRECOGNIZED_SHEET", 1),
+    }
 
 
 def test_parses_xls_other_major_profile_without_inventing_credit() -> None:
@@ -204,3 +223,55 @@ def test_reads_xlsx_formula_values_without_evaluating_formulas() -> None:
     assert len(result.offering_candidates) == 1
     assert result.offering_candidates[0].credit is None
     assert "=1+1" not in result.offering_candidates[0].evidence.model_dump_json()
+
+
+def test_warns_when_nonempty_content_starts_after_header_detection_window() -> None:
+    workbook = openpyxl.Workbook()
+    sheet = workbook.active
+    sheet.title = "Late content"
+    for _ in range(10):
+        sheet.append([None, None])
+    sheet.append(["Title"])
+    sheet.append(["Course code", "Course name"])
+    sheet.append(["LATE1001", "Late Course"])
+    stream = BytesIO()
+    workbook.save(stream)
+
+    result = parse_public_offerings(
+        _document("late-content.xlsx", DocumentFormat.XLSX, stream.getvalue())
+    )
+
+    assert result.offering_candidates == []
+    assert len(result.warnings) == 1
+    assert result.warnings[0].code == "UNRECOGNIZED_SHEET"
+    assert result.warnings[0].evidence is not None
+    assert result.warnings[0].evidence.row_number == 11
+
+
+def test_warns_for_ambiguous_profile_headers_without_parsing_candidates() -> None:
+    workbook = openpyxl.Workbook()
+    sheet = workbook.active
+    sheet.title = "Ambiguous"
+    sheet.append(
+        [
+            "\u8bfe\u7a0b\u7f16\u53f7",
+            "\u5e8f\u53f7",
+            "\u5f00\u8bfe\u6821\u533a",
+            "\u8bfe\u7a0b\u540d\u79f0",
+            "\u5b66\u5206",
+            "\u6559\u5e08",
+            "\u7d20\u8d28\u6392\u8bfe\u7c7b\u522b",
+            "\u8ba1\u5212\u5b66\u65f6",
+        ]
+    )
+    sheet.append(["AMB1001", 1, "West", "Ambiguous Course", 1, "Teacher", "Science", 32])
+    stream = BytesIO()
+    workbook.save(stream)
+
+    result = parse_public_offerings(
+        _document("ambiguous.xlsx", DocumentFormat.XLSX, stream.getvalue())
+    )
+
+    assert result.offering_candidates == []
+    assert len(result.warnings) == 1
+    assert result.warnings[0].code == "AMBIGUOUS_SHEET_PROFILE"

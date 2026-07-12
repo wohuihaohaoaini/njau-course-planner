@@ -68,12 +68,23 @@ class SourceEvidence(StrictModel):
     page_number: int | None = Field(default=None, ge=0)
     sheet_name: str | None = Field(default=None, min_length=1)
     section_path: list[str] = Field(default_factory=list)
+    related_row_numbers: list[Annotated[int, Field(ge=1)]] = Field(default_factory=list)
     original_text_sha256: str = Field(pattern=r"^[0-9a-fA-F]{64}$")
 
     @field_validator("original_text_sha256", mode="before")
     @classmethod
     def validate_original_text_sha256(cls, value: object) -> str:
         return require_sha256(value)
+
+    @model_validator(mode="after")
+    def related_rows_are_distinct_from_primary_row(self) -> "SourceEvidence":
+        if len(self.related_row_numbers) != len(set(self.related_row_numbers)):
+            raise ValueError("related_row_numbers cannot contain duplicates")
+        if self.related_row_numbers and self.row_number is None:
+            raise ValueError("related_row_numbers require a primary row_number")
+        if self.row_number in self.related_row_numbers:
+            raise ValueError("related_row_numbers cannot include the primary row_number")
+        return self
 
 
 class ParsedCourseCandidate(StrictModel):
