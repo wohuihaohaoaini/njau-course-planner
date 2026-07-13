@@ -1,0 +1,211 @@
+from __future__ import annotations
+
+from io import BytesIO
+import logging
+import tempfile
+from zipfile import ZIP_DEFLATED, ZipFile
+
+from docx import Document
+from fastapi.testclient import TestClient
+import openpyxl
+from pypdf import PdfWriter
+from sqlalchemy import func, select
+import starlette.formparsers
+import xlwt
+
+from app.db.base import Base
+from app.db.session import SessionFactory
+from app.main import app
+
+
+client = TestClient(app)
+
+DOCX_CONTENT_TYPE = (
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+)
+XLSX_CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+XLS_CONTENT_TYPE = "application/vnd.ms-excel"
+PDF_CONTENT_TYPE = "application/pdf"
+
+
+def make_docx(text: str = "curriculum source") -> bytes:
+    document = Document()
+    document.add_paragraph(text)
+    stream = BytesIO()
+    document.save(stream)
+    return stream.getvalue()
+
+
+def make_xlsx() -> bytes:
+    workbook = openpyxl.Workbook()
+    workbook.active.append(["course code", "course name"])
+    stream = BytesIO()
+    workbook.save(stream)
+    return stream.getvalue()
+
+
+def make_xls() -> bytes:
+    workbook = xlwt.Workbook()
+    sheet = workbook.add_sheet("Courses")
+    sheet.write(0, 0, "course code")
+    sheet.write(0, 1, "course name")
+    stream = BytesIO()
+    workbook.save(stream)
+    return stream.getvalue()
+
+
+def make_pdf() -> bytes:
+    writer = PdfWriter()
+    writer.add_blank_page(width=100, height=100)
+    stream = BytesIO()
+    writer.write(stream)
+    return stream.getvalue()
+
+
+def make_malformed_docx(marker: bytes) -> bytes:
+    source = BytesIO(make_docx())
+    target = BytesIO()
+    with ZipFile(source) as source_archive, ZipFile(
+        target, "w", compression=ZIP_DEFLATED
+    ) as target_archive:
+        for member in source_archive.infolist():
+            content = source_archive.read(member.filename)
+            if member.filename == "word/document.xml":
+                content = b"<not-valid-document>" + marker
+            target_archive.writestr(member, content)
+    return target.getvalue()
+
+
+def make_large_docx() -> bytes:
+    source = BytesIO(make_docx())
+    target = BytesIO()
+    with ZipFile(source) as source_archive, ZipFile(target, "w") as target_archive:
+        for member in source_archive.infolist():
+            target_archive.writestr(member, source_archive.read(member.filename))
+        target_archive.writestr(
+            "word/media/privacy-boundary.bin",
+            b"request-body-padding" * 60_000,
+        )
+    return target.getvalue()
+
+
+def make_private_docx(source_text: str, raw_marker: bytes) -> bytes:
+    source = BytesIO(make_docx(source_text))
+    target = BytesIO()
+    with ZipFile(source) as source_archive, ZipFile(target, "w") as target_archive:
+        for member in source_archive.infolist():
+            target_archive.writestr(member, source_archive.read(member.filename))
+        target_archive.writestr("word/media/private.bin", raw_marker)
+    return target.getvalue()
+
+
+def public_row_counts() -> dict[str, int]:
+    with SessionFactory() as session:
+        return {
+            table.name: session.scalar(select(func.count()).select_from(table))
+            for table in Base.metadata.sorted_tables
+        }
+
+
+def post_document(kind: str, name: str, content: bytes, content_type: str):
+    return client.post(
+        "/api/v1/parsing/documents",
+        files={
+            "kind": (None, kind),
+            "file": (name, content, content_type),
+        },
+    )
+
+
+def test_valid_generated_docx_is_parsed_without_starlette_spooling(monkeypatch) -> None:
+    def fail_spool(*args, **kwargs):
+        raise AssertionError("SpooledTemporaryFile must not be used")
+
+    class ForbiddenMultiPartParser:
+        def __init__(self, *args, **kwargs):
+            raise AssertionError("Starlette MultiPartParser must not be used")
+
+    monkeypatch.setattr(tempfile, "SpooledTemporaryFile", fail_spool)
+    monkeypatch.setattr(starlette.formparsers, "SpooledTemporaryFile", fail_spool)
+    monkeypatch.setattr(starlette.formparsers, "MultiPartParser", ForbiddenMultiPartParser)
+    content = make_large_docx()
+
+    assert len(content) > 1024 * 1024
+
+    response = post_document("CURRICULUM", "curriculum.docx", content, DOCX_CONTENT_TYPE)
+
+    assert response.status_code == 200
+    assert response.json()["detected_kind"] == "CURRICULUM"
+    assert response.json()["detected_format"] == "DOCX"
+
+
+def test_dispatches_all_supported_document_parsers() -> None:
+    cases = [
+        ("CURRICULUM", "curriculum.docx", make_docx(), DOCX_CONTENT_TYPE, "DOCX"),
+        ("PUBLIC_OFFERINGS", "offerings.xlsx", make_xlsx(), XLSX_CONTENT_TYPE, "XLSX"),
+        ("PUBLIC_OFFERINGS", "legacy.xls", make_xls(), XLS_CONTENT_TYPE, "XLS"),
+        ("FRESHMAN_HANDBOOK", "handbook.pdf", make_pdf(), PDF_CONTENT_TYPE, "PDF"),
+    ]
+
+    for kind, name, content, content_type, expected_format in cases:
+        response = post_document(kind, name, content, content_type)
+        assert response.status_code == 200, response.text
+        assert response.json()["detected_kind"] == kind
+        assert response.json()["detected_format"] == expected_format
+
+
+def test_rejects_unsupported_kind_and_format_pair_with_stable_code() -> None:
+    response = post_document(
+        "CURRICULUM", "handbook.pdf", make_pdf(), PDF_CONTENT_TYPE
+    )
+
+    assert response.status_code == 400
+    assert response.json() == {"detail": {"code": "UNSUPPORTED_KIND_FORMAT"}}
+
+
+def test_rejects_unknown_kind_with_stable_code() -> None:
+    response = post_document("TRANSCRIPT", "curriculum.docx", make_docx(), DOCX_CONTENT_TYPE)
+
+    assert response.status_code == 400
+    assert response.json() == {"detail": {"code": "UNSUPPORTED_DOCUMENT_KIND"}}
+
+
+def test_malformed_document_returns_422_without_echoing_content_or_filename() -> None:
+    secret = b"private-source-marker"
+    malformed = make_malformed_docx(secret)
+
+    response = post_document(
+        "CURRICULUM", "unsafe-display-name.docx", malformed, DOCX_CONTENT_TYPE
+    )
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": {"code": "DOCUMENT_PARSE_FAILED"}}
+    assert "private-source-marker" not in response.text
+    assert "unsafe-display-name" not in response.text
+
+
+def test_parse_requests_do_not_write_public_database_tables() -> None:
+    before = public_row_counts()
+
+    first = post_document("CURRICULUM", "curriculum.docx", make_docx(), DOCX_CONTENT_TYPE)
+    second = post_document("FRESHMAN_HANDBOOK", "handbook.pdf", make_pdf(), PDF_CONTENT_TYPE)
+    after = public_row_counts()
+
+    assert first.status_code == 200
+    assert second.status_code == 200
+    assert before == after
+
+
+def test_raw_bytes_and_source_text_are_not_logged(caplog) -> None:
+    source_text = "private-source-text-marker"
+    raw_marker = b"private-raw-byte-marker"
+    content = make_private_docx(source_text, raw_marker)
+
+    with caplog.at_level(logging.DEBUG):
+        response = post_document(
+            "CURRICULUM", "private.docx", content, DOCX_CONTENT_TYPE
+        )
+
+    assert response.status_code == 200
+    assert source_text not in caplog.text
+    assert raw_marker.decode() not in caplog.text
