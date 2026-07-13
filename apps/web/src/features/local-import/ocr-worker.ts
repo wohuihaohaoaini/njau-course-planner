@@ -1,0 +1,138 @@
+import { createWorker } from "tesseract.js";
+
+import type { CourseImportSource, LocalImportResult } from "./contracts";
+import { projectOcrWords, type OcrWordBox } from "./ocr";
+
+
+interface EngineWord {
+  text: string;
+  confidence: number;
+  bbox: OcrWordBox["bbox"];
+}
+
+interface EnginePage {
+  blocks: readonly {
+    paragraphs: readonly {
+      lines: readonly {
+        words: readonly EngineWord[];
+      }[];
+    }[];
+  }[] | null;
+}
+
+interface StructureOutput {
+  blocks: boolean;
+  text: boolean;
+  layoutBlocks: boolean;
+  hocr: boolean;
+  tsv: boolean;
+  box: boolean;
+  unlv: boolean;
+  osd: boolean;
+  pdf: boolean;
+  imageColor: boolean;
+  imageGrey: boolean;
+  imageBinary: boolean;
+  debug: boolean;
+}
+
+export interface CourseOcrEngine {
+  recognize(
+    image: Blob,
+    options: Record<string, never>,
+    output: StructureOutput,
+  ): Promise<{ data: EnginePage }>;
+  terminate(): Promise<unknown>;
+}
+
+export interface CourseOcrEngineConfiguration {
+  languages: readonly string[];
+  cacheMethod: "none";
+}
+
+export type CourseOcrEngineFactory = (
+  configuration: CourseOcrEngineConfiguration,
+) => Promise<CourseOcrEngine>;
+
+export interface CourseOcrSession {
+  recognize(
+    image: Blob,
+    source: CourseImportSource,
+    fileIndex?: number,
+    imageIndex?: number,
+  ): Promise<Readonly<LocalImportResult>>;
+  terminate(): Promise<void>;
+}
+
+const structureOnlyOutput: StructureOutput = Object.freeze({
+  blocks: true,
+  text: false,
+  layoutBlocks: false,
+  hocr: false,
+  tsv: false,
+  box: false,
+  unlv: false,
+  osd: false,
+  pdf: false,
+  imageColor: false,
+  imageGrey: false,
+  imageBinary: false,
+  debug: false,
+});
+
+
+const defaultEngineFactory: CourseOcrEngineFactory = async (configuration) => {
+  const worker = await createWorker([...configuration.languages], undefined, {
+    cacheMethod: configuration.cacheMethod,
+  });
+  return worker as unknown as CourseOcrEngine;
+};
+
+
+function collectWords(page: EnginePage): OcrWordBox[] {
+  const words: OcrWordBox[] = [];
+  for (const block of page.blocks ?? []) {
+    for (const paragraph of block.paragraphs) {
+      for (const line of paragraph.lines) {
+        for (const word of line.words) {
+          words.push({
+            text: word.text,
+            confidence: word.confidence,
+            bbox: { ...word.bbox },
+          });
+        }
+      }
+    }
+  }
+  return words;
+}
+
+
+export async function createCourseOcrSession(
+  factory: CourseOcrEngineFactory = defaultEngineFactory,
+): Promise<CourseOcrSession> {
+  const engine = await factory({
+    languages: ["chi_sim", "eng"],
+    cacheMethod: "none",
+  });
+  let terminated = false;
+
+  return {
+    async recognize(image, source, fileIndex = 0, imageIndex = 0) {
+      if (terminated) throw new Error("OCR_SESSION_TERMINATED");
+      let words: OcrWordBox[] = [];
+      try {
+        const result = await engine.recognize(image, {}, structureOnlyOutput);
+        words = collectWords(result.data);
+        return projectOcrWords(words, source, fileIndex, imageIndex);
+      } finally {
+        words.length = 0;
+      }
+    },
+    async terminate() {
+      if (terminated) return;
+      terminated = true;
+      await engine.terminate();
+    },
+  };
+}
