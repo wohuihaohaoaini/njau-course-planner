@@ -84,10 +84,107 @@ def make_malformed_docx(marker: bytes) -> bytes:
     return target.getvalue()
 
 
+def replace_zip_member(content: bytes, member_name: str, replacement: bytes) -> bytes:
+    source = BytesIO(content)
+    target = BytesIO()
+    with ZipFile(source) as source_archive, ZipFile(
+        target, "w", compression=ZIP_DEFLATED
+    ) as target_archive:
+        for member in source_archive.infolist():
+            member_content = source_archive.read(member.filename)
+            if member.filename == member_name:
+                member_content = replacement
+            target_archive.writestr(member, member_content)
+    return target.getvalue()
+
+
 def make_incomplete_ooxml(main_member: str) -> bytes:
     stream = BytesIO()
     with ZipFile(stream, "w", compression=ZIP_DEFLATED) as archive:
         archive.writestr(main_member, "<root />")
+    return stream.getvalue()
+
+
+def make_minimal_docx_package(
+    relationship_target: str,
+    *,
+    target_mode: str | None = None,
+    extra_override: str | None = None,
+) -> bytes:
+    overrides = [
+        '<Override PartName="/word/document.xml" '
+        'ContentType="application/vnd.openxmlformats-officedocument.'
+        'wordprocessingml.document.main+xml" />'
+    ]
+    if extra_override is not None:
+        overrides.append(
+            f'<Override PartName="{extra_override}" ContentType="application/xml" />'
+        )
+    content_types = (
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-'
+        'package.relationships+xml" />'
+        '<Default Extension="xml" ContentType="application/xml" />'
+        f"{''.join(overrides)}</Types>"
+    )
+    root_relationships = (
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/'
+        'relationships"><Relationship Id="rId1" '
+        'Type="http://schemas.openxmlformats.org/officeDocument/2006/'
+        'relationships/officeDocument" '
+        'Target="word/document.xml" /></Relationships>'
+    )
+    mode = f' TargetMode="{target_mode}"' if target_mode is not None else ""
+    document_relationships = (
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/'
+        'relationships"><Relationship Id="rId1" Type="relatedPart" '
+        f'Target="{relationship_target}"{mode} /></Relationships>'
+    )
+    document_xml = (
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/'
+        '2006/main"><w:body /></w:document>'
+    )
+    stream = BytesIO()
+    with ZipFile(stream, "w", compression=ZIP_DEFLATED) as archive:
+        archive.writestr("[Content_Types].xml", content_types)
+        archive.writestr("_rels/.rels", root_relationships)
+        archive.writestr("word/document.xml", document_xml)
+        archive.writestr("word/_rels/document.xml.rels", document_relationships)
+    return stream.getvalue()
+
+
+def make_minimal_xlsx_with_relationship(relationship_target: str) -> bytes:
+    content_types = (
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-'
+        'package.relationships+xml" />'
+        '<Default Extension="xml" ContentType="application/xml" />'
+        '<Override PartName="/xl/workbook.xml" '
+        'ContentType="application/vnd.openxmlformats-officedocument.'
+        'spreadsheetml.sheet.main+xml" /></Types>'
+    )
+    root_relationships = (
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/'
+        'relationships"><Relationship Id="rId1" '
+        'Type="http://schemas.openxmlformats.org/officeDocument/2006/'
+        'relationships/officeDocument" '
+        'Target="xl/workbook.xml" /></Relationships>'
+    )
+    workbook_relationships = (
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/'
+        'relationships"><Relationship Id="rId1" Type="worksheet" '
+        f'Target="{relationship_target}" /></Relationships>'
+    )
+    workbook_xml = (
+        '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+        "<sheets /></workbook>"
+    )
+    stream = BytesIO()
+    with ZipFile(stream, "w", compression=ZIP_DEFLATED) as archive:
+        archive.writestr("[Content_Types].xml", content_types)
+        archive.writestr("_rels/.rels", root_relationships)
+        archive.writestr("xl/workbook.xml", workbook_xml)
+        archive.writestr("xl/_rels/workbook.xml.rels", workbook_relationships)
     return stream.getvalue()
 
 
@@ -221,6 +318,109 @@ def test_incomplete_ooxml_packages_return_document_parse_failed(
     kind, name, content, content_type
 ) -> None:
     response = post_document(kind, name, content, content_type)
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": {"code": "DOCUMENT_PARSE_FAILED"}}
+
+
+@pytest.mark.parametrize(
+    ("kind", "name", "content", "content_type"),
+    [
+        (
+            "CURRICULUM",
+            "missing-style.docx",
+            make_minimal_docx_package("styles.xml"),
+            DOCX_CONTENT_TYPE,
+        ),
+        (
+            "PUBLIC_OFFERINGS",
+            "missing-sheet.xlsx",
+            make_minimal_xlsx_with_relationship("worksheets/sheet1.xml"),
+            XLSX_CONTENT_TYPE,
+        ),
+    ],
+    ids=["docx", "xlsx"],
+)
+def test_missing_ooxml_relationship_targets_return_document_parse_failed(
+    kind, name, content, content_type
+) -> None:
+    response = post_document(kind, name, content, content_type)
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": {"code": "DOCUMENT_PARSE_FAILED"}}
+
+
+def test_external_ooxml_relationship_does_not_require_a_package_member() -> None:
+    content = make_minimal_docx_package(
+        "https://example.invalid/private-style.xml",
+        target_mode="External",
+    )
+
+    response = post_document("CURRICULUM", "external.docx", content, DOCX_CONTENT_TYPE)
+
+    assert response.status_code == 200, response.text
+
+
+def test_encoded_ooxml_relationship_path_traversal_is_rejected() -> None:
+    content = make_minimal_docx_package("%2e%2e/%2e%2e/outside.xml")
+
+    response = post_document("CURRICULUM", "traversal.docx", content, DOCX_CONTENT_TYPE)
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": {"code": "DOCUMENT_PARSE_FAILED"}}
+
+
+@pytest.mark.parametrize(
+    "target",
+    ["http://[", "C:/outside.xml", "//server/share.xml"],
+    ids=["malformed-uri", "drive", "unc"],
+)
+def test_unsafe_internal_ooxml_relationship_targets_are_rejected(target) -> None:
+    content = make_minimal_docx_package(target)
+
+    response = post_document("CURRICULUM", "unsafe-target.docx", content, DOCX_CONTENT_TYPE)
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": {"code": "DOCUMENT_PARSE_FAILED"}}
+
+
+def test_missing_content_type_override_target_is_rejected() -> None:
+    content = make_minimal_docx_package(
+        "https://example.invalid/external.xml",
+        target_mode="External",
+        extra_override="/word/missing.xml",
+    )
+
+    response = post_document("CURRICULUM", "override.docx", content, DOCX_CONTENT_TYPE)
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": {"code": "DOCUMENT_PARSE_FAILED"}}
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        replace_zip_member(
+            make_minimal_docx_package(
+                "https://example.invalid/external.xml",
+                target_mode="External",
+            ),
+            "[Content_Types].xml",
+            b"<Types",
+        ),
+        replace_zip_member(
+            make_minimal_docx_package(
+                "https://example.invalid/external.xml",
+                target_mode="External",
+            ),
+            "word/_rels/document.xml.rels",
+            b"<Relationships",
+        ),
+    ],
+    ids=["content-types", "relationships"],
+)
+def test_malformed_ooxml_graph_xml_returns_document_parse_failed(content) -> None:
+    response = post_document("CURRICULUM", "malformed.docx", content, DOCX_CONTENT_TYPE)
 
     assert response.status_code == 422
     assert response.json() == {"detail": {"code": "DOCUMENT_PARSE_FAILED"}}

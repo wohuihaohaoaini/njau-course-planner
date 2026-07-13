@@ -1,7 +1,6 @@
 from __future__ import annotations
 
-from io import BytesIO
-from zipfile import BadZipFile, ZipFile
+from zipfile import BadZipFile
 
 from docx.opc.exceptions import PackageNotFoundError
 from lxml.etree import XMLSyntaxError
@@ -19,6 +18,7 @@ from app.parsing.file_validation import (
     read_validated_upload,
 )
 from app.parsing.pdf_handbook import parse_freshman_handbook
+from app.parsing.ooxml import OOXMLPackageError, validate_ooxml_package
 from app.parsing.spreadsheet_offerings import parse_public_offerings
 
 
@@ -39,27 +39,29 @@ class DocumentParseError(Exception):
     pass
 
 
-def _require_ooxml_members(
-    document: ValidatedDocument, required_members: frozenset[str]
-) -> None:
-    with ZipFile(BytesIO(document.content)) as archive:
-        if not required_members.issubset(archive.namelist()):
-            raise DocumentParseError
-
-
 def _parse_curriculum(document: ValidatedDocument) -> DocumentParseResult:
     try:
-        _require_ooxml_members(document, _DOCX_REQUIRED_MEMBERS)
+        validate_ooxml_package(document.content, _DOCX_REQUIRED_MEMBERS)
         return parse_curriculum_docx(document)
-    except (BadZipFile, PackageNotFoundError, XMLSyntaxError) as error:
+    except (
+        BadZipFile,
+        OOXMLPackageError,
+        PackageNotFoundError,
+        XMLSyntaxError,
+    ) as error:
         raise DocumentParseError from error
 
 
 def _parse_offerings_xlsx(document: ValidatedDocument) -> DocumentParseResult:
     try:
-        _require_ooxml_members(document, _XLSX_REQUIRED_MEMBERS)
+        validate_ooxml_package(document.content, _XLSX_REQUIRED_MEMBERS)
         return parse_public_offerings(document)
-    except (BadZipFile, InvalidFileException, XMLSyntaxError) as error:
+    except (
+        BadZipFile,
+        InvalidFileException,
+        OOXMLPackageError,
+        XMLSyntaxError,
+    ) as error:
         raise DocumentParseError from error
 
 
