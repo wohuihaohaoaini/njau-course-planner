@@ -290,3 +290,67 @@ The remaining OOXML Important is fixed in implementation commit
 - Only explicit package/XML/URI input exceptions become typed parse failures;
   parser programming errors remain visible.
 - No unresolved final-review concern found.
+
+## OOXML Canonical Graph and Loader Boundary Follow-up
+
+### Status and Commit
+
+All three remaining Important findings are fixed in implementation commit
+`42fe4f7 fix(api): harden OOXML package validation`.
+
+### RED / GREEN
+
+- RED: the first focused graph run had 22 failures covering encoded reserved
+  delimiters, noncanonical members/sources, incomplete Content Types metadata,
+  invalid relationship attributes, and duplicate root officeDocument links.
+- GREEN: the graph cases pass after raw URI splitting, path-only strict percent
+  decoding, canonical OPC part validation, declaration/relationship validation,
+  and exact root officeDocument enforcement.
+- RED: a backslash ZIP member was accepted on Windows because `zipfile`
+  normalizes `ZipInfo.filename`; validation now checks `ZipInfo.orig_filename`
+  before using the `ZipInfo` object for reads.
+- RED: four monkeypatched `python-docx`/`openpyxl` loader `KeyError`/`ValueError`
+  cases propagated. Format-specific loader helpers now convert only exceptions
+  raised by the library load call to typed errors and all four return 422.
+- GREEN: monkeypatched business parser `KeyError`/`ValueError` cases continue to
+  propagate through `TestClient`.
+- RED: empty literal query/fragment delimiters in Content Types PartName were
+  accepted because `urlsplit` represents them as empty components. Raw `?` and
+  `#` are now rejected before parsing; `%3F` and `%23` remain path data.
+
+### Security and Privacy Evidence
+
+- Every ZIP member is validated from its original archive name as a canonical,
+  relative OPC part name before package graph traversal.
+- Internal relationship targets are split before percent decoding, cannot carry
+  a query/fragment, and must resolve to an existing package member. External
+  targets are neither resolved nor fetched.
+- Content Types declarations require nonempty fields and reject conflicting
+  duplicate Default/Override declarations. Relationship declarations require
+  nonempty unique identifiers and required attributes.
+- Root relationships contain exactly one transitional or strict
+  officeDocument relationship and it must target the expected DOCX/XLSX main
+  part.
+- Validation and loading remain in memory; no extraction, temporary file,
+  network, persistence, or content logging path was introduced.
+- Existing no-spool, 15 MiB boundaries, cleanup, malformed/log marker, and real
+  database before/after row-count tests pass in the full suite.
+
+### Final Verification
+
+- Focused parsing API: 64 passed in 1.52 seconds.
+- Full backend with coverage: 196 passed in 11.24 seconds.
+- Parsing coverage: 93.26% total; `multipart.py` 91%; `service.py` 98%.
+- Ruff: passed for the full backend tree.
+- Privacy boundary scan: passed; 4 production surfaces checked.
+
+### Follow-up Self-Review
+
+- `KeyError`/`ValueError` conversion exists only immediately around the two
+  third-party OOXML loader calls; service and business traversal do not catch
+  those programming errors.
+- The graph validator catches only `BadZipFile`, XML `ParseError`, strict decode
+  `UnicodeDecodeError`, and `urlsplit` `ValueError` at their exact input
+  boundaries. It does not broadly catch `KeyError`.
+- No unresolved correctness, persistence, logging, spool, or network concern
+  remains from this review.
