@@ -55,6 +55,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/parsing/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Parse Document */
+        post: operations["parse_document_api_v1_parsing_documents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -94,6 +111,11 @@ export interface components {
             unresolved_courses: components["schemas"]["UnresolvedCourse"][];
         };
         /**
+         * CandidateConfidence
+         * @enum {string}
+         */
+        CandidateConfidence: "HIGH" | "MEDIUM" | "LOW";
+        /**
          * Confidence
          * @enum {string}
          */
@@ -103,6 +125,40 @@ export interface components {
          * @enum {string}
          */
         CourseStatus: "COMPLETED" | "IN_PROGRESS" | "SELECTED_STABLE" | "LOTTERY_PENDING" | "AUTO_PRELOADED" | "NOT_SELECTED" | "INCOMPLETE_MANUAL" | "UNRESOLVED";
+        /** CreditValue */
+        CreditValue: {
+            /** Value */
+            value: string;
+            /** Counted */
+            counted: boolean;
+            /** Original */
+            original: string;
+        };
+        /**
+         * DocumentFormat
+         * @enum {string}
+         */
+        DocumentFormat: "DOCX" | "XLSX" | "XLS" | "PDF" | "UNKNOWN";
+        /**
+         * DocumentKind
+         * @enum {string}
+         */
+        DocumentKind: "CURRICULUM" | "PUBLIC_OFFERINGS" | "FRESHMAN_HANDBOOK" | "UNKNOWN";
+        /** DocumentParseResult */
+        DocumentParseResult: {
+            detected_kind: components["schemas"]["DocumentKind"];
+            detected_format: components["schemas"]["DocumentFormat"];
+            /** Source Sha256 */
+            source_sha256: string;
+            /** Course Candidates */
+            course_candidates?: components["schemas"]["ParsedCourseCandidate"][];
+            /** Offering Candidates */
+            offering_candidates?: components["schemas"]["ParsedOfferingCandidate"][];
+            /** Requirement Candidates */
+            requirement_candidates?: components["schemas"]["ParsedRequirementCandidate"][];
+            /** Warnings */
+            warnings?: components["schemas"]["ParseWarning"][];
+        };
         /** Evidence */
         Evidence: {
             /** Source Document */
@@ -126,6 +182,75 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /**
+         * OfferingProfile
+         * @enum {string}
+         */
+        OfferingProfile: "GENERAL_EDUCATION_CORE" | "CULTURAL_QUALITY_ELECTIVE" | "PROFESSOR_OPEN_RESEARCH" | "OTHER_MAJOR_RECOMMENDED_ELECTIVE";
+        /** ParseWarning */
+        ParseWarning: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            evidence?: components["schemas"]["SourceEvidence"] | null;
+        };
+        /** ParsedCourseCandidate */
+        ParsedCourseCandidate: {
+            /** Course Code */
+            course_code?: string | null;
+            /** Course Name */
+            course_name: string;
+            /** English Name */
+            english_name?: string | null;
+            /** Terms */
+            terms?: number[];
+            /** Term Note */
+            term_note?: string | null;
+            /** Category */
+            category?: string | null;
+            /** Markers */
+            markers?: ("*" | "#" | "△" | "★")[];
+            credit: components["schemas"]["CreditValue"];
+            confidence: components["schemas"]["CandidateConfidence"];
+            evidence: components["schemas"]["SourceEvidence"];
+            /**
+             * Included In Progress
+             * @default true
+             */
+            included_in_progress: boolean;
+        };
+        /** ParsedOfferingCandidate */
+        ParsedOfferingCandidate: {
+            profile: components["schemas"]["OfferingProfile"];
+            /** Course Code */
+            course_code?: string | null;
+            /** Course Name */
+            course_name: string;
+            /** Section Number */
+            section_number?: string | null;
+            credit?: components["schemas"]["CreditValue"] | null;
+            /** Teacher */
+            teacher?: string | null;
+            /** Campus */
+            campus?: string | null;
+            /** Category */
+            category?: string | null;
+            confidence: components["schemas"]["CandidateConfidence"];
+            evidence: components["schemas"]["SourceEvidence"];
+        };
+        /** ParsedRequirementCandidate */
+        ParsedRequirementCandidate: {
+            /** Requirement Name */
+            requirement_name: string;
+            required_credit: components["schemas"]["CreditValue"];
+            /** Required Course Count */
+            required_course_count: number;
+            /** Mandatory Course Names */
+            mandatory_course_names?: string[];
+            confidence: components["schemas"]["CandidateConfidence"];
+            evidence: components["schemas"]["SourceEvidence"];
         };
         /** ProgramSummary */
         ProgramSummary: {
@@ -218,6 +343,25 @@ export interface components {
          * @enum {string}
          */
         SelectionMode: "AUTO_PRELOADED" | "SELF_SELECT" | "LOTTERY" | "ASSIGNED" | "UNKNOWN";
+        /** SourceEvidence */
+        SourceEvidence: {
+            /** File Name */
+            file_name: string;
+            /** Table Index */
+            table_index?: number | null;
+            /** Row Number */
+            row_number?: number | null;
+            /** Page Number */
+            page_number?: number | null;
+            /** Sheet Name */
+            sheet_name?: string | null;
+            /** Section Path */
+            section_path?: string[];
+            /** Related Row Numbers */
+            related_row_numbers?: number[];
+            /** Original Text Sha256 */
+            original_text_sha256: string;
+        };
         /** StudentCourseRecord */
         StudentCourseRecord: {
             /** Record Id */
@@ -345,6 +489,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    parse_document_api_v1_parsing_documents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentParseResult"];
                 };
             };
         };

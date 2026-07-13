@@ -79,6 +79,21 @@ requests used in the acceptance checks.
 The API stores only public rules. Student course inputs are analyzed in memory
 and are not persisted.
 
+## Public document parsing
+
+`POST /api/v1/parsing/documents` accepts one public curriculum DOCX, public
+course-list XLS/XLSX, or freshman-handbook PDF. Uploads are parsed in bounded
+memory, are never written to disk or PostgreSQL, and are released when the
+request ends. The endpoint does not accept academic-system credentials.
+
+Phase 2A covers public documents only. Phase 2B will parse a student's own
+course-selection history locally in the browser; personal records and images
+must not be sent to or retained by the API. Parsed results are advisory and do
+not replace the university's official selection or graduation review.
+
+See `docs/verification/phase-2a-document-parsing.md` for accepted reference
+counts, privacy checks, and repeatable verification commands.
+
 Phase 1 maintains one current published public-rule snapshot for each
 cohort-based `program_version_id`; reseeding reconciles that snapshot with the
 checked-in JSON. Immutable publication history, draft/review workflows, and
