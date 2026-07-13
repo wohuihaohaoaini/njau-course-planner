@@ -3,6 +3,7 @@ import { describe, expect, test, vi } from "vitest";
 import type { LocalImportResult } from "./contracts";
 import {
   importLocalCourseFile,
+  importLocalCourseFiles,
   type LocalFileImportDependencies,
 } from "./import-local-file";
 
@@ -68,6 +69,37 @@ describe("local personal file orchestration", () => {
       2,
     );
     expect(revokeObjectUrl).toHaveBeenCalledWith("blob:local-image");
+    expect(terminate).toHaveBeenCalledOnce();
+  });
+
+  test("imports multiple screenshots through one OCR batch and releases every URL", async () => {
+    const recognizeBatch = vi.fn().mockResolvedValue({ ...emptyResult, sourceCount: 2 });
+    const terminate = vi.fn().mockResolvedValue(undefined);
+    const createOcrSession = vi.fn().mockResolvedValue({ recognizeBatch, terminate });
+    const createObjectUrl = vi
+      .fn()
+      .mockReturnValueOnce("blob:first-image")
+      .mockReturnValueOnce("blob:second-image");
+    const revokeObjectUrl = vi.fn();
+
+    const result = await importLocalCourseFiles(
+      [
+        file(pngBytes, "selection-1.png", "image/png"),
+        file(pngBytes, "selection-2.png", "image/png"),
+      ],
+      { source: "CURRENT_SELECTION", fileIndex: 4, imageIndex: 7 },
+      { createOcrSession, createObjectUrl, revokeObjectUrl },
+    );
+
+    expect(result.sourceCount).toBe(2);
+    expect(recognizeBatch).toHaveBeenCalledWith(
+      [
+        { image: "blob:first-image", fileIndex: 4, imageIndex: 7 },
+        { image: "blob:second-image", fileIndex: 5, imageIndex: 8 },
+      ],
+      "CURRENT_SELECTION",
+    );
+    expect(revokeObjectUrl).toHaveBeenCalledTimes(2);
     expect(terminate).toHaveBeenCalledOnce();
   });
 

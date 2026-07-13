@@ -21,21 +21,21 @@ import type {
   LocalImportResult,
 } from "./contracts";
 import {
-  importLocalCourseFile,
+  importLocalCourseFiles,
   LocalFileImportError,
   type LocalFileImportOptions,
 } from "./import-local-file";
 import { useLocalImportConfirmation } from "./useLocalImportConfirmation";
 
 
-type ImportFile = (
-  file: File,
+type ImportFiles = (
+  files: readonly File[],
   options: LocalFileImportOptions,
 ) => Promise<Readonly<LocalImportResult>>;
 
 type Props = {
   initialResult?: LocalImportResult;
-  importFile?: ImportFile;
+  importFiles?: ImportFiles;
   onConfirm?: (candidates: readonly Readonly<ImportedCourseCandidate>[]) => void;
 };
 
@@ -85,7 +85,7 @@ function SourceSelector({
 
 export function LocalCourseImportPanel({
   initialResult,
-  importFile = importLocalCourseFile,
+  importFiles = importLocalCourseFiles,
   onConfirm,
 }: Props) {
   const confirmation = useLocalImportConfirmation(initialResult);
@@ -107,16 +107,16 @@ export function LocalCourseImportPanel({
   useEffect(() => () => abortRef.current?.abort(), []);
 
   async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
+    const files = Array.from(event.target.files ?? []);
     event.target.value = "";
-    if (!file) return;
+    if (files.length === 0) return;
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
     setImportError(null);
     setImporting(true);
     try {
-      const result = await importFile(file, {
+      const result = await importFiles(files, {
         source: defaultSource,
         fileIndex: 0,
         imageIndex: 0,
@@ -216,6 +216,7 @@ export function LocalCourseImportPanel({
               aria-label="选择课程文件"
               className="sr-only"
               type="file"
+              multiple
               accept=".xls,.xlsx,.png,.jpg,.jpeg,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,image/png,image/jpeg"
               disabled={importing}
               onChange={handleFileChange}

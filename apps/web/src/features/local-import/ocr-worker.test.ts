@@ -17,6 +17,15 @@ function engineWord(text: string, centerX: number, centerY: number) {
 }
 
 
+function enginePage(words: ReturnType<typeof engineWord>[]) {
+  return {
+    data: {
+      blocks: [{ paragraphs: [{ lines: [{ words }] }] }],
+    },
+  };
+}
+
+
 describe("browser OCR worker boundary", () => {
   test("disables caching and returns only projected course candidates", async () => {
     const recognize = vi.fn().mockResolvedValue({
@@ -56,7 +65,7 @@ describe("browser OCR worker boundary", () => {
     );
 
     expect(factory).toHaveBeenCalledWith({
-      languages: ["chi_sim", "eng"],
+      languages: ["chi_sim"],
       cacheMethod: "none",
     });
     expect(recognize.mock.calls[0]?.[2]).toEqual(
@@ -74,5 +83,90 @@ describe("browser OCR worker boundary", () => {
 
     await session.terminate();
     expect(terminate).toHaveBeenCalledOnce();
+  });
+
+  test("reuses safe layout and deduplicates overlapping continuation images", async () => {
+    const firstWords = [
+      engineWord("序号", 40, 20),
+      engineWord("课程名称", 180, 20),
+      engineWord("忽略列", 340, 20),
+      engineWord("学分", 430, 20),
+      engineWord("学年学期", 560, 20),
+      engineWord("课程属性", 720, 20),
+      engineWord("课程体系", 880, 20),
+      engineWord("其他", 1020, 20),
+      engineWord("1", 40, 70),
+      engineWord("普通生态学", 180, 70),
+      engineWord("SECRET_ONE", 340, 70),
+      engineWord("2", 430, 70),
+      engineWord("2025-2026-2", 560, 70),
+      engineWord("必修", 720, 70),
+      engineWord("专业核心课", 880, 70),
+      engineWord("SECRET_KIND", 1020, 70),
+    ];
+    const secondWords = [
+      engineWord("1", 140, 20),
+      engineWord("普通生态学", 280, 20),
+      engineWord("SECRET_TWO", 440, 20),
+      engineWord("2", 530, 20),
+      engineWord("2025-2026-2", 660, 20),
+      engineWord("必修", 820, 20),
+      engineWord("专业核心课", 980, 20),
+      engineWord("SECRET_KIND", 1120, 20),
+      engineWord("2", 140, 70),
+      engineWord("环境规划", 280, 70),
+      engineWord("SECRET_THREE", 440, 70),
+      engineWord("1.5", 530, 70),
+      engineWord("2026-2027-1", 660, 70),
+      engineWord("选修", 820, 70),
+      engineWord("专业选修课", 980, 70),
+      engineWord("SECRET_KIND", 1120, 70),
+    ];
+    const recognize = vi
+      .fn()
+      .mockResolvedValueOnce(enginePage(firstWords))
+      .mockResolvedValueOnce(enginePage(secondWords));
+    const terminate = vi.fn().mockResolvedValue(undefined);
+    const factory = vi.fn(async () => ({ recognize, terminate })) as CourseOcrEngineFactory;
+    const session = await createCourseOcrSession(factory);
+
+    const result = await session.recognizeBatch(
+      [
+        { image: "blob:first", fileIndex: 0, imageIndex: 0 },
+        { image: "blob:second", fileIndex: 1, imageIndex: 1 },
+      ],
+      "COMPLETED",
+    );
+
+    expect(result.candidates.map((candidate) => ({
+      courseName: candidate.courseName,
+      courseCode: candidate.courseCode,
+      credits: candidate.credits,
+      academicTerm: candidate.academicTerm,
+      courseAttribute: candidate.courseAttribute,
+      courseSystem: candidate.courseSystem,
+    }))).toEqual([
+      {
+        courseName: "普通生态学",
+        courseCode: undefined,
+        credits: 2,
+        academicTerm: "2025-2026-2",
+        courseAttribute: "必修",
+        courseSystem: "专业核心课",
+      },
+      {
+        courseName: "环境规划",
+        courseCode: undefined,
+        credits: 1.5,
+        academicTerm: "2026-2027-1",
+        courseAttribute: "选修",
+        courseSystem: "专业选修课",
+      },
+    ]);
+    expect(result.candidates[0]?.sourceReferences).toHaveLength(2);
+    expect(result.sourceCount).toBe(2);
+    expect(JSON.stringify(result)).not.toContain("SECRET_ONE");
+    expect(JSON.stringify(result)).not.toContain("SECRET_TWO");
+    expect(JSON.stringify(result)).not.toContain("SECRET_THREE");
   });
 });

@@ -1,7 +1,13 @@
 import { createWorker } from "tesseract.js";
 
 import type { CourseImportSource, LocalImportResult } from "./contracts";
-import { projectOcrWords, type OcrWordBox } from "./ocr";
+import { mergeLocalImportResults } from "./merge-results";
+import {
+  projectOcrPage,
+  projectOcrWords,
+  type OcrColumnLayout,
+  type OcrWordBox,
+} from "./ocr";
 
 
 interface EngineWord {
@@ -61,6 +67,14 @@ export interface CourseOcrSession {
     fileIndex?: number,
     imageIndex?: number,
   ): Promise<Readonly<LocalImportResult>>;
+  recognizeBatch(
+    images: readonly {
+      image: Blob | string;
+      fileIndex: number;
+      imageIndex: number;
+    }[],
+    source: CourseImportSource,
+  ): Promise<Readonly<LocalImportResult>>;
   terminate(): Promise<void>;
 }
 
@@ -82,7 +96,7 @@ const structureOnlyOutput: StructureOutput = Object.freeze({
 
 
 const defaultEngineFactory: CourseOcrEngineFactory = async (configuration) => {
-  const worker = await createWorker([...configuration.languages], undefined, {
+  const worker = await createWorker(configuration.languages.join("+"), undefined, {
     cacheMethod: configuration.cacheMethod,
   });
   return worker as unknown as CourseOcrEngine;
@@ -112,7 +126,7 @@ export async function createCourseOcrSession(
   factory: CourseOcrEngineFactory = defaultEngineFactory,
 ): Promise<CourseOcrSession> {
   const engine = await factory({
-    languages: ["chi_sim", "eng"],
+    languages: ["chi_sim"],
     cacheMethod: "none",
   });
   let termination: Promise<void> | undefined;
@@ -128,6 +142,30 @@ export async function createCourseOcrSession(
       } finally {
         words.length = 0;
       }
+    },
+    async recognizeBatch(images, source) {
+      if (termination) throw new Error("OCR_SESSION_TERMINATED");
+      let layout: Readonly<OcrColumnLayout> | null = null;
+      const results: LocalImportResult[] = [];
+      for (const item of images) {
+        let words: OcrWordBox[] = [];
+        try {
+          const recognized = await engine.recognize(item.image, {}, structureOnlyOutput);
+          words = collectWords(recognized.data);
+          const projection = projectOcrPage(
+            words,
+            source,
+            item.fileIndex,
+            item.imageIndex,
+            layout,
+          );
+          layout = projection.layout ?? layout;
+          results.push(projection.result);
+        } finally {
+          words.length = 0;
+        }
+      }
+      return mergeLocalImportResults(results);
     },
     async terminate() {
       termination ??= engine.terminate().then(() => undefined);

@@ -44,22 +44,25 @@ describe("local course confirmation workspace", () => {
     const request = vi.fn();
     vi.stubGlobal("fetch", request);
     const storageWrite = vi.spyOn(Storage.prototype, "setItem");
-    const importFile = vi.fn().mockResolvedValue(importedSelection);
+    const importFiles = vi.fn().mockResolvedValue(importedSelection);
     const onConfirm = vi.fn();
 
     render(
-      <LocalCourseImportPanel importFile={importFile} onConfirm={onConfirm} />,
+      <LocalCourseImportPanel importFiles={importFiles} onConfirm={onConfirm} />,
     );
 
     await user.click(screen.getByRole("button", { name: "本学期已选" }));
     await user.upload(
       screen.getByLabelText("选择课程文件"),
-      new File(["content"], "selection.png", { type: "image/png" }),
+      [
+        new File(["first"], "selection-1.png", { type: "image/png" }),
+        new File(["second"], "selection-2.png", { type: "image/png" }),
+      ],
     );
 
     const name = await screen.findByLabelText("课程名称 1");
-    expect(importFile).toHaveBeenCalledWith(
-      expect.any(File),
+    expect(importFiles).toHaveBeenCalledWith(
+      [expect.any(File), expect.any(File)],
       expect.objectContaining({ source: "CURRENT_SELECTION" }),
     );
     await user.clear(name);
@@ -94,17 +97,17 @@ describe("local course confirmation workspace", () => {
   test("cancels an active local import when the workspace unmounts", async () => {
     const user = userEvent.setup();
     let activeSignal: AbortSignal | undefined;
-    const importFile = vi.fn((_: File, options: { signal?: AbortSignal }) => {
+    const importFiles = vi.fn((_: readonly File[], options: { signal?: AbortSignal }) => {
       activeSignal = options.signal;
       return new Promise<Readonly<LocalImportResult>>(() => undefined);
     });
-    const view = render(<LocalCourseImportPanel importFile={importFile} />);
+    const view = render(<LocalCourseImportPanel importFiles={importFiles} />);
 
     await user.upload(
       screen.getByLabelText("选择课程文件"),
       new File(["content"], "selection.png", { type: "image/png" }),
     );
-    await waitFor(() => expect(importFile).toHaveBeenCalledOnce());
+    await waitFor(() => expect(importFiles).toHaveBeenCalledOnce());
     view.unmount();
 
     expect(activeSignal?.aborted).toBe(true);
