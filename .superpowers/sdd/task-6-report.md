@@ -80,3 +80,73 @@ echo the marker or uploaded filename.
 - No unresolved correctness or privacy concern found. Memory use is bounded but
   intentionally includes a transient in-memory copy when the completed
   `bytearray` is transferred into `BytesIO`; no copy is written to disk.
+
+## Security Review Follow-up
+
+### Status
+
+All Important findings and the logging Minor are fixed in implementation commit
+`70d787c fix(api): narrow document parsing failures`.
+
+### RED / GREEN
+
+- RED: `test_unknown_service_error_propagates` expected the monkeypatched
+  service `RuntimeError` to escape, but the route returned 422 and pytest
+  reported `DID NOT RAISE RuntimeError`.
+- GREEN: after removing the route's broad catch, the `RuntimeError` propagated.
+- RED: with the broad catch removed, the existing malformed DOCX test exposed
+  the real `lxml.etree.XMLSyntaxError` instead of returning 422.
+- GREEN: a typed `DocumentParseError` now wraps only explicit parser-library
+  failures, and malformed DOCX again returns 422 `DOCUMENT_PARSE_FAILED`.
+- RED: stream `RuntimeError` and `asyncio.CancelledError` during finalize both
+  propagated but observed `receiver.clear_calls == 0`.
+- GREEN: cleanup moved to a `finally` covering parser construction,
+  `request.stream()`, `parser.finalize()`, and result transfer; RuntimeError,
+  `ClientDisconnect`, and cancellation tests observe exactly one clear.
+- RED: successful cleanup retained multipart state (`seen_names` remained
+  `{"kind", "file"}`).
+- GREEN: `clear()` now resets buffers, headers, names, filename, content type,
+  active part, and completion state while the returned in-memory upload retains
+  the transferred bytes.
+
+### Exception Boundary
+
+- The route catches only `DocumentValidationError`, `DocumentParseError`, and
+  `MultipartRequestError`; it has no `except Exception` or `except BaseException`.
+- DOCX wraps `BadZipFile`, `PackageNotFoundError`, and `XMLSyntaxError`.
+- XLSX wraps `BadZipFile`, `InvalidFileException`, and `XMLSyntaxError`.
+- XLS wraps `CompDocError` and `XLRDError`.
+- PDF wraps `PdfReadError`.
+- `RuntimeError`, `TypeError`, `AssertionError`, and `PydanticUserError` tests
+  prove programming errors propagate rather than becoming document errors.
+
+### Privacy and Regression Evidence
+
+- The malformed DOCX carries distinct source-text and raw-byte markers. Its 422
+  body excludes both markers and the filename; DEBUG logs exclude both markers.
+- Existing no-spool, greater-than-1-MiB multipart, no-Content-Length 15 MiB + 1,
+  exact 15 MiB, request-total, multipart field/header, and database row-count
+  tests remain green.
+- The stream-error test first buffers real DOCX bytes, then raises RuntimeError
+  or `ClientDisconnect`, proving sensitive bytes existed before the finally
+  cleared them.
+
+### Final Verification
+
+- Focused parsing API/multipart: 25 passed in 2.24 seconds.
+- Full backend: 146 passed in 3.00 seconds.
+- Parsing coverage: 94.15% total; `multipart.py` 91%; `service.py` 98%.
+- Ruff: passed.
+- Privacy boundary scan: passed; 4 production surfaces checked.
+- `git diff --check`: passed with only the repository's Windows line-ending
+  notices.
+
+### Follow-up Self-Review
+
+- Static scan found no broad route/service catches and no `Request.form()`,
+  Starlette `MultiPartParser`, spool, or temporary-file API in the production
+  parsing path.
+- The finally does not suppress unknown exceptions or cancellation.
+- Ownership transfer uses `BytesIO(bytes(file_data))` before receiver cleanup,
+  so cleanup cannot clear the returned upload.
+- No unresolved security-review concern found.
