@@ -11,7 +11,7 @@ from xlrd import XLRDError
 from xlrd.compdoc import CompDocError
 
 from app.parsing.contracts import DocumentFormat, DocumentKind, DocumentParseResult
-from app.parsing.docx_curriculum import parse_curriculum_docx
+from app.parsing.docx_curriculum import CurriculumLoadError, parse_curriculum_docx
 from app.parsing.file_validation import (
     DocumentValidationError,
     ValidatedDocument,
@@ -19,7 +19,10 @@ from app.parsing.file_validation import (
 )
 from app.parsing.pdf_handbook import parse_freshman_handbook
 from app.parsing.ooxml import OOXMLPackageError, validate_ooxml_package
-from app.parsing.spreadsheet_offerings import parse_public_offerings
+from app.parsing.spreadsheet_offerings import (
+    SpreadsheetLoadError,
+    parse_public_offerings,
+)
 
 
 _DOCX_REQUIRED_MEMBERS = frozenset(
@@ -41,10 +44,15 @@ class DocumentParseError(Exception):
 
 def _parse_curriculum(document: ValidatedDocument) -> DocumentParseResult:
     try:
-        validate_ooxml_package(document.content, _DOCX_REQUIRED_MEMBERS)
+        validate_ooxml_package(
+            document.content,
+            _DOCX_REQUIRED_MEMBERS,
+            "word/document.xml",
+        )
         return parse_curriculum_docx(document)
     except (
         BadZipFile,
+        CurriculumLoadError,
         OOXMLPackageError,
         PackageNotFoundError,
         XMLSyntaxError,
@@ -54,12 +62,17 @@ def _parse_curriculum(document: ValidatedDocument) -> DocumentParseResult:
 
 def _parse_offerings_xlsx(document: ValidatedDocument) -> DocumentParseResult:
     try:
-        validate_ooxml_package(document.content, _XLSX_REQUIRED_MEMBERS)
+        validate_ooxml_package(
+            document.content,
+            _XLSX_REQUIRED_MEMBERS,
+            "xl/workbook.xml",
+        )
         return parse_public_offerings(document)
     except (
         BadZipFile,
         InvalidFileException,
         OOXMLPackageError,
+        SpreadsheetLoadError,
         XMLSyntaxError,
     ) as error:
         raise DocumentParseError from error

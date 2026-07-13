@@ -35,6 +35,10 @@ _PLAIN_CREDIT = re.compile(r"^\d+(?:\.\d+)?$")
 _PRACTICE_KEYWORDS = ("实践", "实习", "毕业")
 
 
+class CurriculumLoadError(Exception):
+    pass
+
+
 def parse_curriculum_docx(document: ValidatedDocument) -> DocumentParseResult:
     if document.format is not DocumentFormat.DOCX:
         raise ValueError("parse_curriculum_docx requires a DOCX document")
@@ -46,7 +50,7 @@ def parse_curriculum_docx(document: ValidatedDocument) -> DocumentParseResult:
     )
     sections: dict[int, str] = {}
     table_index = 0
-    word_document = Document(BytesIO(document.content))
+    word_document = _load_document(document.content)
 
     # Body children retain paragraph/table order, unlike the separate python-docx lists.
     for block in _iter_blocks(word_document):
@@ -56,6 +60,13 @@ def parse_curriculum_docx(document: ValidatedDocument) -> DocumentParseResult:
         _parse_table(document, result, block, table_index, sections)
         table_index += 1
     return result
+
+
+def _load_document(content: bytes):
+    try:
+        return Document(BytesIO(content))
+    except (KeyError, ValueError) as error:
+        raise CurriculumLoadError from error
 
 
 def _iter_blocks(document: Document) -> Iterator[Paragraph | Table]:

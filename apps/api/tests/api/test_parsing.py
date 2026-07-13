@@ -20,6 +20,7 @@ import xlwt
 from xlrd import XLRDError
 
 from app.api.routes import parsing as parsing_route
+from app.parsing import docx_curriculum, spreadsheet_offerings
 from app.parsing import service as parsing_service
 from app.db.base import Base
 from app.db.session import SessionFactory
@@ -110,6 +111,7 @@ def make_minimal_docx_package(
     *,
     target_mode: str | None = None,
     extra_override: str | None = None,
+    extra_members: dict[str, bytes | str] | None = None,
 ) -> bytes:
     overrides = [
         '<Override PartName="/word/document.xml" '
@@ -150,7 +152,13 @@ def make_minimal_docx_package(
         archive.writestr("_rels/.rels", root_relationships)
         archive.writestr("word/document.xml", document_xml)
         archive.writestr("word/_rels/document.xml.rels", document_relationships)
-    return stream.getvalue()
+        for name, member_content in (extra_members or {}).items():
+            archive.writestr(name, member_content)
+    content = stream.getvalue()
+    for name in extra_members or {}:
+        if "\\" in name:
+            content = content.replace(name.replace("\\", "/").encode(), name.encode())
+    return content
 
 
 def make_minimal_xlsx_with_relationship(relationship_target: str) -> bytes:
@@ -297,6 +305,77 @@ def test_parser_programming_errors_propagate(monkeypatch, error) -> None:
 
 
 @pytest.mark.parametrize(
+    "error", [KeyError("business key"), ValueError("business value")]
+)
+def test_spreadsheet_business_errors_propagate(monkeypatch, error) -> None:
+    def fail_parse(document):
+        raise error
+
+    monkeypatch.setattr(parsing_service, "parse_public_offerings", fail_parse)
+
+    with pytest.raises(type(error)):
+        post_document(
+            "PUBLIC_OFFERINGS", "offerings.xlsx", make_xlsx(), XLSX_CONTENT_TYPE
+        )
+
+
+@pytest.mark.parametrize(
+    ("module", "loader_name", "kind", "name", "content", "content_type", "error"),
+    [
+        (
+            docx_curriculum,
+            "Document",
+            "CURRICULUM",
+            "curriculum.docx",
+            make_docx(),
+            DOCX_CONTENT_TYPE,
+            KeyError("missing DOCX package item"),
+        ),
+        (
+            docx_curriculum,
+            "Document",
+            "CURRICULUM",
+            "curriculum.docx",
+            make_docx(),
+            DOCX_CONTENT_TYPE,
+            ValueError("invalid DOCX package value"),
+        ),
+        (
+            spreadsheet_offerings,
+            "load_workbook",
+            "PUBLIC_OFFERINGS",
+            "offerings.xlsx",
+            make_xlsx(),
+            XLSX_CONTENT_TYPE,
+            KeyError("missing XLSX package item"),
+        ),
+        (
+            spreadsheet_offerings,
+            "load_workbook",
+            "PUBLIC_OFFERINGS",
+            "offerings.xlsx",
+            make_xlsx(),
+            XLSX_CONTENT_TYPE,
+            ValueError("invalid XLSX package value"),
+        ),
+    ],
+    ids=["docx-key", "docx-value", "xlsx-key", "xlsx-value"],
+)
+def test_ooxml_library_loader_errors_return_document_parse_failed(
+    monkeypatch, module, loader_name, kind, name, content, content_type, error
+) -> None:
+    def fail_load(*args, **kwargs):
+        raise error
+
+    monkeypatch.setattr(module, loader_name, fail_load)
+
+    response = post_document(kind, name, content, content_type)
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": {"code": "DOCUMENT_PARSE_FAILED"}}
+
+
+@pytest.mark.parametrize(
     ("kind", "name", "content", "content_type"),
     [
         (
@@ -361,10 +440,141 @@ def test_external_ooxml_relationship_does_not_require_a_package_member() -> None
     assert response.status_code == 200, response.text
 
 
+@pytest.mark.parametrize("delimiter", ["%23", "%3F"], ids=["hash", "question"])
+def test_encoded_reserved_delimiter_remains_part_of_relationship_path(
+    delimiter,
+) -> None:
+    member_name = f"word/linked{delimiter}part.xml"
+    content = make_minimal_docx_package(
+        f"linked{delimiter}part.xml",
+        extra_members={member_name: "<part />"},
+    )
+
+    response = post_document("CURRICULUM", "encoded.docx", content, DOCX_CONTENT_TYPE)
+
+    assert response.status_code == 200, response.text
+
+
+def test_encoded_reserved_delimiter_in_override_part_name_is_validated_as_path() -> (
+    None
+):
+    content = make_minimal_docx_package(
+        "https://example.invalid/external.xml",
+        target_mode="External",
+        extra_override="/word/linked%23part.xml",
+        extra_members={"word/linked%23part.xml": "<part />"},
+    )
+
+    response = post_document(
+        "CURRICULUM", "override-encoded.docx", content, DOCX_CONTENT_TYPE
+    )
+
+    assert response.status_code == 200, response.text
+
+
+@pytest.mark.parametrize(
+    "suffix",
+    ["?", "#", "?version=1", "#section"],
+    ids=["empty-query", "empty-fragment", "query", "fragment"],
+)
+def test_internal_relationship_uri_query_or_fragment_is_rejected(suffix) -> None:
+    content = make_minimal_docx_package(
+        f"styles.xml{suffix}",
+        extra_members={"word/styles.xml": "<styles />"},
+    )
+
+    response = post_document("CURRICULUM", "uri.docx", content, DOCX_CONTENT_TYPE)
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": {"code": "DOCUMENT_PARSE_FAILED"}}
+
+
+@pytest.mark.parametrize(
+    "suffix",
+    ["?", "#", "?version=1", "#section"],
+    ids=["empty-query", "empty-fragment", "query", "fragment"],
+)
+def test_content_type_part_name_query_or_fragment_is_rejected(suffix) -> None:
+    content = make_minimal_docx_package(
+        "https://example.invalid/external.xml",
+        target_mode="External",
+        extra_override=f"/word/styles.xml{suffix}",
+        extra_members={"word/styles.xml": "<styles />"},
+    )
+
+    response = post_document("CURRICULUM", "part-name.docx", content, DOCX_CONTENT_TYPE)
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": {"code": "DOCUMENT_PARSE_FAILED"}}
+
+
 def test_encoded_ooxml_relationship_path_traversal_is_rejected() -> None:
     content = make_minimal_docx_package("%2e%2e/%2e%2e/outside.xml")
 
     response = post_document("CURRICULUM", "traversal.docx", content, DOCX_CONTENT_TYPE)
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": {"code": "DOCUMENT_PARSE_FAILED"}}
+
+
+@pytest.mark.parametrize(
+    "member_name",
+    [
+        "word//ghost.xml",
+        "word/./ghost.xml",
+        "word/../ghost.xml",
+        "word\\ghost.xml",
+        "C:/ghost.xml",
+        "//server/ghost.xml",
+        "word/%ZZ.xml",
+        "word/%41.xml",
+        "word/control\x01.xml",
+    ],
+    ids=[
+        "empty-segment",
+        "dot",
+        "dot-dot",
+        "backslash",
+        "drive",
+        "unc",
+        "invalid-percent",
+        "encoded-unreserved",
+        "control",
+    ],
+)
+def test_noncanonical_ooxml_zip_member_names_are_rejected(member_name) -> None:
+    content = make_minimal_docx_package(
+        "https://example.invalid/external.xml",
+        target_mode="External",
+        extra_members={member_name: "<part />"},
+    )
+
+    response = post_document(
+        "CURRICULUM", "member-name.docx", content, DOCX_CONTENT_TYPE
+    )
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": {"code": "DOCUMENT_PARSE_FAILED"}}
+
+
+def test_noncanonical_relationship_source_part_name_is_rejected() -> None:
+    relationships = (
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/'
+        'relationships"><Relationship Id="rId1" Type="external" '
+        'Target="https://example.invalid/x" TargetMode="External" /></Relationships>'
+    )
+    content = make_minimal_docx_package(
+        "https://example.invalid/external.xml",
+        target_mode="External",
+        extra_members={
+            "word//source.xml": "<part />",
+            "word//_rels/source.xml.rels": relationships,
+        },
+    )
+
+    response = post_document(
+        "CURRICULUM", "source-name.docx", content, DOCX_CONTENT_TYPE
+    )
 
     assert response.status_code == 422
     assert response.json() == {"detail": {"code": "DOCUMENT_PARSE_FAILED"}}
@@ -421,6 +631,129 @@ def test_missing_content_type_override_target_is_rejected() -> None:
 )
 def test_malformed_ooxml_graph_xml_returns_document_parse_failed(content) -> None:
     response = post_document("CURRICULUM", "malformed.docx", content, DOCX_CONTENT_TYPE)
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": {"code": "DOCUMENT_PARSE_FAILED"}}
+
+
+@pytest.mark.parametrize(
+    "content_types",
+    [
+        (
+            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            '<Default ContentType="application/xml" /></Types>'
+        ),
+        (
+            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            '<Default Extension="xml" /></Types>'
+        ),
+        (
+            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            '<Override PartName="/word/document.xml" /></Types>'
+        ),
+        (
+            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            '<Default Extension="xml" ContentType="application/xml" />'
+            '<Default Extension="xml" ContentType="text/xml" />'
+            '<Override PartName="/word/document.xml" ContentType="application/xml" />'
+            "</Types>"
+        ),
+        (
+            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            '<Default Extension="xml" ContentType="application/xml" />'
+            '<Override PartName="/word/document.xml" ContentType="application/xml" />'
+            '<Override PartName="/word/document.xml" ContentType="text/xml" />'
+            "</Types>"
+        ),
+    ],
+    ids=[
+        "default-extension",
+        "default-content-type",
+        "override-content-type",
+        "default-conflict",
+        "override-conflict",
+    ],
+)
+def test_invalid_content_type_declarations_are_rejected(content_types) -> None:
+    content = replace_zip_member(
+        make_minimal_docx_package(
+            "https://example.invalid/external.xml",
+            target_mode="External",
+        ),
+        "[Content_Types].xml",
+        content_types.encode(),
+    )
+
+    response = post_document(
+        "CURRICULUM", "content-types.docx", content, DOCX_CONTENT_TYPE
+    )
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": {"code": "DOCUMENT_PARSE_FAILED"}}
+
+
+@pytest.mark.parametrize(
+    "relationships",
+    [
+        (
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/'
+            'relationships"><Relationship Type="related" Target="document.xml" />'
+            "</Relationships>"
+        ),
+        (
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/'
+            'relationships"><Relationship Id="rId1" Target="document.xml" />'
+            "</Relationships>"
+        ),
+        (
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/'
+            'relationships"><Relationship Id="rId1" Type="related" '
+            'Target="document.xml" /><Relationship Id="rId1" Type="related" '
+            'Target="document.xml" /></Relationships>'
+        ),
+    ],
+    ids=["missing-id", "missing-type", "duplicate-id"],
+)
+def test_invalid_relationship_attributes_are_rejected(relationships) -> None:
+    content = replace_zip_member(
+        make_minimal_docx_package(
+            "https://example.invalid/external.xml",
+            target_mode="External",
+        ),
+        "word/_rels/document.xml.rels",
+        relationships.encode(),
+    )
+
+    response = post_document(
+        "CURRICULUM", "relationships.docx", content, DOCX_CONTENT_TYPE
+    )
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": {"code": "DOCUMENT_PARSE_FAILED"}}
+
+
+def test_duplicate_root_office_document_relationship_is_rejected() -> None:
+    root_relationships = (
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/'
+        'relationships"><Relationship Id="rId1" '
+        'Type="http://schemas.openxmlformats.org/officeDocument/2006/'
+        'relationships/officeDocument" Target="word/document.xml" />'
+        '<Relationship Id="rId2" '
+        'Type="http://schemas.openxmlformats.org/officeDocument/2006/'
+        'relationships/officeDocument" Target="word/document.xml" /></Relationships>'
+    )
+    content = replace_zip_member(
+        make_minimal_docx_package(
+            "https://example.invalid/external.xml",
+            target_mode="External",
+        ),
+        "_rels/.rels",
+        root_relationships.encode(),
+    )
+
+    response = post_document(
+        "CURRICULUM", "duplicate-root.docx", content, DOCX_CONTENT_TYPE
+    )
 
     assert response.status_code == 422
     assert response.json() == {"detail": {"code": "DOCUMENT_PARSE_FAILED"}}

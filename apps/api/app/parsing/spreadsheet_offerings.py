@@ -46,6 +46,10 @@ _HEADER_ALIASES = {
 }
 
 
+class SpreadsheetLoadError(Exception):
+    pass
+
+
 def parse_public_offerings(document: ValidatedDocument) -> DocumentParseResult:
     if document.format not in {DocumentFormat.XLSX, DocumentFormat.XLS}:
         raise ValueError("parse_public_offerings requires an XLSX or XLS document")
@@ -62,7 +66,7 @@ def parse_public_offerings(document: ValidatedDocument) -> DocumentParseResult:
 
 def _workbook_sheets(document: ValidatedDocument) -> Iterator[tuple[str, Iterable[SpreadsheetRow]]]:
     if document.format is DocumentFormat.XLSX:
-        workbook = load_workbook(BytesIO(document.content), read_only=True, data_only=True)
+        workbook = _load_xlsx_workbook(document.content)
         try:
             for sheet in workbook.worksheets:
                 yield sheet.title, (tuple(row) for row in sheet.iter_rows(values_only=True))
@@ -76,6 +80,13 @@ def _workbook_sheets(document: ValidatedDocument) -> Iterator[tuple[str, Iterabl
             yield sheet.name, (tuple(sheet.row_values(index)) for index in range(sheet.nrows))
     finally:
         workbook.release_resources()
+
+
+def _load_xlsx_workbook(content: bytes):
+    try:
+        return load_workbook(BytesIO(content), read_only=True, data_only=True)
+    except (KeyError, ValueError) as error:
+        raise SpreadsheetLoadError from error
 
 
 def _parse_sheet(
