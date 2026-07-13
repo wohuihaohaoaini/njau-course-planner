@@ -38,7 +38,7 @@ interface StructureOutput {
 
 export interface CourseOcrEngine {
   recognize(
-    image: Blob,
+    image: Blob | string,
     options: Record<string, never>,
     output: StructureOutput,
   ): Promise<{ data: EnginePage }>;
@@ -56,7 +56,7 @@ export type CourseOcrEngineFactory = (
 
 export interface CourseOcrSession {
   recognize(
-    image: Blob,
+    image: Blob | string,
     source: CourseImportSource,
     fileIndex?: number,
     imageIndex?: number,
@@ -115,11 +115,11 @@ export async function createCourseOcrSession(
     languages: ["chi_sim", "eng"],
     cacheMethod: "none",
   });
-  let terminated = false;
+  let termination: Promise<void> | undefined;
 
   return {
     async recognize(image, source, fileIndex = 0, imageIndex = 0) {
-      if (terminated) throw new Error("OCR_SESSION_TERMINATED");
+      if (termination) throw new Error("OCR_SESSION_TERMINATED");
       let words: OcrWordBox[] = [];
       try {
         const result = await engine.recognize(image, {}, structureOnlyOutput);
@@ -130,9 +130,8 @@ export async function createCourseOcrSession(
       }
     },
     async terminate() {
-      if (terminated) return;
-      terminated = true;
-      await engine.terminate();
+      termination ??= engine.terminate().then(() => undefined);
+      await termination;
     },
   };
 }
