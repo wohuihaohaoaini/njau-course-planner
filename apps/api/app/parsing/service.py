@@ -1,12 +1,56 @@
 from __future__ import annotations
 
+from zipfile import BadZipFile
+
+from docx.opc.exceptions import PackageNotFoundError
+from lxml.etree import XMLSyntaxError
+from openpyxl.utils.exceptions import InvalidFileException
+from pypdf.errors import PdfReadError
 from starlette.datastructures import UploadFile
+from xlrd import XLRDError
+from xlrd.compdoc import CompDocError
 
 from app.parsing.contracts import DocumentFormat, DocumentKind, DocumentParseResult
 from app.parsing.docx_curriculum import parse_curriculum_docx
-from app.parsing.file_validation import DocumentValidationError, read_validated_upload
+from app.parsing.file_validation import (
+    DocumentValidationError,
+    ValidatedDocument,
+    read_validated_upload,
+)
 from app.parsing.pdf_handbook import parse_freshman_handbook
 from app.parsing.spreadsheet_offerings import parse_public_offerings
+
+
+class DocumentParseError(Exception):
+    pass
+
+
+def _parse_curriculum(document: ValidatedDocument) -> DocumentParseResult:
+    try:
+        return parse_curriculum_docx(document)
+    except (BadZipFile, PackageNotFoundError, XMLSyntaxError) as error:
+        raise DocumentParseError from error
+
+
+def _parse_offerings_xlsx(document: ValidatedDocument) -> DocumentParseResult:
+    try:
+        return parse_public_offerings(document)
+    except (BadZipFile, InvalidFileException, XMLSyntaxError) as error:
+        raise DocumentParseError from error
+
+
+def _parse_offerings_xls(document: ValidatedDocument) -> DocumentParseResult:
+    try:
+        return parse_public_offerings(document)
+    except (CompDocError, XLRDError) as error:
+        raise DocumentParseError from error
+
+
+def _parse_handbook(document: ValidatedDocument) -> DocumentParseResult:
+    try:
+        return parse_freshman_handbook(document)
+    except PdfReadError as error:
+        raise DocumentParseError from error
 
 
 async def parse_uploaded_document(
@@ -22,16 +66,16 @@ async def parse_uploaded_document(
 
         document = await read_validated_upload(upload)
         dispatch = {
-            (DocumentKind.CURRICULUM, DocumentFormat.DOCX): parse_curriculum_docx,
+            (DocumentKind.CURRICULUM, DocumentFormat.DOCX): _parse_curriculum,
             (
                 DocumentKind.PUBLIC_OFFERINGS,
                 DocumentFormat.XLSX,
-            ): parse_public_offerings,
-            (DocumentKind.PUBLIC_OFFERINGS, DocumentFormat.XLS): parse_public_offerings,
+            ): _parse_offerings_xlsx,
+            (DocumentKind.PUBLIC_OFFERINGS, DocumentFormat.XLS): _parse_offerings_xls,
             (
                 DocumentKind.FRESHMAN_HANDBOOK,
                 DocumentFormat.PDF,
-            ): parse_freshman_handbook,
+            ): _parse_handbook,
         }
         parser = dispatch.get((kind, document.format))
         if parser is None:
@@ -39,4 +83,3 @@ async def parse_uploaded_document(
         return parser(document)
     finally:
         await upload.close()
-

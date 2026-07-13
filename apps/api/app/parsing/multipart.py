@@ -61,6 +61,11 @@ class _MultipartReceiver:
         self.current_header_field.clear()
         self.current_header_value.clear()
         self.current_headers.clear()
+        self.seen_names.clear()
+        self.current_name = None
+        self.file_name = None
+        self.file_content_type = ""
+        self.finished = False
 
     def on_part_begin(self) -> None:
         self.current_name = None
@@ -146,7 +151,6 @@ class _MultipartReceiver:
             filename=self.file_name,
             headers=Headers({"content-type": self.file_content_type}),
         )
-        self.clear()
         return ParsedMultipart(kind=kind, upload=upload)
 
 
@@ -172,9 +176,7 @@ async def parse_multipart_request(request: Request) -> ParsedMultipart:
             parser.write(chunk)
         parser.finalize()
         return receiver.result()
-    except MultipartRequestError:
-        receiver.clear()
-        raise
     except (FormParserError, MultipartParseError, ValueError, UnicodeError):
-        receiver.clear()
         raise MultipartRequestError("MALFORMED_MULTIPART") from None
+    finally:
+        receiver.clear()

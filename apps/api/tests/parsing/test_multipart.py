@@ -5,9 +5,13 @@ from collections.abc import Iterable
 from io import BytesIO
 
 from docx import Document
+from fastapi import Request
 from fastapi.testclient import TestClient
+import pytest
+from starlette.requests import ClientDisconnect
 
 from app.main import app
+from app.parsing import multipart as multipart_module
 
 
 MAXIMUM_BYTES = 15 * 1024 * 1024
@@ -91,6 +95,141 @@ def make_docx() -> bytes:
     stream = BytesIO()
     document.save(stream)
     return stream.getvalue()
+
+
+class TrackingReceiver(multipart_module._MultipartReceiver):
+    instances: list["TrackingReceiver"] = []
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.clear_calls = 0
+        self.maximum_file_bytes = 0
+        self.instances.append(self)
+
+    def clear(self) -> None:
+        self.clear_calls += 1
+        super().clear()
+
+    def on_part_data(self, data: bytes, start: int, end: int) -> None:
+        super().on_part_data(data, start, end)
+        self.maximum_file_bytes = max(self.maximum_file_bytes, len(self.file_data))
+
+
+def streaming_request(receive) -> Request:
+    return Request(
+        {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/v1/parsing/documents",
+            "headers": [
+                (
+                    b"content-type",
+                    b"multipart/form-data; boundary=privacy-boundary",
+                )
+            ],
+        },
+        receive,
+    )
+
+
+@pytest.mark.parametrize(
+    "error",
+    [RuntimeError("stream failure"), ClientDisconnect()],
+    ids=["runtime-error", "client-disconnect"],
+)
+def test_clears_receiver_when_request_stream_raises_unknown_error(
+    monkeypatch, error
+) -> None:
+    body = multipart_body(
+        [
+            ("kind", b"CURRICULUM", None, None),
+            ("file", make_docx(), "curriculum.docx", DOCX_CONTENT_TYPE),
+        ]
+    )
+    calls = 0
+
+    async def receive():
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            return {"type": "http.request", "body": body[:-8], "more_body": True}
+        raise error
+
+    TrackingReceiver.instances.clear()
+    monkeypatch.setattr(multipart_module, "_MultipartReceiver", TrackingReceiver)
+
+    with pytest.raises(type(error)):
+        asyncio.run(multipart_module.parse_multipart_request(streaming_request(receive)))
+
+    assert TrackingReceiver.instances[0].clear_calls == 1
+    assert TrackingReceiver.instances[0].maximum_file_bytes > 0
+    assert TrackingReceiver.instances[0].file_data == bytearray()
+
+
+def test_clears_receiver_when_parser_finalize_is_cancelled(monkeypatch) -> None:
+    async def receive():
+        return {"type": "http.request", "body": b"body", "more_body": False}
+
+    class CancellingParser:
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
+        def write(self, chunk: bytes) -> None:
+            pass
+
+        def finalize(self) -> None:
+            raise asyncio.CancelledError
+
+    TrackingReceiver.instances.clear()
+    monkeypatch.setattr(multipart_module, "_MultipartReceiver", TrackingReceiver)
+    monkeypatch.setattr(multipart_module, "MultipartParser", CancellingParser)
+
+    with pytest.raises(asyncio.CancelledError):
+        asyncio.run(multipart_module.parse_multipart_request(streaming_request(receive)))
+
+    assert TrackingReceiver.instances[0].clear_calls == 1
+    assert TrackingReceiver.instances[0].file_data == bytearray()
+
+
+def test_successful_transfer_clears_receiver_without_clearing_upload(monkeypatch) -> None:
+    content = make_docx()
+    body = multipart_body(
+        [
+            ("kind", b"CURRICULUM", None, None),
+            ("file", content, "curriculum.docx", DOCX_CONTENT_TYPE),
+        ]
+    )
+    sent = False
+
+    async def receive():
+        nonlocal sent
+        if sent:
+            return {"type": "http.request", "body": b"", "more_body": False}
+        sent = True
+        return {"type": "http.request", "body": body, "more_body": False}
+
+    async def parse_and_read():
+        parsed = await multipart_module.parse_multipart_request(
+            streaming_request(receive)
+        )
+        try:
+            return parsed.kind, await parsed.upload.read()
+        finally:
+            await parsed.upload.close()
+
+    TrackingReceiver.instances.clear()
+    monkeypatch.setattr(multipart_module, "_MultipartReceiver", TrackingReceiver)
+
+    kind, uploaded_content = asyncio.run(parse_and_read())
+
+    assert kind == "CURRICULUM"
+    assert uploaded_content == content
+    assert TrackingReceiver.instances[0].clear_calls == 1
+    assert TrackingReceiver.instances[0].seen_names == set()
+    assert TrackingReceiver.instances[0].file_name is None
+    assert TrackingReceiver.instances[0].file_content_type == ""
+    assert TrackingReceiver.instances[0].current_name is None
+    assert not TrackingReceiver.instances[0].finished
 
 
 def test_rejects_file_over_limit_without_content_length_while_streaming() -> None:

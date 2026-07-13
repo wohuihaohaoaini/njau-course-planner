@@ -6,13 +6,21 @@ import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from docx import Document
+from docx.opc.exceptions import PackageNotFoundError
 from fastapi.testclient import TestClient
 import openpyxl
+from openpyxl.utils.exceptions import InvalidFileException
 from pypdf import PdfWriter
+from pypdf.errors import PdfReadError
+from pydantic.errors import PydanticUserError
+import pytest
 from sqlalchemy import func, select
 import starlette.formparsers
 import xlwt
+from xlrd import XLRDError
 
+from app.api.routes import parsing as parsing_route
+from app.parsing import service as parsing_service
 from app.db.base import Base
 from app.db.session import SessionFactory
 from app.main import app
@@ -154,6 +162,87 @@ def test_dispatches_all_supported_document_parsers() -> None:
         assert response.json()["detected_format"] == expected_format
 
 
+def test_unknown_service_error_propagates(monkeypatch) -> None:
+    async def fail_parse(kind, upload):
+        raise RuntimeError("programming failure")
+
+    monkeypatch.setattr(parsing_route, "parse_uploaded_document", fail_parse)
+
+    with pytest.raises(RuntimeError, match="programming failure"):
+        post_document("CURRICULUM", "curriculum.docx", make_docx(), DOCX_CONTENT_TYPE)
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        TypeError("type failure"),
+        AssertionError("assertion failure"),
+        PydanticUserError("pydantic failure", code="programming-error"),
+    ],
+    ids=["type-error", "assertion-error", "pydantic-user-error"],
+)
+def test_parser_programming_errors_propagate(monkeypatch, error) -> None:
+    def fail_parse(document):
+        raise error
+
+    monkeypatch.setattr(parsing_service, "parse_curriculum_docx", fail_parse)
+
+    with pytest.raises(type(error)):
+        post_document("CURRICULUM", "curriculum.docx", make_docx(), DOCX_CONTENT_TYPE)
+
+
+@pytest.mark.parametrize(
+    ("kind", "name", "content", "content_type", "target", "error"),
+    [
+        (
+            "CURRICULUM",
+            "curriculum.docx",
+            make_docx(),
+            DOCX_CONTENT_TYPE,
+            "parse_curriculum_docx",
+            PackageNotFoundError("invalid package"),
+        ),
+        (
+            "PUBLIC_OFFERINGS",
+            "offerings.xlsx",
+            make_xlsx(),
+            XLSX_CONTENT_TYPE,
+            "parse_public_offerings",
+            InvalidFileException("invalid workbook"),
+        ),
+        (
+            "PUBLIC_OFFERINGS",
+            "legacy.xls",
+            make_xls(),
+            XLS_CONTENT_TYPE,
+            "parse_public_offerings",
+            XLRDError("invalid workbook"),
+        ),
+        (
+            "FRESHMAN_HANDBOOK",
+            "handbook.pdf",
+            make_pdf(),
+            PDF_CONTENT_TYPE,
+            "parse_freshman_handbook",
+            PdfReadError("invalid pdf"),
+        ),
+    ],
+    ids=["docx", "xlsx", "xls", "pdf"],
+)
+def test_known_parser_library_errors_map_to_422(
+    monkeypatch, kind, name, content, content_type, target, error
+) -> None:
+    def fail_parse(document):
+        raise error
+
+    monkeypatch.setattr(parsing_service, target, fail_parse)
+
+    response = post_document(kind, name, content, content_type)
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": {"code": "DOCUMENT_PARSE_FAILED"}}
+
+
 def test_rejects_unsupported_kind_and_format_pair_with_stable_code() -> None:
     response = post_document(
         "CURRICULUM", "handbook.pdf", make_pdf(), PDF_CONTENT_TYPE
@@ -170,18 +259,25 @@ def test_rejects_unknown_kind_with_stable_code() -> None:
     assert response.json() == {"detail": {"code": "UNSUPPORTED_DOCUMENT_KIND"}}
 
 
-def test_malformed_document_returns_422_without_echoing_content_or_filename() -> None:
-    secret = b"private-source-marker"
-    malformed = make_malformed_docx(secret)
+def test_malformed_document_returns_422_without_leaking_content(
+    caplog,
+) -> None:
+    source_marker = "private-source-text-marker"
+    raw_marker = b"private-raw-byte-marker"
+    malformed = make_malformed_docx(source_marker.encode() + raw_marker)
 
-    response = post_document(
-        "CURRICULUM", "unsafe-display-name.docx", malformed, DOCX_CONTENT_TYPE
-    )
+    with caplog.at_level(logging.DEBUG):
+        response = post_document(
+            "CURRICULUM", "unsafe-display-name.docx", malformed, DOCX_CONTENT_TYPE
+        )
 
     assert response.status_code == 422
     assert response.json() == {"detail": {"code": "DOCUMENT_PARSE_FAILED"}}
-    assert "private-source-marker" not in response.text
+    assert source_marker not in response.text
+    assert raw_marker.decode() not in response.text
     assert "unsafe-display-name" not in response.text
+    assert source_marker not in caplog.text
+    assert raw_marker.decode() not in caplog.text
 
 
 def test_parse_requests_do_not_write_public_database_tables() -> None:
