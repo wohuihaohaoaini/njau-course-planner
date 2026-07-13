@@ -31,15 +31,36 @@ _RULES: tuple[tuple[str, int, Decimal], ...] = (
 )
 _TOTAL_CREDITS = Decimal("10")
 _TOTAL_COURSES = 8
-_TOTAL_CREDIT_SIGNATURE = re.compile(
-    r"\u5fc5\u987b\u4fee\u6ee1\s*10\s*\u5b66\u5206\u901a\u8bc6\u6559\u80b2\u6838\u5fc3\u8bfe\u7a0b"
+_OPTIONAL_SPACE = r" ?"
+_COURSE_UNIT = r"\u95e8\u8bfe(?:\u7a0b)?"
+
+
+def _category_pattern(name: str) -> str:
+    return rf"{re.escape(name[:2])}{_OPTIONAL_SPACE}{re.escape(name[2:])}"
+
+
+def _rule_pattern(name: str, course_count: int, credit: Decimal) -> str:
+    return (
+        rf"{_category_pattern(name)}{_OPTIONAL_SPACE}{course_count}{_OPTIONAL_SPACE}"
+        rf"{_COURSE_UNIT}{_OPTIONAL_SPACE}[\uff08(]{_OPTIONAL_SPACE}{credit}"
+        rf"{_OPTIONAL_SPACE}\u5b66\u5206{_OPTIONAL_SPACE}[\uff09)]"
+    )
+
+
+_CATEGORY_LIST = rf"{_OPTIONAL_SPACE}\u3001{_OPTIONAL_SPACE}".join(
+    _category_pattern(name) for name, _, _ in _RULES
 )
-_MANDATORY_CHINESE_WRITING = re.compile(
-    r"\u4e2d\u6587\u5199\u4f5c\s*[\uff08(]\s*\u6587\u5b66\u827a\u672f\u7c7b\s*[\uff09)]\s*\u4e3a\u5168\u6821\u5b66\u751f\u5fc5\u9009\u8bfe\u7a0b"
+_CATEGORY_RULES = rf"{_OPTIONAL_SPACE}\u3001{_OPTIONAL_SPACE}".join(
+    _rule_pattern(name, course_count, credit) for name, course_count, credit in _RULES
 )
-_EVIDENCE_FRAGMENT = re.compile(
-    r"\u901a\u8bc6\u6559\u80b2\u6838\u5fc3\u8bfe\u7a0b\u5206\u4e3a\u516d\u7c7b\uff1a.*?"
-    r"\u4e2d\u6587\u5199\u4f5c\s*[\uff08(]\s*\u6587\u5b66\u827a\u672f\u7c7b\s*[\uff09)]\s*\u4e3a\u5168\u6821\u5b66\u751f\u5fc5\u9009\u8bfe\u7a0b"
+_RULES_FRAGMENT = re.compile(
+    rf"\u901a\u8bc6\u6559\u80b2\u6838\u5fc3\u8bfe\u7a0b\u5206\u4e3a\u516d\u7c7b\uff1a{_CATEGORY_LIST}\u3002{_OPTIONAL_SPACE}"
+    rf"\u672c\u79d1\u5b66\u751f\u5728\u6821\u5b66\u4e60\u671f\u95f4\u5fc5\u987b\u4fee\u6ee1{_OPTIONAL_SPACE}10{_OPTIONAL_SPACE}\u5b66\u5206"
+    rf"\u901a\u8bc6\u6559\u80b2\u6838\u5fc3\u8bfe\u7a0b\uff0c\u4e14\u5728\u6bcf\u4e2a\u7c7b\u522b\u4e2d\u5206\u522b\u9009\u4fee{_OPTIONAL_SPACE}1-2{_OPTIONAL_SPACE}"
+    rf"{_COURSE_UNIT}\u3002\u5404\u7c7b\u522b\u4fee\u8bfb\u8981\u6c42\u5206\u522b\u4e3a\uff1a{_CATEGORY_RULES}\u3002{_OPTIONAL_SPACE}"
+    rf"\u5b66\u751f\u4e0d\u5f97\u4fee\u8bfb\u4e0e\u4e3b\u4fee\u4e13\u4e1a\u5185\u5bb9\u3001\u6027\u8d28\u76f8\u540c\u6216\u76f8\u8fd1\u7684\u8bfe\u7a0b\u3002{_OPTIONAL_SPACE}"
+    rf"\u4e2d\u6587{_OPTIONAL_SPACE}\u5199\u4f5c{_OPTIONAL_SPACE}[\uff08(]{_OPTIONAL_SPACE}\u6587\u5b66{_OPTIONAL_SPACE}\u827a\u672f\u7c7b"
+    rf"{_OPTIONAL_SPACE}[\uff09)]{_OPTIONAL_SPACE}\u4e3a\u5168\u6821\u5b66\u751f\u5fc5\u9009\u8bfe\u7a0b[\uff0c\u3002]"
 )
 
 
@@ -94,31 +115,12 @@ def _confirmed_page_rules(
     page_text: str,
 ) -> tuple[tuple[tuple[str, int, Decimal], ...], str] | None:
     normalized = compact_text(page_text)
-    if _TOTAL_CREDIT_SIGNATURE.search(normalized) is None:
-        return None
-    if _MANDATORY_CHINESE_WRITING.search(normalized) is None:
-        return None
-    evidence_match = _EVIDENCE_FRAGMENT.search(normalized)
+    evidence_match = _RULES_FRAGMENT.search(normalized)
     if evidence_match is None:
         return None
 
-    parsed_rules: list[tuple[str, int, Decimal]] = []
-    for name, expected_count, expected_credit in _RULES:
-        name_pattern = r"\s*".join(re.escape(character) for character in name)
-        match = re.search(
-            rf"{name_pattern}\s*(\d+)\s*\u95e8\u8bfe?(?:\u7a0b)?\s*[\uff08(]\s*(\d+(?:\.\d+)?)\s*\u5b66\u5206\s*[\uff09)]",
-            normalized,
-        )
-        if match is None:
-            return None
-        course_count = int(match.group(1))
-        credit = Decimal(match.group(2))
-        if course_count != expected_count or credit != expected_credit:
-            return None
-        parsed_rules.append((name, course_count, credit))
-
-    if sum(course_count for _, course_count, _ in parsed_rules) != _TOTAL_COURSES:
+    if sum(course_count for _, course_count, _ in _RULES) != _TOTAL_COURSES:
         return None
-    if sum(credit for _, _, credit in parsed_rules) != _TOTAL_CREDITS:
+    if sum(credit for _, _, credit in _RULES) != _TOTAL_CREDITS:
         return None
-    return tuple(parsed_rules), evidence_match.group()
+    return _RULES, evidence_match.group()
