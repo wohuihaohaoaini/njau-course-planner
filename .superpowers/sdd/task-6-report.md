@@ -150,3 +150,61 @@ All Important findings and the logging Minor are fixed in implementation commit
 - Ownership transfer uses `BytesIO(bytes(file_data))` before receiver cleanup,
   so cleanup cannot clear the returned upload.
 - No unresolved security-review concern found.
+
+## Second Security Review Follow-up
+
+### Status
+
+Both Important findings are fixed in implementation commit
+`6a5c93b fix(api): validate OOXML package structure`.
+
+### RED / GREEN
+
+- RED: real ZIP uploads containing only `word/document.xml` or
+  `xl/workbook.xml` passed signature detection, then raised an uncaught
+  `KeyError` while the document libraries looked for `[Content_Types].xml`.
+- GREEN: both incomplete packages now return HTTP 422 with only
+  `DOCUMENT_PARSE_FAILED`.
+- RED: a receiver callback `ValueError("callback failure")` was converted into
+  `MultipartRequestError("MALFORMED_MULTIPART")` instead of propagating.
+- GREEN: the callback `ValueError` now propagates unchanged while the receiver
+  finally still clears exactly once; real malformed multipart remains a stable
+  422 `MALFORMED_MULTIPART`.
+
+### OOXML Boundary
+
+- DOCX is checked before `python-docx` loading for `[Content_Types].xml`,
+  `_rels/.rels`, and `word/document.xml`.
+- XLSX is checked before `openpyxl` loading for `[Content_Types].xml`,
+  `_rels/.rels`, `xl/workbook.xml`, and `xl/_rels/workbook.xml.rels`.
+- Missing members raise typed `DocumentParseError`; no `KeyError` is caught and
+  no exception-message string is inspected.
+- A parser monkeypatch raising a programmatic `KeyError` still propagates to the
+  test client.
+
+### Multipart Boundary
+
+- The outer parser boundary now catches only python-multipart's explicit
+  `FormParserError` and `MultipartParseError` classes.
+- Header name, filename, and kind UTF-8 failures remain converted locally at
+  their individual decode operations.
+- The outer boundary no longer catches `ValueError` or `UnicodeError`.
+
+### Final Verification
+
+- Focused parsing API/multipart: 29 passed in 2.15 seconds.
+- Full backend: 150 passed in 2.94 seconds.
+- Parsing coverage: 94.22% total; `multipart.py` 91%; `service.py` 98%.
+- Ruff: passed.
+- Privacy boundary scan: passed; 4 production surfaces checked.
+- Existing cleanup, no-spool, upload/request limits, logging privacy, malformed
+  document, and database row-count regressions remain green.
+
+### Follow-up Self-Review
+
+- OOXML validation is an exact member-set precondition and performs no document
+  extraction or persistence.
+- Programmatic `KeyError`, `ValueError`, `TypeError`, `AssertionError`, and
+  Pydantic errors remain outside typed document/multipart error mappings.
+- No broad route, service, or multipart exception catch was introduced.
+- No unresolved second-review concern found.
