@@ -208,3 +208,85 @@ Both Important findings are fixed in implementation commit
   Pydantic errors remain outside typed document/multipart error mappings.
 - No broad route, service, or multipart exception catch was introduced.
 - No unresolved second-review concern found.
+
+## Final OOXML Security Review Follow-up
+
+### Status
+
+The remaining OOXML Important is fixed in implementation commit
+`2ead762 fix(api): validate OOXML package graphs`.
+
+### RED / GREEN
+
+- RED: a DOCX with all fixed core members but a
+  `word/_rels/document.xml.rels` target for missing `word/styles.xml` raised an
+  uncaught parser `KeyError`.
+- RED: an XLSX with all fixed core members but an
+  `xl/_rels/workbook.xml.rels` target for a missing worksheet returned 200.
+- RED: an encoded `../..` traversal target raised an uncaught parser `KeyError`.
+- RED: a missing Content Types Override target returned 200.
+- GREEN: all four cases now return typed HTTP 422 `DOCUMENT_PARSE_FAILED`.
+- External relationship fixture correction: the initial fixture used a short
+  root relationship type and failed in `python-docx`; after changing it to the
+  OPC officeDocument URI, it passed on the old code and remains 200 under the
+  validator.
+- RED: malformed Content Types and relationship XML exposed
+  `ElementTree.ParseError` when the new local XML conversion was removed.
+- GREEN: the exact XML parse boundary converts only `ElementTree.ParseError` to
+  the typed package error.
+- RED: malformed internal URI `http://[` exposed `urlsplit` `ValueError`.
+- GREEN: only that URI parse call converts its input `ValueError`; drive and UNC
+  relationship targets are also rejected.
+
+### Package Graph Validation
+
+- Every ZIP member ending in `.rels` is parsed as relationship XML.
+- `_rels/.rels` resolves targets from the package root. A relationship part such
+  as `foo/_rels/bar.xml.rels` is tied to existing source part `foo/bar.xml` and
+  resolves relative targets from `foo/`.
+- `TargetMode="External"` targets are not resolved, fetched, or required to
+  exist in the package.
+- Internal targets are percent-decoded as strict UTF-8, parsed as URIs, and
+  normalized with dot-segment handling. Schemes, authorities, UNC paths,
+  Windows drives, backslashes, control characters, invalid escapes, malformed
+  URIs, and `..` escapes beyond the package root are rejected.
+- A single leading slash is treated as an OPC package-root URI. This is required
+  for valid openpyxl output such as `/xl/worksheets/sheet1.xml` and never maps to
+  the host filesystem.
+- Every resolved local target must match an existing ZIP member.
+- `[Content_Types].xml` is parsed and every Override PartName must match an
+  existing member. Default declarations do not require member enumeration.
+- Malformed graph XML raises the typed package error.
+- Validation reads only the in-memory ZIP directory and selected XML members;
+  it never extracts files or performs network access.
+
+### Regression Evidence
+
+- Programmatic parser `KeyError` still propagates to `TestClient`.
+- A valid External relationship without a local target reaches document parsing
+  and returns 200.
+- Generated python-docx relationships containing `../customXml/...` and
+  generated openpyxl package-root relationships remain accepted.
+- Existing cleanup, no-spool, upload/request limits, logging privacy, malformed
+  documents, and database row-count tests remain green.
+
+### Final Verification
+
+- Focused parsing API/multipart: 39 passed in 2.27 seconds.
+- Full backend: 160 passed in 2.95 seconds.
+- Parsing coverage: 92.40% total; `ooxml.py` 81%; `multipart.py` 91%;
+  `service.py` 98%.
+- Ruff: passed.
+- Privacy boundary scan: passed; 4 production surfaces checked.
+- Static scan found no extraction, network, temporary-file, spool, or
+  `KeyError` catch in the OOXML/service/route path.
+
+### Follow-up Self-Review
+
+- The validator performs package-graph validation before document-library
+  loading and does not infer invalid input from exception-message strings.
+- External targets are skipped before URI parsing, so they cannot cause network
+  activity or local-member requirements.
+- Only explicit package/XML/URI input exceptions become typed parse failures;
+  parser programming errors remain visible.
+- No unresolved final-review concern found.
