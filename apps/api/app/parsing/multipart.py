@@ -176,7 +176,7 @@ async def parse_multipart_request(request: Request) -> ParsedMultipart:
             parser.write(chunk)
         parser.finalize()
         return receiver.result()
-    except (FormParserError, MultipartParseError, ValueError, UnicodeError):
+    except (FormParserError, MultipartParseError):
         raise MultipartRequestError("MALFORMED_MULTIPART") from None
     finally:
         receiver.clear()

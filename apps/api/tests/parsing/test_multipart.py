@@ -191,6 +191,30 @@ def test_clears_receiver_when_parser_finalize_is_cancelled(monkeypatch) -> None:
     assert TrackingReceiver.instances[0].file_data == bytearray()
 
 
+def test_receiver_callback_value_error_propagates_and_cleans_up(monkeypatch) -> None:
+    body = multipart_body(
+        [
+            ("kind", b"CURRICULUM", None, None),
+            ("file", make_docx(), "curriculum.docx", DOCX_CONTENT_TYPE),
+        ]
+    )
+
+    async def receive():
+        return {"type": "http.request", "body": body, "more_body": False}
+
+    class ValueErrorReceiver(TrackingReceiver):
+        def on_part_begin(self) -> None:
+            raise ValueError("callback failure")
+
+    TrackingReceiver.instances.clear()
+    monkeypatch.setattr(multipart_module, "_MultipartReceiver", ValueErrorReceiver)
+
+    with pytest.raises(ValueError, match="callback failure"):
+        asyncio.run(multipart_module.parse_multipart_request(streaming_request(receive)))
+
+    assert TrackingReceiver.instances[0].clear_calls == 1
+
+
 def test_successful_transfer_clears_receiver_without_clearing_upload(monkeypatch) -> None:
     content = make_docx()
     body = multipart_body(

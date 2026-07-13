@@ -84,6 +84,13 @@ def make_malformed_docx(marker: bytes) -> bytes:
     return target.getvalue()
 
 
+def make_incomplete_ooxml(main_member: str) -> bytes:
+    stream = BytesIO()
+    with ZipFile(stream, "w", compression=ZIP_DEFLATED) as archive:
+        archive.writestr(main_member, "<root />")
+    return stream.getvalue()
+
+
 def make_large_docx() -> bytes:
     source = BytesIO(make_docx())
     target = BytesIO()
@@ -177,9 +184,10 @@ def test_unknown_service_error_propagates(monkeypatch) -> None:
     [
         TypeError("type failure"),
         AssertionError("assertion failure"),
+        KeyError("programming failure"),
         PydanticUserError("pydantic failure", code="programming-error"),
     ],
-    ids=["type-error", "assertion-error", "pydantic-user-error"],
+    ids=["type-error", "assertion-error", "key-error", "pydantic-user-error"],
 )
 def test_parser_programming_errors_propagate(monkeypatch, error) -> None:
     def fail_parse(document):
@@ -189,6 +197,33 @@ def test_parser_programming_errors_propagate(monkeypatch, error) -> None:
 
     with pytest.raises(type(error)):
         post_document("CURRICULUM", "curriculum.docx", make_docx(), DOCX_CONTENT_TYPE)
+
+
+@pytest.mark.parametrize(
+    ("kind", "name", "content", "content_type"),
+    [
+        (
+            "CURRICULUM",
+            "incomplete.docx",
+            make_incomplete_ooxml("word/document.xml"),
+            DOCX_CONTENT_TYPE,
+        ),
+        (
+            "PUBLIC_OFFERINGS",
+            "incomplete.xlsx",
+            make_incomplete_ooxml("xl/workbook.xml"),
+            XLSX_CONTENT_TYPE,
+        ),
+    ],
+    ids=["docx", "xlsx"],
+)
+def test_incomplete_ooxml_packages_return_document_parse_failed(
+    kind, name, content, content_type
+) -> None:
+    response = post_document(kind, name, content, content_type)
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": {"code": "DOCUMENT_PARSE_FAILED"}}
 
 
 @pytest.mark.parametrize(
