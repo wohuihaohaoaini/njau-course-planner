@@ -24,3 +24,8 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.editorial-heading {
+  font-family: Georgia, "Songti SC", STSong, serif;
+  letter-spacing: 0;
+}
