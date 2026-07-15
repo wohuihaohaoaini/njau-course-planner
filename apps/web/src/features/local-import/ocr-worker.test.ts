@@ -38,9 +38,15 @@ describe("browser OCR worker boundary", () => {
                 lines: [
                   {
                     words: [
+                      engineWord("序号", 40, 20),
                       engineWord("课程名称", 150, 20),
-                      engineWord("忽略列", 300, 20),
+                      engineWord("成绩", 300, 20),
                       engineWord("学分", 420, 20),
+                      engineWord("学年学期", 540, 20),
+                      engineWord("课程属性", 680, 20),
+                      engineWord("课程体系", 820, 20),
+                      engineWord("考试性质", 960, 20),
+                      engineWord("1", 40, 70),
                       engineWord("普通生态学", 150, 70),
                       engineWord("SECRET_CELL", 300, 70),
                       engineWord("2", 420, 70),
@@ -85,16 +91,16 @@ describe("browser OCR worker boundary", () => {
     expect(terminate).toHaveBeenCalledOnce();
   });
 
-  test("reuses safe layout and deduplicates overlapping continuation images", async () => {
+  test("uses one session and deduplicates overlapping headed images", async () => {
     const firstWords = [
       engineWord("序号", 40, 20),
       engineWord("课程名称", 180, 20),
-      engineWord("忽略列", 340, 20),
+      engineWord("成绩", 340, 20),
       engineWord("学分", 430, 20),
       engineWord("学年学期", 560, 20),
       engineWord("课程属性", 720, 20),
       engineWord("课程体系", 880, 20),
-      engineWord("其他", 1020, 20),
+      engineWord("考试性质", 1020, 20),
       engineWord("1", 40, 70),
       engineWord("普通生态学", 180, 70),
       engineWord("SECRET_ONE", 340, 70),
@@ -105,22 +111,30 @@ describe("browser OCR worker boundary", () => {
       engineWord("SECRET_KIND", 1020, 70),
     ];
     const secondWords = [
-      engineWord("1", 140, 20),
-      engineWord("普通生态学", 280, 20),
-      engineWord("SECRET_TWO", 440, 20),
-      engineWord("2", 530, 20),
-      engineWord("2025-2026-2", 660, 20),
-      engineWord("必修", 820, 20),
-      engineWord("专业核心课", 980, 20),
-      engineWord("SECRET_KIND", 1120, 20),
-      engineWord("2", 140, 70),
-      engineWord("环境规划", 280, 70),
-      engineWord("SECRET_THREE", 440, 70),
-      engineWord("1.5", 530, 70),
-      engineWord("2026-2027-1", 660, 70),
-      engineWord("选修", 820, 70),
-      engineWord("专业选修课", 980, 70),
-      engineWord("SECRET_KIND", 1120, 70),
+      engineWord("序号", 40, 20),
+      engineWord("课程名称", 180, 20),
+      engineWord("成绩", 340, 20),
+      engineWord("学分", 430, 20),
+      engineWord("学年学期", 560, 20),
+      engineWord("课程属性", 720, 20),
+      engineWord("课程体系", 880, 20),
+      engineWord("考试性质", 1020, 20),
+      engineWord("1", 40, 70),
+      engineWord("普通生态学", 180, 70),
+      engineWord("SECRET_TWO", 340, 70),
+      engineWord("2", 430, 70),
+      engineWord("2025-2026-2", 560, 70),
+      engineWord("必修", 720, 70),
+      engineWord("专业核心课", 880, 70),
+      engineWord("SECRET_KIND", 1020, 70),
+      engineWord("2", 40, 120),
+      engineWord("环境规划", 180, 120),
+      engineWord("SECRET_THREE", 340, 120),
+      engineWord("1.5", 430, 120),
+      engineWord("2026-2027-1", 560, 120),
+      engineWord("选修", 720, 120),
+      engineWord("专业选修课", 880, 120),
+      engineWord("SECRET_KIND", 1020, 120),
     ];
     const recognize = vi
       .fn()

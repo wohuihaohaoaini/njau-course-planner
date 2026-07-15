@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { projectOcrPage, projectOcrWords, type OcrWordBox } from "./ocr";
+import { projectOcrWords, type OcrWordBox } from "./ocr";
 
 
 function word(
@@ -28,12 +28,12 @@ describe("browser-local OCR row projection", () => {
     const words = [
       word("序号", 40, 20),
       word("课程名称", 180, 20),
-      word("忽略列", 340, 20),
+      word("成绩", 340, 20),
       word("学分", 430, 20),
       word("学年学期", 560, 20),
       word("课程属性", 720, 20),
       word("课程体系", 880, 20),
-      word("其他", 1020, 20),
+      word("考试性质", 1020, 20),
       word("1", 40, 70),
       word("普通生态学 I", 180, 70),
       word("SECRET_VALUE", 340, 70),
@@ -66,15 +66,98 @@ describe("browser-local OCR row projection", () => {
     );
   });
 
+  test("rejects partial headers before excluded values can enter safe state", () => {
+    const result = projectOcrWords(
+      [
+        word("课程名称", 180, 20),
+        word("课程属性", 430, 20),
+        word("普通生态学", 180, 70),
+        word("95", 300, 70),
+        word("必修", 430, 70),
+      ],
+      "COMPLETED",
+    );
+
+    expect(result.candidates).toEqual([]);
+    expect(JSON.stringify(result)).not.toContain("95");
+    expect(result.warnings[0]?.code).toBe("OCR_COURSE_HEADERS_NOT_FOUND");
+  });
+
+  test("rejects a table when the performance-column boundary is missing", () => {
+    const result = projectOcrWords(
+      [
+        word("序号", 40, 20),
+        word("课程名称", 180, 20),
+        word("学分", 430, 20),
+        word("学年学期", 560, 20),
+        word("课程属性", 720, 20),
+        word("课程体系", 880, 20),
+        word("考试性质", 1020, 20),
+        word("1", 40, 70),
+        word("普通生态学", 180, 70),
+        word("3.8", 395, 70, 95, 36),
+        word("2", 430, 70),
+        word("2025-2026-2", 560, 70),
+        word("必修", 720, 70),
+        word("专业核心课", 880, 70),
+        word("正常考试", 1020, 70),
+      ],
+      "COMPLETED",
+    );
+
+    expect(result.candidates).toEqual([]);
+    expect(JSON.stringify(result)).not.toContain("3.8");
+    expect(result.warnings[0]?.code).toBe("OCR_COURSE_HEADERS_NOT_FOUND");
+  });
+
+  test("does not absorb unrecognized columns beside trusted safe headers", () => {
+    const result = projectOcrWords(
+      [
+        word("序号", 40, 20),
+        word("课程名称", 180, 20),
+        word("成绩", 340, 20),
+        word("学分", 430, 20),
+        word("学年学期", 560, 20),
+        word("课程属性", 720, 20),
+        word("课程体系", 880, 20),
+        word("考试性质", 1020, 20),
+        word("1", 40, 70),
+        word("普通生态学", 180, 70),
+        word("95", 340, 70),
+        word("3.8", 395, 70, 95, 36),
+        word("2", 430, 70),
+        word("2025-2026-2", 560, 70),
+        word("必修", 720, 70),
+        word("专业核心课", 880, 70),
+        word("1", 940, 70),
+        word("正常考试", 1020, 70),
+      ],
+      "COMPLETED",
+    );
+
+    expect(result.candidates[0]).toEqual(
+      expect.objectContaining({ credits: 2, courseSystem: "专业核心课" }),
+    );
+    expect(JSON.stringify(result)).not.toContain("3.8");
+  });
+
   test("recognizes fragmented safe headers and joins nearby course-name words", () => {
     const result = projectOcrWords(
       [
+        word("序号", 40, 20),
         word("课程", 140, 20, 96, 44),
         word("名称", 184, 20, 96, 38),
+        word("成绩", 300, 20),
         word("学", 390, 20, 96, 18),
         word("分", 410, 20, 96, 18),
+        word("学年学期", 520, 20),
+        word("课程属性", 650, 20),
+        word("课程体系", 780, 20),
+        word("考试性质", 920, 20),
+        word("1", 40, 70),
         word("植物", 145, 70, 92, 44),
         word("学 II", 187, 70, 92, 38),
+        word("A", 300, 70, 92),
         word("2", 400, 70, 92),
       ],
       "CURRENT_SELECTION",
@@ -95,7 +178,7 @@ describe("browser-local OCR row projection", () => {
       [
         word("序号", 40, 20),
         word("课程名称", 170, 20),
-        word("忽略列", 320, 20),
+        word("成绩", 320, 20),
         word("学", 405, 20, 92, 18),
         word("份", 425, 20, 92, 18),
         word("学年", 520, 20, 92, 38),
@@ -103,7 +186,7 @@ describe("browser-local OCR row projection", () => {
         word("课程属", 690, 20, 92, 56),
         word("住", 730, 20, 92, 18),
         word("课程体系", 850, 20),
-        word("其他", 980, 20),
+        word("考试性质", 980, 20),
         word("1", 40, 70),
         word("环境规划", 170, 70),
         word("SECRET_VALUE", 320, 70),
@@ -132,9 +215,17 @@ describe("browser-local OCR row projection", () => {
   test("marks uncertain safe content as low confidence without inventing credits", () => {
     const result = projectOcrWords(
       [
+        word("序号", 40, 20),
         word("课程名称", 150, 20),
+        word("成绩", 300, 20),
         word("学分", 400, 20),
+        word("学年学期", 520, 20),
+        word("课程属性", 650, 20),
+        word("课程体系", 780, 20),
+        word("考试性质", 920, 20),
+        word("1", 40, 70),
         word("环境规划", 150, 70, 61),
+        word("90", 300, 70, 61),
         word("无法确认", 400, 70, 61),
       ],
       "COMPLETED",
@@ -163,32 +254,8 @@ describe("browser-local OCR row projection", () => {
     expect(result.warnings[0]?.code).toBe("OCR_COURSE_HEADERS_NOT_FOUND");
   });
 
-  test("reuses normalized safe-column geometry for continuation images", () => {
-    const firstPage = projectOcrPage(
-      [
-        word("序号", 40, 20),
-        word("课程名称", 180, 20),
-        word("忽略列", 340, 20),
-        word("学分", 430, 20),
-        word("学年学期", 560, 20),
-        word("课程属性", 720, 20),
-        word("课程体系", 880, 20),
-        word("其他", 1020, 20),
-        word("1", 40, 70),
-        word("普通生态学", 180, 70),
-        word("SECRET_ONE", 340, 70),
-        word("2", 430, 70),
-        word("2025-2026-2", 560, 70),
-        word("必修", 720, 70),
-        word("专业核心课", 880, 70),
-        word("SECRET_KIND", 1020, 70),
-      ],
-      "COMPLETED",
-      0,
-      0,
-    );
-
-    const continuation = projectOcrPage(
+  test("rejects headerless continuation images instead of reusing geometry", () => {
+    const continuation = projectOcrWords(
       [
         word("1", 140, 20),
         word("普通生态学", 280, 20),
@@ -210,24 +277,11 @@ describe("browser-local OCR row projection", () => {
       "COMPLETED",
       1,
       1,
-      firstPage.layout,
     );
 
-    expect(firstPage.layout).not.toBeNull();
-    expect(continuation.result.candidates).toHaveLength(2);
-    expect(continuation.result.candidates[1]).toEqual(
-      expect.objectContaining({
-        courseName: "环境规划",
-        credits: 1.5,
-        academicTerm: "2026-2027-1",
-        courseAttribute: "选修",
-        courseSystem: "专业选修课",
-      }),
-    );
-    expect(continuation.result.warnings.map((warning) => warning.code)).toContain(
-      "OCR_LAYOUT_REUSED",
-    );
-    expect(JSON.stringify(continuation.result)).not.toContain("SECRET_TWO");
-    expect(JSON.stringify(continuation.result)).not.toContain("SECRET_THREE");
+    expect(continuation.candidates).toEqual([]);
+    expect(continuation.warnings[0]?.code).toBe("OCR_COURSE_HEADERS_NOT_FOUND");
+    expect(JSON.stringify(continuation)).not.toContain("SECRET_TWO");
+    expect(JSON.stringify(continuation)).not.toContain("SECRET_THREE");
   });
 });

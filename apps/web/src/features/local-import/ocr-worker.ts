@@ -2,12 +2,7 @@ import { createWorker } from "tesseract.js";
 
 import type { CourseImportSource, LocalImportResult } from "./contracts";
 import { mergeLocalImportResults } from "./merge-results";
-import {
-  projectOcrPage,
-  projectOcrWords,
-  type OcrColumnLayout,
-  type OcrWordBox,
-} from "./ocr";
+import { projectOcrWords, type OcrWordBox } from "./ocr";
 
 
 interface EngineWord {
@@ -145,22 +140,18 @@ export async function createCourseOcrSession(
     },
     async recognizeBatch(images, source) {
       if (termination) throw new Error("OCR_SESSION_TERMINATED");
-      let layout: Readonly<OcrColumnLayout> | null = null;
       const results: LocalImportResult[] = [];
       for (const item of images) {
         let words: OcrWordBox[] = [];
         try {
           const recognized = await engine.recognize(item.image, {}, structureOnlyOutput);
           words = collectWords(recognized.data);
-          const projection = projectOcrPage(
+          results.push(projectOcrWords(
             words,
             source,
             item.fileIndex,
             item.imageIndex,
-            layout,
-          );
-          layout = projection.layout ?? layout;
-          results.push(projection.result);
+          ));
         } finally {
           words.length = 0;
         }

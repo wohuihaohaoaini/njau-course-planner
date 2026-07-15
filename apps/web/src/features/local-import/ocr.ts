@@ -1,7 +1,6 @@
 import type {
   CourseImportSource,
   ImportConfidence,
-  LocalImportResult,
   LocalImportWarning,
 } from "./contracts";
 import { projectSafeResult } from "./privacy";
@@ -51,17 +50,11 @@ interface SafeColumn {
   right: number;
 }
 
-export interface OcrColumnLayout {
-  columns: readonly {
-    field: SafeField;
-    left: number;
-    right: number;
-  }[];
-}
+type GuardField = "sequence" | "performance" | "examNature";
 
-export interface OcrPageProjection {
-  result: Readonly<LocalImportResult>;
-  layout: Readonly<OcrColumnLayout> | null;
+interface GuardMatch {
+  field: GuardField;
+  centerX: number;
 }
 
 type ColumnAnchor =
@@ -75,6 +68,20 @@ const headerAliases: Record<SafeField, readonly string[]> = {
   academicTerm: ["学年学期", "开课学期", "学期"],
   courseAttribute: ["课程属性", "课程性质"],
   courseSystem: ["课程体系", "课程类别"],
+};
+
+const requiredSafeFields: readonly SafeField[] = [
+  "courseName",
+  "credits",
+  "academicTerm",
+  "courseAttribute",
+  "courseSystem",
+];
+
+const guardAliases: Record<GuardField, readonly string[]> = {
+  sequence: ["序号"],
+  performance: ["成绩", "分数", "课程成绩"],
+  examNature: ["考试性质", "考核方式"],
 };
 
 
@@ -209,6 +216,73 @@ function matchHeaders(words: readonly PositionedWord[]): HeaderMatch[] {
 }
 
 
+function matchGuardHeaders(words: readonly PositionedWord[]): GuardMatch[] {
+  const matches = new Map<GuardField, GuardMatch>();
+  for (let start = 0; start < words.length; start += 1) {
+    for (const [field, aliases] of Object.entries(guardAliases) as [GuardField, readonly string[]][]) {
+      if (matches.has(field)) continue;
+      let assembled = "";
+      for (let end = start; end < Math.min(words.length, start + 5); end += 1) {
+        if (end > start) {
+          const previous = words[end - 1];
+          const current = words[end];
+          const gap = current.bbox.x0 - previous.bbox.x1;
+          if (gap > Math.max(28, Math.min(previous.height, current.height) * 1.5)) break;
+        }
+        assembled += normalizeHeaderPart(words[end].text);
+        const remaining = aliases.filter((alias) => alias.startsWith(assembled));
+        if (remaining.length === 0) break;
+        if (remaining.includes(assembled)) {
+          const matched = words.slice(start, end + 1);
+          matches.set(field, {
+            field,
+            centerX:
+              matched.reduce((total, word) => total + word.centerX, 0) / matched.length,
+          });
+          break;
+        }
+      }
+    }
+  }
+  return [...matches.values()];
+}
+
+
+function isTrustedHeader(line: WordLine, matches: readonly HeaderMatch[]): boolean {
+  // Missing guard columns can shift excluded values into an approved field.
+  const safe = new Map(matches.map((match) => [match.field, match.centerX]));
+  if (requiredSafeFields.some((field) => !safe.has(field))) return false;
+  const guards = new Map(
+    matchGuardHeaders(line.words).map((match) => [match.field, match.centerX]),
+  );
+  const sequence = guards.get("sequence");
+  const performance = guards.get("performance");
+  const examNature = guards.get("examNature");
+  const courseName = safe.get("courseName");
+  const credits = safe.get("credits");
+  const academicTerm = safe.get("academicTerm");
+  const courseAttribute = safe.get("courseAttribute");
+  const courseSystem = safe.get("courseSystem");
+  return (
+    sequence !== undefined &&
+    performance !== undefined &&
+    examNature !== undefined &&
+    courseName !== undefined &&
+    credits !== undefined &&
+    academicTerm !== undefined &&
+    courseAttribute !== undefined &&
+    courseSystem !== undefined &&
+    sequence < courseName &&
+    courseName < performance &&
+    performance < credits &&
+    credits < academicTerm &&
+    academicTerm < courseAttribute &&
+    courseAttribute < courseSystem &&
+    courseSystem < examNature
+  );
+}
+
+
 function safeColumns(line: WordLine, matches: readonly HeaderMatch[]): SafeColumn[] {
   const used = new Set(matches.flatMap((match) =>
     Array.from({ length: match.end - match.start + 1 }, (_, offset) => match.start + offset),
@@ -225,60 +299,32 @@ function safeColumns(line: WordLine, matches: readonly HeaderMatch[]): SafeColum
       .map(({ word }): ColumnAnchor => ({ kind: "anonymous", centerX: word.centerX })),
   ].sort((left, right) => left.centerX - right.centerX);
 
-  return anchors.flatMap((anchor, index) => {
-    if (anchor.kind !== "safe") return [];
-    const previous = anchors[index - 1];
-    const next = anchors[index + 1];
-    return [{
-      field: anchor.field,
-      left: previous ? (previous.centerX + anchor.centerX) / 2 : Number.NEGATIVE_INFINITY,
-      right: next ? (anchor.centerX + next.centerX) / 2 : Number.POSITIVE_INFINITY,
-    }];
+  return matches.map((match) => {
+    const anchorIndex = anchors.findIndex(
+      (anchor) => anchor.kind === "safe" && anchor.field === match.field,
+    );
+    const anchor = anchors[anchorIndex];
+    if (match.field === "courseName" && anchor) {
+      const previous = anchors[anchorIndex - 1];
+      const next = anchors[anchorIndex + 1];
+      return {
+        field: match.field,
+        left: previous ? (previous.centerX + anchor.centerX) / 2 : Number.NEGATIVE_INFINITY,
+        right: next ? (anchor.centerX + next.centerX) / 2 : Number.POSITIVE_INFINITY,
+      };
+    }
+
+    const headerWords = line.words.slice(match.start, match.end + 1);
+    const padding = Math.max(
+      4,
+      Math.min(...headerWords.map((word) => word.height)) * 0.25,
+    );
+    return {
+      field: match.field,
+      left: Math.min(...headerWords.map((word) => word.bbox.x0)) - padding,
+      right: Math.max(...headerWords.map((word) => word.bbox.x1)) + padding,
+    };
   });
-}
-
-
-function horizontalBounds(words: readonly PositionedWord[]): { left: number; right: number } | undefined {
-  if (words.length < 2) return undefined;
-  const left = Math.min(...words.map((word) => word.centerX));
-  const right = Math.max(...words.map((word) => word.centerX));
-  return right > left ? { left, right } : undefined;
-}
-
-
-function normalizedLayout(
-  line: WordLine,
-  columns: readonly SafeColumn[],
-): Readonly<OcrColumnLayout> | null {
-  const bounds = horizontalBounds(line.words);
-  if (!bounds) return null;
-  const width = bounds.right - bounds.left;
-  return Object.freeze({
-    columns: Object.freeze(columns.map((column) => Object.freeze({
-      field: column.field,
-      left: Number.isFinite(column.left)
-        ? Math.max(0, Math.min(1, (column.left - bounds.left) / width))
-        : 0,
-      right: Number.isFinite(column.right)
-        ? Math.max(0, Math.min(1, (column.right - bounds.left) / width))
-        : 1,
-    }))),
-  });
-}
-
-
-function columnsFromLayout(
-  layout: Readonly<OcrColumnLayout>,
-  words: readonly PositionedWord[],
-): SafeColumn[] | undefined {
-  const bounds = horizontalBounds(words);
-  if (!bounds) return undefined;
-  const width = bounds.right - bounds.left;
-  return layout.columns.map((column) => ({
-    field: column.field,
-    left: bounds.left + column.left * width,
-    right: bounds.left + column.right * width,
-  }));
 }
 
 
@@ -310,74 +356,34 @@ function confidenceFor(words: readonly PositionedWord[]): ImportConfidence {
 }
 
 
-export function projectOcrPage(
+export function projectOcrWords(
   words: readonly OcrWordBox[],
   source: CourseImportSource,
   fileIndex = 0,
   imageIndex = 0,
-  inheritedLayout: Readonly<OcrColumnLayout> | null = null,
-): OcrPageProjection {
+) {
   const lines = groupIntoLines(words);
   const header = lines
     .slice(0, 5)
     .map((line, index) => ({ line, index, matches: matchHeaders(line.words) }))
-    .find(({ matches }) =>
-      matches.some((match) => match.field === "courseName") && matches.length >= 2,
-    );
+    .find(({ line, matches }) => isTrustedHeader(line, matches));
 
-  const positionedWords = lines.flatMap((line) => line.words);
-  let columns: SafeColumn[] | undefined;
-  let dataLines: WordLine[];
-  let firstRowIndex: number;
-  let layout: Readonly<OcrColumnLayout> | null = inheritedLayout;
   const candidates: Record<string, unknown>[] = [];
   const warnings: LocalImportWarning[] = [];
-
-  if (header) {
-    columns = safeColumns(header.line, header.matches);
-    layout = normalizedLayout(header.line, columns);
-    dataLines = lines.slice(header.index + 1);
-    firstRowIndex = header.index + 2;
-  } else if (inheritedLayout) {
-    columns = columnsFromLayout(inheritedLayout, positionedWords);
-    dataLines = lines;
-    firstRowIndex = 1;
-    warnings.push({
-      code: "OCR_LAYOUT_REUSED",
-      message: "续页沿用前一张截图的安全列位置，需重点核对",
-      sourceReference: { fileIndex, imageIndex },
+  if (!header) {
+    return projectSafeResult({
+      candidates: [],
+      warnings: [{
+        code: "OCR_COURSE_HEADERS_NOT_FOUND",
+        message: "未识别到完整可信的课程表头，请确保每张截图都包含表头",
+        sourceReference: { fileIndex, imageIndex },
+      }],
+      sourceCount: 1,
     });
-  } else {
-    return {
-      result: projectSafeResult({
-        candidates: [],
-        warnings: [{
-          code: "OCR_COURSE_HEADERS_NOT_FOUND",
-          message: "未识别到可信的课程名称表头，请更换清晰截图",
-          sourceReference: { fileIndex, imageIndex },
-        }],
-        sourceCount: 1,
-      }),
-      layout: null,
-    };
   }
 
-  if (!columns) {
-    return {
-      result: projectSafeResult({
-        candidates: [],
-        warnings: [{
-          code: "OCR_CONTENT_NOT_FOUND",
-          message: "截图中未找到可识别的课程行",
-          sourceReference: { fileIndex, imageIndex },
-        }],
-        sourceCount: 1,
-      }),
-      layout,
-    };
-  }
-
-  dataLines.forEach((line, relativeIndex) => {
+  const columns = safeColumns(header.line, header.matches);
+  lines.slice(header.index + 1).forEach((line, relativeIndex) => {
     const byField = new Map<SafeField, PositionedWord[]>();
     for (const word of line.words) {
       const column = columns.find(
@@ -394,7 +400,7 @@ export function projectOcrPage(
     const reference = {
       fileIndex,
       imageIndex,
-      rowIndex: firstRowIndex + relativeIndex,
+      rowIndex: header.index + relativeIndex + 2,
     };
     const creditText = assembleSafeWords(byField.get("credits") ?? []);
     const parsedCredits = parseCredits(creditText);
@@ -435,18 +441,5 @@ export function projectOcrPage(
     });
   });
 
-  return {
-    result: projectSafeResult({ candidates, warnings, sourceCount: 1 }),
-    layout,
-  };
-}
-
-
-export function projectOcrWords(
-  words: readonly OcrWordBox[],
-  source: CourseImportSource,
-  fileIndex = 0,
-  imageIndex = 0,
-) {
-  return projectOcrPage(words, source, fileIndex, imageIndex).result;
+  return projectSafeResult({ candidates, warnings, sourceCount: 1 });
 }

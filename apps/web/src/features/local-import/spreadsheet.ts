@@ -15,6 +15,22 @@ const aliases: Record<Field, ReadonlySet<string>> = {
   courseSystem: new Set(["课程体系", "课程类别"]),
 };
 
+const requiredAnalysisFields: readonly Field[] = [
+  "credits",
+  "academicTerm",
+  "courseAttribute",
+  "courseSystem",
+];
+
+const fieldLabels: Record<Field, string> = {
+  courseName: "课程名称",
+  courseCode: "课程代码",
+  credits: "学分",
+  academicTerm: "学期",
+  courseAttribute: "课程属性",
+  courseSystem: "课程体系",
+};
+
 
 function text(value: unknown): string | undefined {
   if (typeof value === "string") return value.trim() || undefined;
@@ -54,7 +70,7 @@ function valueAt(sheet: XLSX.WorkSheet, row: number, column: number | undefined)
   if (column === undefined) return { formula: false };
   const item = cell(sheet, row, column);
   if (!item) return { formula: false };
-  if (item.f) return { formula: true };
+  if (item.f || item.F) return { formula: true };
   return { value: item.v, formula: false };
 }
 
@@ -86,6 +102,16 @@ export function parseCourseWorkbook(
     const header = findColumns(sheet, range);
     if (!header) continue;
     recognizedSheet = true;
+    const missingHeaders = requiredAnalysisFields.filter(
+      (field) => header.columns[field] === undefined,
+    );
+    for (const field of missingHeaders) {
+      warnings.push({
+        code: "MISSING_SAFE_HEADER",
+        message: `${fieldLabels[field]}表头缺失，相关课程需人工确认`,
+        sourceReference: { fileIndex, rowIndex: header.row + 1 },
+      });
+    }
 
     for (let row = header.row + 1; row <= range.e.r; row += 1) {
       const reference = { fileIndex, rowIndex: row + 1 };
@@ -100,10 +126,13 @@ export function parseCourseWorkbook(
 
       const creditCell = valueAt(sheet, row, header.columns.credits);
       const parsedCredits = creditCell.formula ? undefined : credits(creditCell.value);
-      let needsConfirmation = false;
+      let needsConfirmation = missingHeaders.length > 0;
       if (creditCell.formula) {
         needsConfirmation = true;
         warnings.push({ code: "FORMULA_CELL_IGNORED", message: "公式单元格未作为课程数据读取", sourceReference: reference });
+      } else if (header.columns.credits !== undefined && creditCell.value == null) {
+        needsConfirmation = true;
+        warnings.push({ code: "MISSING_SAFE_VALUE", message: "学分缺失，需人工确认", sourceReference: reference });
       } else if (creditCell.value != null && parsedCredits === undefined) {
         needsConfirmation = true;
         warnings.push({ code: "INVALID_CREDITS", message: "学分无法确认", sourceReference: reference });
@@ -116,7 +145,20 @@ export function parseCourseWorkbook(
           warnings.push({ code: "FORMULA_CELL_IGNORED", message: "公式单元格未作为课程数据读取", sourceReference: reference });
           return undefined;
         }
-        return text(item.value);
+        const safeValue = text(item.value);
+        if (
+          field !== "courseCode" &&
+          header.columns[field] !== undefined &&
+          safeValue === undefined
+        ) {
+          needsConfirmation = true;
+          warnings.push({
+            code: "MISSING_SAFE_VALUE",
+            message: `${fieldLabels[field]}缺失，需人工确认`,
+            sourceReference: reference,
+          });
+        }
+        return safeValue;
       };
 
       candidates.push({

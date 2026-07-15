@@ -49,6 +49,41 @@ describe("local course spreadsheet parsing", () => {
     );
   });
 
+  test("marks rows for confirmation when safe headers are missing", () => {
+    const result = parseCourseWorkbook(
+      workbook([["课程名称"], ["环境规划"]]),
+      "CURRENT_SELECTION",
+    );
+
+    expect(result.candidates[0]).toEqual(
+      expect.objectContaining({
+        courseName: "环境规划",
+        confidence: "MEDIUM",
+        needsConfirmation: true,
+      }),
+    );
+    expect(result.warnings.map((warning) => warning.code)).toContain(
+      "MISSING_SAFE_HEADER",
+    );
+  });
+
+  test("treats whitespace-only safe cells as missing values", () => {
+    const result = parseCourseWorkbook(
+      workbook([
+        ["课程名称", "学分", "学年学期", "课程属性", "课程体系"],
+        ["环境规划", 2, "   ", "\t", " "],
+      ]),
+      "CURRENT_SELECTION",
+    );
+
+    expect(result.candidates[0]).toEqual(
+      expect.objectContaining({ confidence: "MEDIUM", needsConfirmation: true }),
+    );
+    expect(result.warnings.map((warning) => warning.code)).toContain(
+      "MISSING_SAFE_VALUE",
+    );
+  });
+
   test("warns instead of guessing when headers are absent or too late", () => {
     const absent = parseCourseWorkbook(workbook([["说明", "内容"]]), "COMPLETED");
     const late = parseCourseWorkbook(
@@ -77,10 +112,9 @@ describe("local course spreadsheet parsing", () => {
         confidence: "MEDIUM",
       }),
     );
-    expect(result.warnings.map((warning) => warning.code)).toEqual([
-      "MISSING_COURSE_NAME",
-      "INVALID_CREDITS",
-    ]);
+    expect(result.warnings.map((warning) => warning.code)).toEqual(
+      expect.arrayContaining(["MISSING_COURSE_NAME", "INVALID_CREDITS"]),
+    );
   });
 
   test("does not use a formula cell as imported course data", () => {
@@ -93,6 +127,33 @@ describe("local course spreadsheet parsing", () => {
     const result = parseCourseWorkbook(data, "COMPLETED");
 
     expect(result.candidates[0]?.credits).toBeUndefined();
-    expect(result.warnings[0]?.code).toBe("FORMULA_CELL_IGNORED");
+    expect(result.warnings.map((warning) => warning.code)).toContain(
+      "FORMULA_CELL_IGNORED",
+    );
+  });
+
+  test("does not use an array-formula spill value as imported credits", () => {
+    const book = XLSX.utils.book_new();
+    const sheet = XLSX.utils.aoa_to_sheet([
+      ["课程名称", "学分", "成绩"],
+      ["普通生态学", null, 3.8],
+      ["环境规划", null, 4],
+    ]);
+    XLSX.utils.sheet_set_array_formula(sheet, "B2:B3", "C2:C3", true);
+    sheet.B2.v = 3.8;
+    sheet.B3.v = 4;
+    XLSX.utils.book_append_sheet(book, sheet, "课程");
+    const data = XLSX.write(book, { bookType: "xlsx", type: "array" }) as ArrayBuffer;
+
+    const result = parseCourseWorkbook(data, "COMPLETED");
+
+    expect(result.candidates.map((candidate) => candidate.credits)).toEqual([
+      undefined,
+      undefined,
+    ]);
+    expect(JSON.stringify(result)).not.toContain("3.8");
+    expect(result.warnings.map((warning) => warning.code)).toContain(
+      "FORMULA_CELL_IGNORED",
+    );
   });
 });

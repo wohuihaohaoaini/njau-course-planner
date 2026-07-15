@@ -19,7 +19,9 @@ const pngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
 
 
 function file(bytes: Uint8Array, name: string, type: string): File {
-  return new File([bytes], name, { type });
+  const buffer = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(buffer).set(bytes);
+  return new File([buffer], name, { type });
 }
 
 
