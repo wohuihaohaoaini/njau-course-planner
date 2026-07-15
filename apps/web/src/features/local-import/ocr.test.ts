@@ -24,6 +24,73 @@ function word(
 
 
 describe("browser-local OCR row projection", () => {
+  test("ignores course-code columns in transcript screenshots", () => {
+    const result = projectOcrWords(
+      [
+        word("序号", 40, 20),
+        word("课程代码", 115, 20),
+        word("课程名称", 230, 20),
+        word("成绩", 370, 20),
+        word("学分", 450, 20),
+        word("学年学期", 570, 20),
+        word("课程属性", 710, 20),
+        word("课程体系", 850, 20),
+        word("考试性质", 990, 20),
+        word("1", 40, 70),
+        word("ECO-101", 115, 70),
+        word("普通生态学", 230, 70),
+        word("90", 370, 70),
+        word("2", 450, 70),
+        word("2025-2026-2", 570, 70),
+        word("必修", 710, 70),
+        word("专业核心课", 850, 70),
+        word("正常考试", 990, 70),
+      ],
+      "COMPLETED",
+    );
+
+    expect(result.candidates[0]).toEqual(
+      expect.objectContaining({
+        courseName: "普通生态学",
+        credits: 2,
+        academicTerm: "2025-2026-2",
+        courseAttribute: "必修",
+        courseSystem: "专业核心课",
+      }),
+    );
+    expect(result.candidates[0]?.courseCode).toBeUndefined();
+    expect(JSON.stringify(result)).not.toContain("ECO-101");
+  });
+
+  test("keeps a normally spaced Roman numeral in a legitimate course name", () => {
+    const result = projectOcrWords(
+      [
+        word("序号", 40, 20),
+        word("课程名称", 230, 20),
+        word("成绩", 370, 20),
+        word("学分", 450, 20),
+        word("学年学期", 570, 20),
+        word("课程属性", 710, 20),
+        word("课程体系", 850, 20),
+        word("考试性质", 990, 20),
+        word("1", 40, 70),
+        word("普通生态学", 200, 70),
+        word("I", 250, 70),
+        word("90", 370, 70),
+        word("2", 450, 70),
+        word("2025-2026-2", 570, 70),
+        word("必修", 710, 70),
+        word("专业核心课", 850, 70),
+        word("正常考试", 990, 70),
+      ],
+      "COMPLETED",
+    );
+
+    expect(result.candidates[0]).toEqual(
+      expect.objectContaining({ courseName: "普通生态学 I" }),
+    );
+  });
+
   test("assembles only approved columns and drops anonymous column values", () => {
     const words = [
       word("序号", 40, 20),

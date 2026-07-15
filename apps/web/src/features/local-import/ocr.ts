@@ -8,7 +8,6 @@ import { projectSafeResult } from "./privacy";
 
 type SafeField =
   | "courseName"
-  | "courseCode"
   | "credits"
   | "academicTerm"
   | "courseAttribute"
@@ -63,7 +62,6 @@ type ColumnAnchor =
 
 const headerAliases: Record<SafeField, readonly string[]> = {
   courseName: ["课程名称", "课程名"],
-  courseCode: ["课程代码", "课程编号", "课号"],
   credits: ["学分"],
   academicTerm: ["学年学期", "开课学期", "学期"],
   courseAttribute: ["课程属性", "课程性质"],
@@ -176,7 +174,7 @@ function matchHeaders(words: readonly PositionedWord[]): HeaderMatch[] {
         const matchingAlias = aliases
           .filter((alias) => alias.length === assembled.length)
           .map((alias) => ({ alias, distance: editDistance(assembled, alias) }))
-          .filter((candidate) => candidate.distance <= (field === "courseCode" ? 0 : 1))
+          .filter((candidate) => candidate.distance <= 1)
           .sort((left, right) => left.distance - right.distance)[0];
         if (matchingAlias) {
           const matched = words.slice(start, end + 1);
@@ -430,7 +428,6 @@ export function projectOcrWords(
     candidates.push({
       source,
       courseName,
-      courseCode: assembleSafeWords(byField.get("courseCode") ?? []),
       credits: parsedCredits,
       academicTerm: assembleSafeWords(byField.get("academicTerm") ?? []),
       courseAttribute: assembleSafeWords(byField.get("courseAttribute") ?? []),

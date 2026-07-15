@@ -4,11 +4,10 @@ import type { CourseImportSource, LocalImportWarning } from "./contracts";
 import { projectSafeResult } from "./privacy";
 
 
-type Field = "courseName" | "courseCode" | "credits" | "academicTerm" | "courseAttribute" | "courseSystem";
+type Field = "courseName" | "credits" | "academicTerm" | "courseAttribute" | "courseSystem";
 
 const aliases: Record<Field, ReadonlySet<string>> = {
   courseName: new Set(["课程名称", "课程名"]),
-  courseCode: new Set(["课程代码", "课程编码", "课号"]),
   credits: new Set(["学分"]),
   academicTerm: new Set(["学年学期", "开课学期", "学期"]),
   courseAttribute: new Set(["课程属性", "课程性质"]),
@@ -24,7 +23,6 @@ const requiredAnalysisFields: readonly Field[] = [
 
 const fieldLabels: Record<Field, string> = {
   courseName: "课程名称",
-  courseCode: "课程代码",
   credits: "学分",
   academicTerm: "学期",
   courseAttribute: "课程属性",
@@ -146,11 +144,7 @@ export function parseCourseWorkbook(
           return undefined;
         }
         const safeValue = text(item.value);
-        if (
-          field !== "courseCode" &&
-          header.columns[field] !== undefined &&
-          safeValue === undefined
-        ) {
+        if (header.columns[field] !== undefined && safeValue === undefined) {
           needsConfirmation = true;
           warnings.push({
             code: "MISSING_SAFE_VALUE",
@@ -164,7 +158,6 @@ export function parseCourseWorkbook(
       candidates.push({
         source,
         courseName: name,
-        courseCode: safeText("courseCode"),
         credits: parsedCredits,
         academicTerm: safeText("academicTerm"),
         courseAttribute: safeText("courseAttribute"),

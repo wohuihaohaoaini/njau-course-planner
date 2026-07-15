@@ -12,7 +12,7 @@ function workbook(rows: unknown[][], type: "xlsx" | "xls" = "xlsx"): ArrayBuffer
 
 
 describe("local course spreadsheet parsing", () => {
-  test("finds NJAU headers and projects only approved course fields", () => {
+  test("finds NJAU headers and ignores course codes and excluded fields", () => {
     const data = workbook([
       ["个人课程记录"],
       ["课程代码", "课程名称", "学分", "学年学期", "课程属性", "课程体系", "成绩", "考试性质"],
@@ -24,7 +24,6 @@ describe("local course spreadsheet parsing", () => {
     expect(result.candidates).toEqual([
       expect.objectContaining({
         source: "COMPLETED",
-        courseCode: "101",
         courseName: "普通生态学 I",
         credits: 2,
         academicTerm: "2025-2026-2",
@@ -34,6 +33,8 @@ describe("local course spreadsheet parsing", () => {
         sourceReferences: [{ fileIndex: 2, rowIndex: 3 }],
       }),
     ]);
+    expect(result.candidates[0]?.courseCode).toBeUndefined();
+    expect(JSON.stringify(result)).not.toContain("101");
     expect(JSON.stringify(result)).not.toContain("SECRET_VALUE");
     expect(JSON.stringify(result)).not.toContain("正常考试");
   });
