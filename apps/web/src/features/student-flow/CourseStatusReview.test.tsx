@@ -55,7 +55,10 @@ const courses: readonly ReviewedCourse[] = [
 ];
 
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 
 describe("course status review", () => {
@@ -113,6 +116,44 @@ describe("course status review", () => {
       "普通生态学 I",
       "环境规划",
       "生态实习导论",
+    ]);
+  });
+
+  test("renders same-named completed courses without a duplicate-key error and preserves their order", async () => {
+    const user = userEvent.setup();
+    const onContinue = vi.fn();
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const sameNamedCompletedCourses: readonly ReviewedCourse[] = [
+      courses[0],
+      {
+        ...courses[0],
+        candidate: {
+          ...courses[0].candidate,
+          academicTerm: "2024-2025-1",
+          credits: 3,
+          sourceReferences: [{ fileIndex: 0, rowIndex: 1 }],
+        },
+      },
+      courses[1],
+    ];
+
+    render(
+      <CourseStatusReview
+        courses={sameNamedCompletedCourses}
+        onBack={vi.fn()}
+        onContinue={onContinue}
+      />,
+    );
+
+    expect(screen.getAllByRole("heading", { level: 3, name: "普通生态学 I" })).toHaveLength(2);
+    expect(consoleError.mock.calls.flat().join(" ")).not.toContain("same key");
+
+    await user.click(screen.getByRole("button", { name: "继续" }));
+
+    expect(onContinue.mock.calls[0]?.[0].map((course: ReviewedCourse) => course.candidate.academicTerm)).toEqual([
+      "2025-2026-2",
+      "2024-2025-1",
+      "2026-2027-1",
     ]);
   });
 });

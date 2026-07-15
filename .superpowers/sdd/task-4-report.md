@@ -43,3 +43,29 @@
 ## Concerns
 
 None. The retained generic `courseCode` contract and privacy projection are intentional; this task removes only the transcript confirmation UI field.
+
+## Independent Review Fixes
+
+- Completed-course rows now use the original reviewed-course index in their React key. Same-named retakes or courses from different terms therefore render as separate stable rows.
+- Added a same-name completed-course regression test. It verifies that no React duplicate-key error is logged, both rows render, and continuing preserves their original import order.
+- The privacy-boundary script now explicitly excludes `*.test.*`, `*.spec.*`, `__tests__`, `test`, `tests`, and `__mocks__` paths from each `rg` scan. Negative privacy assertions remain intact as literal terms and are no longer treated as production surfaces.
+
+## Independent Review RED/GREEN Evidence
+
+1. RED: before the script fix, `powershell -ExecutionPolicy Bypass -File scripts/verify-privacy-boundary.ps1` failed on the retained negative assertions in `CourseStatusReview.test.tsx` and `to-analysis-request.test.ts`.
+2. RED: before the key fix, the same-name regression test failed with React's `Encountered two children with the same key` error for `普通生态学 I`.
+3. GREEN: `corepack pnpm --dir apps/web exec vitest run src/features/student-flow/CourseStatusReview.test.tsx` passed: 1 file, 4 tests.
+4. GREEN: `powershell -ExecutionPolicy Bypass -File scripts/verify-privacy-boundary.ps1` passed: 4 production surfaces checked.
+
+## Independent Review Verification
+
+- Task 4 targeted tests passed: 2 files, 8 tests.
+- Full web tests passed: 15 files, 75 tests.
+- `corepack pnpm --dir apps/web exec tsc --noEmit --pretty false` passed with no diagnostics.
+- `corepack pnpm --dir apps/web lint` passed with no diagnostics.
+- `git diff --check` passed with no whitespace errors.
+- UTF-8 validation used `Get-Content -Encoding utf8` and an `rg` scan for replacement-character and common mojibake markers on all changed files; no garbled text was found.
+
+## Independent Review Concerns
+
+None.

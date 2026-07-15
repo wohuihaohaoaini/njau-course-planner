@@ -12,6 +12,14 @@ $surfaces = @(
     "apps/web/src",
     "data/rules"
 )
+$testExclusionGlobs = @(
+    "--glob", "!*.test.*",
+    "--glob", "!*.spec.*",
+    "--glob", "!**/__tests__/**",
+    "--glob", "!**/test/**",
+    "--glob", "!**/tests/**",
+    "--glob", "!**/__mocks__/**"
+)
 
 function Find-ExportOrLogDirectories {
     param([string]$Path)
@@ -48,7 +56,8 @@ foreach ($relativePath in $surfaces | Select-Object -Unique) {
     $previousErrorActionPreference = $ErrorActionPreference
     try {
         $ErrorActionPreference = "Continue"
-        $result = & rg --pcre2 --line-number --with-filename --color never $forbiddenPattern $path 2>&1
+        # Test sources may deliberately contain forbidden terms in negative privacy assertions.
+        $result = & rg --pcre2 --line-number --with-filename --color never @testExclusionGlobs $forbiddenPattern $path 2>&1
         $rgExitCode = $LASTEXITCODE
     }
     finally {

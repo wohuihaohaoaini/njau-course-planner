@@ -47,7 +47,9 @@ function CourseProvenance({ course }: { course: ReviewedCourse }) {
 
 export function CourseStatusReview({ courses, onContinue, onBack }: Props) {
   const [reviewedCourses, setReviewedCourses] = useState<readonly ReviewedCourse[]>(courses);
-  const completedCourses = reviewedCourses.filter((course) => course.candidate.source === "COMPLETED");
+  const completedCourses = reviewedCourses
+    .map((course, index) => ({ course, index }))
+    .filter(({ course }) => course.candidate.source === "COMPLETED");
   const currentCourses = reviewedCourses
     .map((course, index) => ({ course, index }))
     .filter(({ course }) => course.candidate.source === "CURRENT_SELECTION");
@@ -91,8 +93,8 @@ export function CourseStatusReview({ courses, onContinue, onBack }: Props) {
           <p className="text-sm text-[#74756f]">暂无已完成课程记录</p>
         ) : (
           <div className="divide-y divide-[#deded9] border-y border-[#deded9]">
-            {completedCourses.map((course) => (
-              <article key={course.candidate.courseName} className="grid gap-4 px-3 py-4 sm:grid-cols-[minmax(12rem,1fr)_minmax(18rem,2fr)] sm:px-4">
+            {completedCourses.map(({ course, index }) => (
+              <article key={`completed-course-${index}`} className="grid gap-4 px-3 py-4 sm:grid-cols-[minmax(12rem,1fr)_minmax(18rem,2fr)] sm:px-4">
                 <div>
                   <h3 className="font-medium text-[#30312d]">{course.candidate.courseName}</h3>
                   <p className="mt-1 text-sm text-[#42675a]">已确认完成</p>
