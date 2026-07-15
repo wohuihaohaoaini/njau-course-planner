@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, GraduationCap, LoaderCircle, Network, RotateCw, ShieldCheck } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 import type { ProgramSummary } from "@/lib/api/client";
 
@@ -16,6 +16,8 @@ type Props = {
   onContinue: (profile: StudentProfile) => void;
   onRetryPrograms: () => void;
 };
+
+type InvalidField = "program" | "academicYear" | "transfer" | null;
 
 const inputClass =
   "h-10 w-full rounded-md border border-[#d8d6cf] bg-white px-3 text-sm text-[#24231f] outline-none transition focus:border-[#356456] focus:ring-2 focus:ring-[#356456]/15 disabled:bg-[#f2f1ed]";
@@ -36,7 +38,7 @@ function RadioChoice({
 }) {
   return (
     <label
-      className={`flex h-10 cursor-pointer items-center justify-center rounded-[4px] border px-3 text-sm transition ${
+      className={`flex h-10 cursor-pointer items-center justify-center rounded-[4px] border px-3 text-sm transition focus-within:ring-2 focus-within:ring-[#356456]/30 ${
         checked
           ? "border-[#315f52] bg-[#e8efeb] text-[#203f36]"
           : "border-transparent text-[#62635d] hover:bg-[#f0f0ec]"
@@ -73,26 +75,36 @@ export function StudentSetupPanel({
   const [campus, setCampus] = useState<StudentProfile["campus"]>(initialProfile?.campus ?? "WEIGANG");
   const [goal, setGoal] = useState<StudentProfile["goal"]>(initialProfile?.goal ?? "NORMAL");
   const [hasNotTransferred, setHasNotTransferred] = useState(false);
-  const [validationMessage, setValidationMessage] = useState<string | null>(null);
+  const [invalidField, setInvalidField] = useState<InvalidField>(null);
+  const programRef = useRef<HTMLSelectElement>(null);
+  const academicYearRef = useRef<HTMLInputElement>(null);
+  const transferRef = useRef<HTMLInputElement>(null);
+
+  function showValidationError(field: Exclude<InvalidField, null>) {
+    setInvalidField(field);
+    if (field === "program") programRef.current?.focus();
+    if (field === "academicYear") academicYearRef.current?.focus();
+    if (field === "transfer") transferRef.current?.focus();
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const selectedProgram = programs.find((program) => program.id === programVersionId);
 
     if (!selectedProgram) {
-      setValidationMessage("请选择培养方案");
+      showValidationError("program");
       return;
     }
     if (!/^\d{4}-\d{4}$/.test(currentAcademicYear)) {
-      setValidationMessage("请按 YYYY-YYYY 格式填写当前学年");
+      showValidationError("academicYear");
       return;
     }
     if (!hasNotTransferred) {
-      setValidationMessage("转专业后的培养方案匹配不在 V1 支持范围内");
+      showValidationError("transfer");
       return;
     }
 
-    setValidationMessage(null);
+    setInvalidField(null);
     onContinue({
       programVersionId: selectedProgram.id,
       entryYear: selectedProgram.entry_year,
@@ -106,13 +118,15 @@ export function StudentSetupPanel({
   return (
     <main className="min-h-screen bg-[#f7f6f1] text-[#24231f]">
       <div className="border-b border-[#ddd9cf] bg-[#fcfbf7]">
-        <div className="mx-auto flex max-w-[1180px] items-center gap-2 px-5 py-3 text-sm text-[#4e6159] sm:px-8">
-          <ShieldCheck aria-hidden="true" className="h-4 w-4 shrink-0" />
-          <span>无需提供账号或密码</span>
-          <span aria-hidden="true">·</span>
-          <span>不读取或分析成绩</span>
-          <span aria-hidden="true">·</span>
-          <span>Phase 3 中的课程记录仅保留在当前浏览器标签页</span>
+        <div className="mx-auto flex max-w-[1180px] items-start gap-2 px-5 py-3 text-sm text-[#4e6159] sm:items-center sm:px-8">
+          <ShieldCheck aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 sm:mt-0" />
+          <div className="flex flex-1 flex-wrap gap-x-2 gap-y-1 sm:flex-nowrap">
+            <span className="w-full sm:w-auto">无需提供账号或密码</span>
+            <span aria-hidden="true" className="hidden sm:inline">·</span>
+            <span className="w-full sm:w-auto">不读取或分析成绩</span>
+            <span aria-hidden="true" className="hidden sm:inline">·</span>
+            <span className="w-full sm:w-auto">本次使用期间，课程记录仅保留在当前浏览器标签页</span>
+          </div>
         </div>
       </div>
 
@@ -134,11 +148,16 @@ export function StudentSetupPanel({
               <select
                 required
                 aria-label="培养方案"
-                aria-describedby="program-help"
+                aria-describedby={invalidField === "program" ? "program-help program-error" : "program-help"}
+                aria-invalid={invalidField === "program"}
                 className={inputClass}
                 disabled={loading}
+                ref={programRef}
                 value={programVersionId}
-                onChange={(event) => setProgramVersionId(event.target.value)}
+                onChange={(event) => {
+                  setProgramVersionId(event.target.value);
+                  if (invalidField === "program") setInvalidField(null);
+                }}
               >
                 <option value="">请选择培养方案</option>
                 {programs.map((program) => (
@@ -150,6 +169,11 @@ export function StudentSetupPanel({
               <span id="program-help" className="text-xs font-normal text-[#74756e]">
                 入学年份会随所选培养方案自动确定。
               </span>
+              {invalidField === "program" ? (
+                <span id="program-error" className="text-xs font-normal text-[#963f32]" role="alert">
+                  请选择培养方案
+                </span>
+              ) : null}
             </label>
 
             {loading ? (
@@ -159,7 +183,7 @@ export function StudentSetupPanel({
               </p>
             ) : null}
 
-            {loadError ? (
+            {!loading && loadError ? (
               <div className="flex items-center justify-between gap-4 border-y border-[#dfc8c2] bg-[#fff7f5] px-3 py-3 text-sm text-[#843f34]" role="alert">
                 <span>培养方案加载失败，请重试</span>
                 <button
@@ -177,13 +201,24 @@ export function StudentSetupPanel({
               当前学年
               <input
                 required
+                aria-describedby={invalidField === "academicYear" ? "academic-year-error" : undefined}
+                aria-invalid={invalidField === "academicYear"}
                 className={inputClass}
-                inputMode="numeric"
+                inputMode="text"
                 pattern="\d{4}-\d{4}"
                 placeholder="YYYY-YYYY"
+                ref={academicYearRef}
                 value={currentAcademicYear}
-                onChange={(event) => setCurrentAcademicYear(event.target.value)}
+                onChange={(event) => {
+                  setCurrentAcademicYear(event.target.value);
+                  if (invalidField === "academicYear") setInvalidField(null);
+                }}
               />
+              {invalidField === "academicYear" ? (
+                <span id="academic-year-error" className="text-xs font-normal text-[#963f32]" role="alert">
+                  请按 YYYY-YYYY 格式填写当前学年
+                </span>
+              ) : null}
             </label>
 
             <fieldset className="grid gap-2">
@@ -246,27 +281,33 @@ export function StudentSetupPanel({
               </div>
             </fieldset>
 
-            <label className="flex items-start gap-3 border-y border-[#d8d6cf] py-4 text-sm leading-6 text-[#454640]">
-              <input
-                aria-label="未发生转专业"
-                checked={hasNotTransferred}
-                className="mt-1 h-4 w-4 rounded border-[#9b9b93] text-[#315f52] focus:ring-[#315f52]"
-                type="checkbox"
-                onChange={(event) => setHasNotTransferred(event.target.checked)}
-              />
-              <span>
-                我确认未发生转专业。本版本仅支持按原培养方案进行分析；转专业后的培养方案匹配不在 V1 支持范围内。
-              </span>
-            </label>
+            <div className="border-y border-[#d8d6cf] py-4">
+              <label className="flex items-start gap-3 text-sm leading-6 text-[#454640]">
+                <input
+                  required
+                  aria-describedby={invalidField === "transfer" ? "transfer-error" : undefined}
+                  aria-invalid={invalidField === "transfer"}
+                  aria-label="未发生转专业"
+                  checked={hasNotTransferred}
+                  className="mt-1 h-4 w-4 rounded border-[#9b9b93] text-[#315f52] focus:ring-[#315f52]"
+                  ref={transferRef}
+                  type="checkbox"
+                  onChange={(event) => {
+                    setHasNotTransferred(event.target.checked);
+                    if (invalidField === "transfer") setInvalidField(null);
+                  }}
+                />
+                <span>我确认未发生转专业。当前版本暂不支持转专业后的方案匹配。</span>
+              </label>
+              {invalidField === "transfer" ? (
+                <span id="transfer-error" className="mt-2 block text-xs text-[#963f32]" role="alert">
+                  当前版本暂不支持转专业后的方案匹配
+                </span>
+              ) : null}
+            </div>
 
             <div className="flex flex-col-reverse gap-3 border-t border-[#d8d6cf] pt-5 sm:flex-row sm:items-center sm:justify-between">
-              <div aria-live="polite" className="min-h-5 text-sm">
-                {validationMessage ? (
-                  <span aria-label={validationMessage} className="text-[#963f32]" role="alert">
-                    {validationMessage}
-                  </span>
-                ) : null}
-              </div>
+              <div className="min-h-5 text-sm" />
               <button
                 className="flex h-10 items-center justify-center gap-2 rounded-md bg-[#24231f] px-4 text-sm font-medium text-white transition hover:bg-[#3a3933] disabled:cursor-not-allowed disabled:bg-[#aaa9a1]"
                 disabled={loading || programs.length === 0}
@@ -287,7 +328,7 @@ export function StudentSetupPanel({
           <p className="mt-3 text-sm leading-6 text-[#696a63]">分析会把培养方案与本次课程记录放在同一条关系链中核对。</p>
           <div className="mt-6 grid gap-0 text-sm">
             {[
-              ["培养方案", "确定毕业要求与课程规则"],
+              ["培养方案", "读取培养方案中的课程要求"],
               ["已修课程", "确认已完成的课程"],
               ["本轮选课", "整理本学期计划"],
               ["课程建议", "生成可执行的选课建议"],
@@ -308,6 +349,7 @@ export function StudentSetupPanel({
             <GraduationCap aria-hidden="true" className="h-4 w-4 shrink-0 text-[#58736a]" />
             课程记录会在后续步骤由你导入并确认。
           </div>
+          <p className="mt-3 text-xs leading-5 text-[#6a6b64]">仅供课程规划参考，不替代学校正式毕业审核</p>
         </aside>
       </div>
     </main>
