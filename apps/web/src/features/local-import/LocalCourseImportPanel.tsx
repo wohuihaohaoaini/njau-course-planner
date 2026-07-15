@@ -4,6 +4,7 @@ import {
   BookCheck,
   Check,
   CheckCheck,
+  ChevronLeft,
   FileSpreadsheet,
   ListChecks,
   LoaderCircle,
@@ -37,6 +38,8 @@ type Props = {
   initialResult?: LocalImportResult;
   importFiles?: ImportFiles;
   onConfirm?: (candidates: readonly Readonly<ImportedCourseCandidate>[]) => void;
+  variant?: "standalone" | "embedded";
+  onBack?: () => void;
 };
 
 const inputClass =
@@ -87,6 +90,8 @@ export function LocalCourseImportPanel({
   initialResult,
   importFiles = importLocalCourseFiles,
   onConfirm,
+  variant = "standalone",
+  onBack,
 }: Props) {
   const confirmation = useLocalImportConfirmation(initialResult);
   const { state } = confirmation;
@@ -144,9 +149,11 @@ export function LocalCourseImportPanel({
   }
 
   const unresolvedWarnings = state.warnings.filter((warning) => !warning.resolved);
+  const embedded = variant === "embedded";
+  const Wrapper = embedded ? "section" : "main";
 
   return (
-    <main className="min-h-screen bg-[#f5f6f7] text-[#242421]">
+    <Wrapper className={embedded ? "text-[#242421]" : "min-h-screen bg-[#f5f6f7] text-[#242421]"}>
       <div className="border-b border-[#deded9] bg-white">
         <div className="mx-auto flex min-h-12 max-w-[1180px] items-center gap-2 px-5 py-2 text-sm text-[#4b625b] sm:px-8">
           <ShieldCheck aria-hidden="true" className="h-4 w-4 shrink-0" />
@@ -157,6 +164,16 @@ export function LocalCourseImportPanel({
       <div className="mx-auto w-full max-w-[1180px] px-5 py-8 sm:px-8 sm:py-12">
         <header className="flex flex-col gap-6 border-b border-[#d8d8d4] pb-7 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
+            {onBack ? (
+              <button
+                type="button"
+                className="mb-4 flex h-8 items-center gap-1.5 rounded-md px-2 text-sm text-[#315f52] hover:bg-[#e8eeeb]"
+                onClick={onBack}
+              >
+                <ChevronLeft aria-hidden="true" className="h-4 w-4" />
+                返回上一步
+              </button>
+            ) : null}
             <p className="mb-2 text-xs font-semibold uppercase text-[#58736a]">个人课程记录</p>
             <h1 className="editorial-heading text-3xl font-normal text-[#20201d] sm:text-4xl">
               导入并确认课程
@@ -346,7 +363,6 @@ export function LocalCourseImportPanel({
                   <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     {(
                       [
-                        ["courseCode", "课程代码", draft.courseCode],
                         ["academicTerm", "学期", draft.academicTerm],
                         ["courseAttribute", "课程属性", draft.courseAttribute],
                         ["courseSystem", "课程体系", draft.courseSystem],
@@ -390,6 +406,6 @@ export function LocalCourseImportPanel({
           </div>
         </section>
       </div>
-    </main>
+    </Wrapper>
   );
 }

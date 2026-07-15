@@ -39,6 +39,29 @@ afterEach(() => {
 
 
 describe("local course confirmation workspace", () => {
+  test("renders embedded import without a nested main, retains privacy, and supports going back", async () => {
+    const user = userEvent.setup();
+    const onBack = vi.fn();
+    const { container } = render(
+      <LocalCourseImportPanel
+        initialResult={importedSelection}
+        variant="embedded"
+        onBack={onBack}
+      />,
+    );
+
+    expect(container.querySelector("main")).not.toBeInTheDocument();
+    expect(container.firstElementChild).not.toHaveClass("min-h-screen");
+    expect(
+      screen.getByText("仅在当前浏览器标签页处理，不保存个人文件，不读取或分析成绩"),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText("课程代码 1")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "返回上一步" }));
+
+    expect(onBack).toHaveBeenCalledOnce();
+  });
+
   test("uploads, edits and confirms entirely in memory", async () => {
     const user = userEvent.setup();
     const request = vi.fn();
@@ -47,9 +70,11 @@ describe("local course confirmation workspace", () => {
     const importFiles = vi.fn().mockResolvedValue(importedSelection);
     const onConfirm = vi.fn();
 
-    render(
+    const { container } = render(
       <LocalCourseImportPanel importFiles={importFiles} onConfirm={onConfirm} />,
     );
+
+    expect(container.querySelector("main")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "本学期已选" }));
     await user.upload(
