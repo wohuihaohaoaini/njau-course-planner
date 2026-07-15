@@ -1,6 +1,10 @@
 import { afterEach, expect, test, vi } from "vitest";
 
-import type { AnalysisRequest, AnalysisResponse } from "./client";
+import type {
+  AnalysisRequest,
+  AnalysisResponse,
+  ProgramSummary,
+} from "./client";
 
 
 const request: AnalysisRequest = {
@@ -18,6 +22,16 @@ const response: AnalysisResponse = {
   recommendations: [],
   unresolved_courses: [],
 };
+
+const programs: ProgramSummary[] = [
+  {
+    id: "ecology-2024",
+    college: "资源与环境科学学院",
+    major: "生态学",
+    entry_year: 2024,
+    revision: "2025.3",
+  },
+];
 
 
 afterEach(() => {
@@ -71,4 +85,26 @@ test("throws when the API response is not successful", async () => {
   const { analyzeCoursePlan } = await import("./client");
 
   await expect(analyzeCoursePlan(request)).rejects.toThrow();
+});
+
+test("loads published programs with an exact GET request", async () => {
+  const fetchMock = vi.fn().mockResolvedValue(
+    new Response(JSON.stringify(programs), { status: 200 }),
+  );
+  vi.stubGlobal("fetch", fetchMock);
+
+  const { listPrograms } = await import("./client");
+  await expect(listPrograms()).resolves.toEqual(programs);
+
+  expect(fetchMock).toHaveBeenCalledWith(
+    "http://localhost:8000/api/v1/programs",
+  );
+});
+
+test("throws the published programs error when the API response is not successful", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 500 })));
+
+  const { listPrograms } = await import("./client");
+
+  await expect(listPrograms()).rejects.toThrow("培养方案列表加载失败");
 });
