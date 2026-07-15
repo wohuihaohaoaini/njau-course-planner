@@ -22,11 +22,11 @@ const candidate = (
   overrides: Partial<ImportedCourseCandidate> = {},
 ): Readonly<ImportedCourseCandidate> => ({
   source: "COMPLETED",
-  courseName: "鏅€氱敓鎬佸 I",
+  courseName: "普通生态学 I",
   credits: 2,
   academicTerm: "2025-2026-2",
-  courseAttribute: "蹇呬慨",
-  courseSystem: "涓撲笟鏍稿績璇剧▼",
+  courseAttribute: "必修",
+  courseSystem: "专业核心课",
   confidence: "HIGH",
   needsConfirmation: false,
   sourceReferences: [{ fileIndex: 0, rowIndex: 1 }],
@@ -43,9 +43,9 @@ describe("confirmed course analysis mapping", () => {
 
   test("defaults qualifying current selections to lottery pending", () => {
     const candidates = [
-      candidate({ source: "CURRENT_SELECTION", courseAttribute: "閫氳瘑鏁欒偛鏍稿績璇剧▼" }),
-      candidate({ source: "CURRENT_SELECTION", courseSystem: "鏂囧鑹烘湳" }),
-      candidate({ source: "CURRENT_SELECTION", courseSystem: "涓撲笟-鍏朵粬涓撲笟鎺ㄨ崘-璇剧▼" }),
+      candidate({ source: "CURRENT_SELECTION", courseAttribute: "通识教育核心课" }),
+      candidate({ source: "CURRENT_SELECTION", courseSystem: "文学艺术" }),
+      candidate({ source: "CURRENT_SELECTION", courseSystem: "专业-其他专业推荐-课程" }),
     ];
 
     expect(defaultReviewedCourses(candidates)).toEqual(
@@ -73,12 +73,12 @@ describe("confirmed course analysis mapping", () => {
       courses: [
         {
           record_id: "local-course-1",
-          course_name: "鏅€氱敓鎬佸 I",
+          course_name: "普通生态学 I",
           credits: 2,
           academic_year: "2025-2026",
           term: 2,
-          source_attribute: "蹇呬慨",
-          source_system: "涓撲笟鏍稿績璇剧▼",
+          source_attribute: "必修",
+          source_system: "专业核心课",
           status: "COMPLETED",
           selection_mode: "UNKNOWN",
         },
@@ -86,19 +86,26 @@ describe("confirmed course analysis mapping", () => {
     });
   });
 
-  test("rejects missing or non-positive credits and invalid academic terms with the course name", () => {
-    for (const invalid of [
-      candidate({ credits: undefined }),
-      candidate({ credits: 0 }),
-      candidate({ academicTerm: "2025-2026-3" }),
-    ]) {
+  test("rejects missing or non-positive credits with a Chinese course-specific message", () => {
+    for (const invalid of [candidate({ credits: undefined }), candidate({ credits: 0 })]) {
       expect(() => buildAnalysisRequest(profile, defaultReviewedCourses([invalid]))).toThrow(
         AnalysisInputError,
       );
       expect(() => buildAnalysisRequest(profile, defaultReviewedCourses([invalid]))).toThrow(
-        "鏅€氱敓鎬佸 I",
+        "课程“普通生态学 I”缺少有效学分",
       );
     }
+  });
+
+  test("rejects invalid academic terms with a Chinese course-specific message", () => {
+    const invalid = candidate({ academicTerm: "2025-2026-3" });
+
+    expect(() => buildAnalysisRequest(profile, defaultReviewedCourses([invalid]))).toThrow(
+      AnalysisInputError,
+    );
+    expect(() => buildAnalysisRequest(profile, defaultReviewedCourses([invalid]))).toThrow(
+      "课程“普通生态学 I”的学年学期格式有误",
+    );
   });
 
   test("never includes grade or performance fields", () => {
@@ -114,8 +121,8 @@ describe("confirmed course analysis mapping", () => {
     const request = buildAnalysisRequest(
       profile,
       defaultReviewedCourses([
-        candidate({ courseName: "璇剧▼ A" }),
-        candidate({ courseName: "璇剧▼ B" }),
+        candidate({ courseName: "课程 A" }),
+        candidate({ courseName: "课程 B" }),
       ]),
     );
 
