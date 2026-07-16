@@ -20,6 +20,7 @@ from app.db.models import (
 from app.db.session import SessionFactory
 from app.domain.matcher import normalize_course_name
 from app.domain.rules import RuleSet
+from app.services.seed_offerings import seed_public_offerings
 
 
 @dataclass(frozen=True)
@@ -224,6 +225,7 @@ def seed_public_rules(session: Session, root: Path) -> None:
         rule_set = load_seed_file(path)
         with session.begin_nested():
             upsert_rule_set(session, rule_set, path)
+    seed_public_offerings(session, root)
     session.commit()
 
 
