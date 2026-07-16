@@ -64,7 +64,7 @@ def test_confirmed_id_with_inflated_credits_is_unresolved() -> None:
 
     assert result.course_id is None
     assert result.confidence is Confidence.NEEDS_CONFIRMATION
-    assert "credits" in result.reason
+    assert result.reason == "提交的学分与已确认的培养方案课程不一致，请重新确认。"
 
 
 def test_code_with_inflated_credits_is_unresolved() -> None:
@@ -72,7 +72,7 @@ def test_code_with_inflated_credits_is_unresolved() -> None:
 
     assert result.course_id is None
     assert result.confidence is Confidence.NEEDS_CONFIRMATION
-    assert "credits" in result.reason
+    assert result.reason == "提交的学分与课程代码对应的培养方案课程不一致，请重新确认。"
 
 
 def test_duplicate_course_codes_are_unresolved() -> None:
@@ -101,7 +101,7 @@ def test_duplicate_course_codes_are_unresolved() -> None:
 
     assert result.course_id is None
     assert result.method == "UNRESOLVED"
-    assert "Multiple catalog courses" in result.reason
+    assert result.reason == "该课程代码对应多门培养方案课程，请确认具体课程。"
 
 
 def test_duplicate_normalized_names_are_unresolved() -> None:
@@ -128,7 +128,7 @@ def test_duplicate_normalized_names_are_unresolved() -> None:
 
     assert result.course_id is None
     assert result.method == "UNRESOLVED"
-    assert "Multiple catalog courses" in result.reason
+    assert result.reason == "课程名称和学分匹配到多门培养方案课程，请确认具体课程。"
 
 
 def test_duplicate_aliases_are_unresolved() -> None:
@@ -155,7 +155,7 @@ def test_duplicate_aliases_are_unresolved() -> None:
 
     assert result.course_id is None
     assert result.method == "UNRESOLVED"
-    assert "Multiple catalog courses" in result.reason
+    assert result.reason == "课程别名和学分匹配到多门培养方案课程，请确认具体课程。"
 
 
 def test_name_and_credit_match_without_course_code() -> None:
@@ -170,3 +170,4 @@ def test_same_name_with_different_credit_is_unresolved() -> None:
 
     assert result.course_id is None
     assert result.confidence is Confidence.NEEDS_CONFIRMATION
+    assert result.reason == "未找到课程名称和学分均匹配的培养方案课程，请确认课程信息。"

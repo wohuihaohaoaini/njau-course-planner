@@ -86,6 +86,15 @@ describe("confirmed course analysis mapping", () => {
     });
   });
 
+  test("omits transcript course codes from analysis records", () => {
+    const request = buildAnalysisRequest(
+      profile,
+      defaultReviewedCourses([candidate({ courseCode: "ECO2001" })]),
+    );
+
+    expect(request.courses[0]).not.toHaveProperty("course_code");
+  });
+
   test("rejects missing or non-positive credits with a Chinese course-specific message", () => {
     for (const invalid of [candidate({ credits: undefined }), candidate({ credits: 0 })]) {
       expect(() => buildAnalysisRequest(profile, defaultReviewedCourses([invalid]))).toThrow(

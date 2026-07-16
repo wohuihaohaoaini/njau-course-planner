@@ -65,7 +65,6 @@ function mapCourse(
     status: reviewed.status,
     selection_mode: reviewed.selectionMode,
   };
-  if (candidate.courseCode !== undefined) course.course_code = candidate.courseCode;
   if (candidate.courseAttribute !== undefined) course.source_attribute = candidate.courseAttribute;
   if (candidate.courseSystem !== undefined) course.source_system = candidate.courseSystem;
   return course;

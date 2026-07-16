@@ -40,7 +40,7 @@ def match_course(
             if not same_credit(record.credits, confirmed.credits):
                 return unresolved_match(
                     record,
-                    "Submitted credits do not match the confirmed catalog course.",
+                    "提交的学分与已确认的培养方案课程不一致，请重新确认。",
                 )
             return CourseMatch(
                 record_id=record.record_id,
@@ -62,14 +62,14 @@ def match_course(
         if len(coded) > 1:
             return unresolved_match(
                 record,
-                "Multiple catalog courses match the submitted course code; confirmation is required.",
+                "该课程代码对应多门培养方案课程，请确认具体课程。",
             )
         if coded:
             course = coded[0]
             if not same_credit(record.credits, course.credits):
                 return unresolved_match(
                     record,
-                    "Submitted credits do not match the course-code catalog course.",
+                    "提交的学分与课程代码对应的培养方案课程不一致，请重新确认。",
                 )
             return CourseMatch(
                 record_id=record.record_id,
@@ -89,7 +89,7 @@ def match_course(
     if len(named) > 1:
         return unresolved_match(
             record,
-            "Multiple catalog courses match the normalized name and credits; confirmation is required.",
+            "课程名称和学分匹配到多门培养方案课程，请确认具体课程。",
         )
     if named:
         course = named[0]
@@ -110,7 +110,7 @@ def match_course(
     if len(aliased) > 1:
         return unresolved_match(
             record,
-            "Multiple catalog courses match the alias and credits; confirmation is required.",
+            "课程别名和学分匹配到多门培养方案课程，请确认具体课程。",
         )
     if aliased:
         course = aliased[0]
@@ -124,5 +124,5 @@ def match_course(
 
     return unresolved_match(
         record,
-        "No catalog course matches the submitted course name and credits.",
+        "未找到课程名称和学分均匹配的培养方案课程，请确认课程信息。",
     )
