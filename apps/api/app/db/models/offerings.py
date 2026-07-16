@@ -28,5 +28,7 @@ class CourseOfferingRow(Base):
     campus: Mapped[str] = mapped_column(String(30), nullable=False, index=True)
     category: Mapped[str | None] = mapped_column(String(255), nullable=True)
     source_document: Mapped[str] = mapped_column(String(255), nullable=False)
+    source_version: Mapped[str] = mapped_column(String(80), nullable=False)
     source_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
     source_row_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    publication_status: Mapped[str] = mapped_column(String(30), nullable=False)

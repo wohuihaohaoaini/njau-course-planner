@@ -33,8 +33,10 @@ class PublicOfferingSeed(StrictModel):
     campus: CampusCode
     category: str | None = None
     source_document: str
+    source_version: str
     source_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     source_row_number: int = Field(ge=1)
+    publication_status: Literal["PUBLISHED"]
 
 
 class PublicOfferingSummary(PublicOfferingSeed):

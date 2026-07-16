@@ -34,8 +34,10 @@ def upgrade() -> None:
         sa.Column("campus", sa.String(length=30), nullable=False),
         sa.Column("category", sa.String(length=255), nullable=True),
         sa.Column("source_document", sa.String(length=255), nullable=False),
+        sa.Column("source_version", sa.String(length=80), nullable=False),
         sa.Column("source_sha256", sa.String(length=64), nullable=False),
         sa.Column("source_row_number", sa.Integer(), nullable=False),
+        sa.Column("publication_status", sa.String(length=30), nullable=False),
         sa.PrimaryKeyConstraint("offering_id"),
         sa.UniqueConstraint(
             "source_sha256",

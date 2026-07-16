@@ -26,8 +26,10 @@ def valid_offering_payload() -> dict[str, object]:
         "campus": "BINJIANG",
         "category": "Research",
         "source_document": "Professor Open Research Offerings",
+        "source_version": "2025-2026-1",
         "source_sha256": "0" * 64,
         "source_row_number": 2,
+        "publication_status": "PUBLISHED",
     }
 
 
@@ -37,6 +39,15 @@ def test_public_offering_requires_exact_term_and_public_profile() -> None:
     assert offering.campus is CampusCode.BINJIANG
     assert offering.profile is OfferingProfile.PROFESSOR_OPEN_RESEARCH
     assert offering.credits == Decimal("2.0")
+
+
+def test_public_offering_accepts_unspecified_campus() -> None:
+    payload = valid_offering_payload()
+    payload["campus"] = "CAMPUS_UNSPECIFIED"
+
+    offering = PublicOfferingSeed.model_validate(payload)
+
+    assert offering.campus is CampusCode.CAMPUS_UNSPECIFIED
 
 
 @pytest.mark.parametrize(
@@ -58,12 +69,46 @@ def test_public_offering_rejects_invalid_source_version_fields(
         PublicOfferingSeed.model_validate(payload)
 
 
-def test_public_offering_rejects_student_and_grade_fields() -> None:
+@pytest.mark.parametrize("field", ["student_id", "grade"])
+def test_public_offering_rejects_student_and_grade_fields(field: str) -> None:
     payload = valid_offering_payload()
-    payload["grade"] = 90
+    payload[field] = "private"
 
-    with pytest.raises(ValidationError):
+    with pytest.raises(ValidationError) as exc_info:
         PublicOfferingSeed.model_validate(payload)
+
+    assert any(
+        error["loc"] == (field,) and error["type"] == "extra_forbidden"
+        for error in exc_info.value.errors()
+    )
+
+
+@pytest.mark.parametrize("field", ["source_version", "publication_status"])
+def test_public_offering_requires_publication_provenance(field: str) -> None:
+    payload = valid_offering_payload()
+    payload.pop(field)
+
+    with pytest.raises(ValidationError) as exc_info:
+        PublicOfferingSeed.model_validate(payload)
+
+    assert any(
+        error["loc"] == (field,) and error["type"] == "missing"
+        for error in exc_info.value.errors()
+    )
+
+
+def test_public_offering_only_accepts_published_status() -> None:
+    payload = valid_offering_payload()
+    payload["publication_status"] = "DRAFT"
+
+    with pytest.raises(ValidationError) as exc_info:
+        PublicOfferingSeed.model_validate(payload)
+
+    assert any(
+        error["loc"] == ("publication_status",)
+        and error["type"] == "literal_error"
+        for error in exc_info.value.errors()
+    )
 
 
 def test_public_offering_summary_retains_public_source_provenance() -> None:
@@ -71,4 +116,6 @@ def test_public_offering_summary_retains_public_source_provenance() -> None:
 
     assert summary.source_sha256 == "0" * 64
     assert summary.source_row_number == 2
+    assert summary.source_version == "2025-2026-1"
+    assert summary.publication_status == "PUBLISHED"
     assert OfferingAvailability.AVAILABLE.value == "AVAILABLE"

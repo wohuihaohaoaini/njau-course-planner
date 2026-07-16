@@ -32,6 +32,8 @@ def test_public_offerings_use_public_source_identity_and_query_indexes() -> None
     }
 
     assert table.primary_key.columns.keys() == ["offering_id"]
+    assert table.c.source_version.nullable is False
+    assert table.c.publication_status.nullable is False
     assert {"academic_year", "term", "campus", "profile"} <= {
         columns[0] for columns in indexes.values()
     }
