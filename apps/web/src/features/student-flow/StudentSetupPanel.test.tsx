@@ -22,6 +22,28 @@ afterEach(cleanup);
 
 
 describe("student setup panel", () => {
+  test("offers Binjiang campus and emits it in the selected profile", async () => {
+    const user = userEvent.setup();
+    const onContinue = vi.fn();
+    render(
+      <StudentSetupPanel
+        programs={programs}
+        loading={false}
+        loadError={null}
+        onContinue={onContinue}
+        onRetryPrograms={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("option", { name: "滨江校区" })).toHaveValue("BINJIANG");
+    await user.selectOptions(screen.getByLabelText("校区"), "BINJIANG");
+    await user.selectOptions(screen.getByLabelText("培养方案"), "ecology-2024");
+    await user.click(screen.getByLabelText("未发生转专业"));
+    await user.click(screen.getByRole("button", { name: "继续" }));
+
+    expect(onContinue).toHaveBeenCalledWith(expect.objectContaining({ campus: "BINJIANG" }));
+  });
+
   test("states the privacy boundary and formats program choices", () => {
     render(
       <StudentSetupPanel

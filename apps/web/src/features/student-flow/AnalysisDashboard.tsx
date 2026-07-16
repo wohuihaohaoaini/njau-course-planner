@@ -36,10 +36,11 @@ const actionClasses: Record<Recommendation["action"], string> = {
   DEFER_TO_LATER_TERM: "border-[#cfceca] bg-[#f2f2ef] text-[#5e5f59]",
 };
 
-const campusLabels: Record<StudentProfile["campus"], string> = {
+const campusLabels = {
   WEIGANG: "卫岗校区",
   PUKOU: "浦口校区",
-};
+  BINJIANG: "滨江校区",
+} satisfies Record<StudentProfile["campus"], string>;
 
 
 function percentage(value: string, required: string): number {

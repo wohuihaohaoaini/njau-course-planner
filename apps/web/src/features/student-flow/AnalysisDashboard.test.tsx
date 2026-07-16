@@ -13,7 +13,7 @@ const profile: StudentProfile = {
   entryYear: 2024,
   currentAcademicYear: "2026-2027",
   currentTerm: 1,
-  campus: "WEIGANG",
+  campus: "BINJIANG",
   goal: "NORMAL",
 };
 
@@ -178,6 +178,12 @@ afterEach(() => {
 });
 
 describe("analysis dashboard", () => {
+  test("renders the Binjiang campus label", () => {
+    renderDashboard(undefined, vi.fn());
+
+    expect(screen.getByText("滨江校区")).toBeInTheDocument();
+  });
+
   test("renders course study progress with separate completed, stable, lottery, and remaining values", () => {
     renderDashboard();
 

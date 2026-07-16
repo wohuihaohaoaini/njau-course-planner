@@ -251,6 +251,7 @@ export function StudentSetupPanel({
               >
                 <option value="WEIGANG">卫岗校区</option>
                 <option value="PUKOU">浦口校区</option>
+                <option value="BINJIANG">滨江校区</option>
               </select>
             </label>
 
