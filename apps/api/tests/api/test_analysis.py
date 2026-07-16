@@ -80,7 +80,7 @@ def test_analysis_rejects_inflated_confirmed_catalog_credits() -> None:
         {
             "record_id": "1",
             "course_name": "中文写作",
-            "reason": "Submitted credits do not match the confirmed catalog course.",
+            "reason": "提交的学分与已确认的培养方案课程不一致，请重新确认。",
         }
     ]
 
