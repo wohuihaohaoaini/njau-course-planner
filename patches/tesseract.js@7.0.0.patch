@@ -1,0 +1,68 @@
+diff --git a/src/createWorker.js b/src/createWorker.js
+index 89b53b89b27f6579155ed2a0ef372fa8c2a8b8e6..a60e902c90041823963a1aad870ecd5eb7263399 100644
+--- a/src/createWorker.js
++++ b/src/createWorker.js
+@@ -41,9 +41,25 @@ module.exports = async (langs = 'eng', oem = OEM.LSTM_ONLY, _options = {}, confi
+     workerResResolve = resolve;
+     workerResReject = reject;
+   });
+-  const workerError = (event) => { workerResReject(event.message); };
++  const rejectPendingJobs = (error) => {
++    Object.keys(promises).forEach((promiseId) => {
++      promises[promiseId].reject(error);
++      delete promises[promiseId];
++    });
++  };
++
++  let worker = null;
++  const workerError = (event) => {
++    if (worker !== null) {
++      terminateWorker(worker);
++      worker = null;
++    }
++    const error = event.message || 'Tesseract worker error';
++    rejectPendingJobs(error);
++    workerResReject(error);
++  };
+ 
+-  let worker = spawnWorker(options);
++  worker = spawnWorker(options);
+   worker.onerror = workerError;
+ 
+   workerCounter += 1;
+@@ -240,7 +247,10 @@ module.exports = async (langs = 'eng', oem = OEM.LSTM_ONLY, _options = {}, confi
+     .then(() => loadLanguageInternal(langs))
+     .then(() => initializeInternal(langs, oem, config))
+     .then(() => workerResResolve(resolveObj))
+-    .catch(() => {});
++    .catch(async (error) => {
++      await terminate();
++      workerResReject(error);
++    });
+ 
+   return workerRes;
+ };
+diff --git a/src/worker/browser/spawnWorker.js b/src/worker/browser/spawnWorker.js
+index f17fcd2ca310f578f09ee03cb69d2da67f36a6e2..3475c5acbc09fe4089d39083540c7cbd0a7286e7 100644
+--- a/src/worker/browser/spawnWorker.js
++++ b/src/worker/browser/spawnWorker.js
+@@ -13,7 +13,18 @@ module.exports = ({ workerPath, workerBlobURL }) => {
+     const blob = new Blob([`importScripts("${workerPath}");`], {
+       type: 'application/javascript',
+     });
+-    worker = new Worker(URL.createObjectURL(blob));
++    const workerURL = URL.createObjectURL(blob);
++    try {
++      worker = new Worker(workerURL);
++    } catch (error) {
++      URL.revokeObjectURL(workerURL);
++      throw error;
++    }
++    const terminate = worker.terminate.bind(worker);
++    worker.terminate = () => {
++      terminate();
++      URL.revokeObjectURL(workerURL);
++    };
+   } else {
+     worker = new Worker(workerPath);
+   }

@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: njau_course_planner
+      POSTGRES_USER: planner
+      POSTGRES_PASSWORD: planner_local_only
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U planner -d njau_course_planner"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - njau_planner_pgdata:/var/lib/postgresql/data
+
+volumes:
+  njau_planner_pgdata:

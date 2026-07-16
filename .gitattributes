@@ -1,0 +1,2 @@
+# Unified diff context markers are intentional in dependency patch files.
+*.patch -whitespace

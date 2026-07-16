@@ -1,0 +1,46 @@
+{
+  "program_version_id": "ecology-2024",
+  "rule_version": "2025.3",
+  "requirements": [
+    {
+      "requirement_id": "ecology.professional-required",
+      "name": "专业必修",
+      "minimum_credits": "37.5",
+      "minimum_courses": 0,
+      "recommendation_priority": 5,
+      "kind": "ORDINARY",
+      "counting_mode": "PRIMARY",
+      "included_in_scope": true,
+      "active_goals": [],
+      "source_document": "生态学（2024级）--2025.3",
+      "source_version": "2025.3"
+    },
+    {
+      "requirement_id": "ecology.professional-elective",
+      "name": "专业选修",
+      "minimum_credits": "20.0",
+      "minimum_courses": 0,
+      "recommendation_priority": 70,
+      "kind": "ORDINARY",
+      "counting_mode": "PRIMARY",
+      "included_in_scope": true,
+      "active_goals": [],
+      "source_document": "生态学（2024级）--2025.3",
+      "source_version": "2025.3"
+    },
+    {
+      "requirement_id": "ecology.practice",
+      "name": "集中实践",
+      "minimum_credits": "20.0",
+      "minimum_courses": 0,
+      "recommendation_priority": 100,
+      "kind": "PRACTICE_EXCLUDED",
+      "counting_mode": "PRIMARY",
+      "included_in_scope": false,
+      "active_goals": [],
+      "source_document": "生态学（2024级）--2025.3",
+      "source_version": "2025.3"
+    }
+  ],
+  "catalog": []
+}

@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f7f6f1;
+  --foreground: #242421;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.editorial-heading {
+  font-family: Georgia, "Songti SC", STSong, serif;
+  letter-spacing: 0;
+}
+
+[aria-labelledby="relationship-title"] {
+  animation: setup-relationship-enter 280ms ease-out both;
+}
+
+@keyframes setup-relationship-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [aria-labelledby="relationship-title"] {
+    animation: none;
+  }
+}
