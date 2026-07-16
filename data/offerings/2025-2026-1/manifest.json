@@ -14,6 +14,7 @@
       "source_version": "2025-2026-1",
       "profile": "PROFESSOR_OPEN_RESEARCH",
       "record_file": "professor-open-research.json",
+      "record_sha256": "f35acb19c45a96d93e871a1128d6f6d39f7934c8db48ce0185276c0c33818acf",
       "valid_count": 141,
       "warnings": [
         {
@@ -59,6 +60,7 @@
       "source_version": "2025-2026-1",
       "profile": "CULTURAL_QUALITY_ELECTIVE",
       "record_file": "cultural-quality.json",
+      "record_sha256": "f82c920164fe9627324ae109817e7ebdb026cd1b32f36cd7aa3335643354be39",
       "valid_count": 89,
       "warnings": [],
       "campus_distribution": {
@@ -71,6 +73,7 @@
       "source_version": "2025-2026-1",
       "profile": "OTHER_MAJOR_RECOMMENDED_ELECTIVE",
       "record_file": "other-major-recommended.json",
+      "record_sha256": "602bd9b06e303619797edf0ae9a363aa3cc55c9956c0785d8c1627fcac7a0502",
       "valid_count": 824,
       "warnings": [],
       "campus_distribution": {

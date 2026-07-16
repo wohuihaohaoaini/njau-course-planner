@@ -1,4 +1,5 @@
 import importlib.util
+from hashlib import sha256
 import json
 from pathlib import Path
 import shutil
@@ -34,6 +35,16 @@ def _catalog_copy(tmp_path: Path) -> Path:
 
 def _write_json(path: Path, payload: object) -> None:
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def _refresh_record_digest(catalog: Path, slug: str) -> None:
+    manifest_path = catalog / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    record_file = manifest["sources"][slug]["record_file"]
+    manifest["sources"][slug]["record_sha256"] = sha256(
+        (catalog / record_file).read_bytes()
+    ).hexdigest()
+    _write_json(manifest_path, manifest)
 
 
 @pytest.mark.parametrize(
@@ -90,17 +101,48 @@ def test_seed_rejects_mixed_records_before_database_writes(
     assert after == before
 
 
+@pytest.mark.parametrize(("field", "value"), [("credits", "9.9"), ("category", "edited")])
+def test_seed_rejects_record_content_digest_mismatch_before_json_publication(
+    tmp_path: Path, field: str, value: object
+) -> None:
+    root = tmp_path
+    catalog = _catalog_copy(root)
+    records_path = catalog / "cultural-quality.json"
+    records = json.loads(records_path.read_text(encoding="utf-8"))
+    records[0][field] = value
+    _write_json(records_path, records)
+
+    with SessionFactory() as session:
+        before = session.scalar(select(func.count()).select_from(CourseOfferingRow))
+        with pytest.raises(ValueError, match="Record SHA-256"):
+            seed_public_offerings(session, root)
+        after = session.scalar(select(func.count()).select_from(CourseOfferingRow))
+
+    assert after == before
+
+
+@pytest.mark.parametrize("record_file", ["../cultural-quality.json", "alternate.json", "C:/outside.json"])
+def test_load_manifest_rejects_unsafe_or_unexpected_record_file(
+    tmp_path: Path, record_file: str
+) -> None:
+    catalog = _catalog_copy(tmp_path)
+    manifest_path = catalog / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["sources"]["cultural-quality"]["record_file"] = record_file
+    _write_json(manifest_path, manifest)
+
+    with pytest.raises(ValueError, match="record file"):
+        load_offering_manifest(catalog)
+
+
 def test_seed_rejects_duplicate_and_cross_source_colliding_offering_ids(tmp_path: Path) -> None:
     root = tmp_path
     catalog = _catalog_copy(root)
     professor_path = catalog / "professor-open-research.json"
-    cultural_path = catalog / "cultural-quality.json"
     professor = json.loads(professor_path.read_text(encoding="utf-8"))
-    cultural = json.loads(cultural_path.read_text(encoding="utf-8"))
     professor[1]["offering_id"] = professor[0]["offering_id"]
-    cultural[0]["offering_id"] = professor[0]["offering_id"]
     _write_json(professor_path, professor)
-    _write_json(cultural_path, cultural)
+    _refresh_record_digest(catalog, "professor-open-research")
 
     with SessionFactory() as session:
         before = session.scalar(select(func.count()).select_from(CourseOfferingRow))
@@ -150,6 +192,75 @@ def test_importer_does_not_publish_partial_output_when_a_source_fails(
 
     assert {path.name: path.read_bytes() for path in output.iterdir()} == originals
     assert not list(output.glob("*.tmp"))
+
+
+@pytest.mark.parametrize("failure_at", [1, 2])
+def test_importer_restores_original_catalog_when_directory_publish_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure_at: int
+) -> None:
+    importer = _importer_module()
+    output = tmp_path / "offerings"
+    shutil.copytree(CATALOG, output)
+    for path in output.iterdir():
+        path.write_bytes(f"original {path.name}\n".encode("utf-8"))
+    originals = {path.name: path.read_bytes() for path in output.iterdir()}
+    original_replace = importer.os.replace
+    calls = 0
+
+    def fail_on_publish_transition(source, destination):
+        nonlocal calls
+        calls += 1
+        if calls == failure_at:
+            raise OSError("injected publication failure")
+        return original_replace(source, destination)
+
+    monkeypatch.setattr(importer.os, "replace", fail_on_publish_transition)
+
+    with pytest.raises(OSError, match="injected publication failure"):
+        importer.import_catalog(SOURCE_DIR, "2025-2026", 1, output)
+
+    assert output.is_dir()
+    assert {path.name: path.read_bytes() for path in output.iterdir()} == originals
+    assert not list(tmp_path.glob(".offerings.*"))
+
+
+def test_seed_deletes_only_obsolete_active_scope_rows() -> None:
+    desired_id: str
+    with SessionFactory() as session:
+        seed_public_offerings(session, ROOT)
+        desired = session.scalar(
+            select(CourseOfferingRow).where(
+                CourseOfferingRow.profile == "CULTURAL_QUALITY_ELECTIVE"
+            )
+        )
+        assert desired is not None
+        desired_id = desired.offering_id
+        session.add(
+            CourseOfferingRow(
+                offering_id="obsolete-cultural-offering",
+                academic_year=desired.academic_year,
+                term=desired.term,
+                profile=desired.profile,
+                course_code=None,
+                course_name="Obsolete cultural offering",
+                section_number=None,
+                credits=None,
+                teacher=None,
+                campus=desired.campus,
+                category=None,
+                source_document=desired.source_document,
+                source_version=desired.source_version,
+                source_sha256="a" * 64,
+                source_row_number=9999,
+                publication_status="PUBLISHED",
+            )
+        )
+        session.commit()
+
+    with SessionFactory() as session:
+        seed_public_offerings(session, ROOT)
+        assert session.get(CourseOfferingRow, desired_id) is not None
+        assert session.get(CourseOfferingRow, "obsolete-cultural-offering") is None
 
 
 def test_normalize_campus_uses_the_shared_catalog_function() -> None:

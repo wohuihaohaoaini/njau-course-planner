@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass
+from hashlib import sha256
 import json
 from pathlib import Path
 
@@ -26,6 +27,7 @@ class OfferingSource:
     slug: str
     source_document: str
     source_sha256: str
+    record_sha256: str
     source_version: str
     profile: str
     valid_count: int
@@ -72,9 +74,19 @@ def load_offering_manifest(path: Path) -> OfferingManifest:
     sources = []
     for slug, source in sorted(payload["sources"].items()):
         spec = SOURCE_SPEC_BY_SLUG[slug]
+        record_file = source["record_file"]
+        expected_record_file = f"{spec.slug}.json"
+        record_path = path / record_file
+        _expect(record_file == expected_record_file, f"Unexpected record file for {slug}")
+        _expect(not Path(record_file).is_absolute(), f"Unsafe record file for {slug}")
+        _expect(record_path.resolve().parent == path.resolve(), f"Unsafe record file for {slug}")
         _expect(source["source_document"] == spec.filename, f"Source document mismatch for {slug}")
         _expect(source["source_sha256"] == spec.source_sha256, f"Source SHA-256 mismatch for {slug}")
         _expect(source["source_version"] == source_version, f"Source version mismatch for {slug}")
+        _expect(
+            isinstance(source["record_sha256"], str) and len(source["record_sha256"]) == 64,
+            f"Record SHA-256 is invalid for {slug}",
+        )
         _expect(source["profile"] == spec.profile.value, f"Profile mismatch for {slug}")
         _expect(source["valid_count"] == spec.expected_count, f"Valid count mismatch for {slug}")
         _expect(
@@ -90,6 +102,7 @@ def load_offering_manifest(path: Path) -> OfferingManifest:
                 slug=slug,
                 source_document=source["source_document"],
                 source_sha256=source["source_sha256"],
+                record_sha256=source["record_sha256"],
                 source_version=source["source_version"],
                 profile=source["profile"],
                 valid_count=source["valid_count"],
@@ -110,7 +123,12 @@ def load_offering_manifest(path: Path) -> OfferingManifest:
 def _load_source_records(
     manifest: OfferingManifest, source: OfferingSource
 ) -> list[PublicOfferingSeed]:
-    records = json.loads(source.seed_path.read_text(encoding="utf-8"))
+    content = source.seed_path.read_bytes()
+    _expect(
+        sha256(content).hexdigest() == source.record_sha256,
+        f"Record SHA-256 mismatch in {source.seed_path}",
+    )
+    records = json.loads(content)
     offerings = [PublicOfferingSeed.model_validate(record) for record in records]
     _expect(len(offerings) == source.valid_count, f"Record count mismatch in {source.seed_path}")
     _expect(
@@ -169,18 +187,19 @@ def _upsert(session: Session, offering: PublicOfferingSeed) -> None:
 def _seed_source(
     session: Session, source: OfferingSource, offerings: list[PublicOfferingSeed]
 ) -> None:
+    desired_ids = {offering.offering_id for offering in offerings}
+    _expect(bool(desired_ids), f"No desired offering IDs in {source.seed_path}")
+    for offering in offerings:
+        _upsert(session, offering)
     session.execute(
         delete(CourseOfferingRow).where(
             CourseOfferingRow.academic_year == offerings[0].academic_year,
             CourseOfferingRow.term == offerings[0].term,
             CourseOfferingRow.profile == source.profile,
             CourseOfferingRow.source_version == source.source_version,
+            CourseOfferingRow.offering_id.not_in(desired_ids),
         )
     )
-    for offering in offerings:
-        _upsert(session, offering)
-    desired_ids = {offering.offering_id for offering in offerings}
-    _expect(bool(desired_ids), f"No desired offering IDs in {source.seed_path}")
 
 
 def seed_public_offerings(session: Session, root: Path) -> None:

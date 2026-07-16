@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import shutil
 import sys
 from uuid import uuid4
 
@@ -39,6 +40,10 @@ def _document(path: Path) -> ValidatedDocument:
         sha256=sha256(content).hexdigest(),
         content=content,
     )
+
+
+def _canonical_json_bytes(payload: object) -> bytes:
+    return (json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
 
 
 def _records_for_source(
@@ -96,10 +101,9 @@ def import_catalog(
 ) -> dict[str, object]:
     validate_catalog_target(academic_year, term)
     source_version = CATALOG_SOURCE_VERSION
-    output_dir.mkdir(parents=True, exist_ok=True)
     profiles: dict[str, int] = {}
     sources: dict[str, object] = {}
-    payloads: dict[str, str] = {}
+    payloads: dict[str, bytes] = {}
 
     for spec in SOURCE_SPECS:
         source_path = source_dir / spec.filename
@@ -123,14 +127,17 @@ def import_catalog(
         expected_source_warnings = list(expected_warnings(spec))
         if warnings != expected_source_warnings:
             raise ValueError(f"{spec.filename} warnings do not match")
-        payloads[f"{spec.slug}.json"] = json.dumps(records, ensure_ascii=False, indent=2) + "\n"
+        record_file = f"{spec.slug}.json"
+        record_bytes = _canonical_json_bytes(records)
+        payloads[record_file] = record_bytes
         profiles[spec.profile.value] = len(records)
         sources[spec.slug] = {
             "source_document": spec.filename,
             "source_sha256": records[0]["source_sha256"] if records else None,
             "source_version": source_version,
             "profile": spec.profile.value,
-            "record_file": f"{spec.slug}.json",
+            "record_file": record_file,
+            "record_sha256": sha256(record_bytes).hexdigest(),
             "valid_count": len(records),
             "warnings": warnings,
             "campus_distribution": distribution,
@@ -143,18 +150,33 @@ def import_catalog(
         "profiles": profiles,
         "sources": sources,
     }
-    payloads["manifest.json"] = json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
-    temporary_paths: dict[str, Path] = {}
+    payloads["manifest.json"] = _canonical_json_bytes(manifest)
+    output_dir.parent.mkdir(parents=True, exist_ok=True)
+    staging_dir = output_dir.parent / f".{output_dir.name}.staging-{uuid4().hex}"
+    backup_dir = output_dir.parent / f".{output_dir.name}.backup-{uuid4().hex}"
+    output_exists = output_dir.exists()
+    if output_exists and not output_dir.is_dir():
+        raise ValueError(f"Public offering output path is not a directory: {output_dir}")
     try:
         for name, content in payloads.items():
-            temporary_path = output_dir / f".{name}.{uuid4().hex}.tmp"
-            temporary_path.write_text(content, encoding="utf-8")
-            temporary_paths[name] = temporary_path
-        for name in [*(f"{spec.slug}.json" for spec in SOURCE_SPECS), "manifest.json"]:
-            os.replace(temporary_paths[name], output_dir / name)
+            staging_dir.mkdir(exist_ok=True)
+            (staging_dir / name).write_bytes(content)
+        if output_exists:
+            os.replace(output_dir, backup_dir)
+        os.replace(staging_dir, output_dir)
+        if backup_dir.exists():
+            shutil.rmtree(backup_dir)
+    except BaseException:
+        if backup_dir.exists():
+            if output_dir.exists():
+                os.replace(output_dir, staging_dir)
+            os.replace(backup_dir, output_dir)
+        raise
     finally:
-        for temporary_path in temporary_paths.values():
-            temporary_path.unlink(missing_ok=True)
+        if staging_dir.exists():
+            shutil.rmtree(staging_dir)
+        if backup_dir.exists():
+            shutil.rmtree(backup_dir)
     return manifest
 
 
