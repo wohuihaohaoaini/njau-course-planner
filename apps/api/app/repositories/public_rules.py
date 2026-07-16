@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -9,10 +11,21 @@ from app.db.models import (
     SourceDocumentRow,
 )
 from app.domain.catalog import CatalogCourse
+from app.domain.matcher import normalize_course_name
 from app.domain.rules import RequirementRule, RuleSet
 
 
 COMMON_PROGRAM_VERSION_ID = "njau-common-2024"
+
+
+def merge_catalogs(
+    common: list[CatalogCourse],
+    program: list[CatalogCourse],
+) -> list[CatalogCourse]:
+    by_identity: dict[tuple[str, Decimal], CatalogCourse] = {}
+    for course in [*common, *program]:
+        by_identity[(normalize_course_name(course.name), course.credits)] = course
+    return list(by_identity.values())
 
 
 class PublicRuleRepository:
@@ -29,7 +42,7 @@ class PublicRuleRepository:
             program_version_id=program.program_version_id,
             rule_version=f"{program.rule_version}+{common.rule_version}",
             requirements=[*common.requirements, *program.requirements],
-            catalog=[*common.catalog, *program.catalog],
+            catalog=merge_catalogs(common.catalog, program.catalog),
         )
 
     def _load_rule_set(self, program_version_id: str) -> RuleSet:

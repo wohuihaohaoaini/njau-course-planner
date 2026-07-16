@@ -1,0 +1,1743 @@
+{
+  "program_version_id": "honors-environmental-biology-2024",
+  "rule_version": "2025.5",
+  "requirements": [
+    {
+      "requirement_id": "honors-environmental-biology.public-required",
+      "name": "公共必修课",
+      "minimum_credits": "57",
+      "minimum_courses": 0,
+      "recommendation_priority": 10,
+      "kind": "ORDINARY",
+      "counting_mode": "PRIMARY",
+      "included_in_scope": true,
+      "active_goals": [],
+      "source_document": "金善宝书院生命科学实验班（环境生物学方向）（2024级）--2025.5",
+      "source_version": "2025.5"
+    },
+    {
+      "requirement_id": "honors-environmental-biology.professional-required",
+      "name": "专业必修课",
+      "minimum_credits": "40.5",
+      "minimum_courses": 0,
+      "recommendation_priority": 5,
+      "kind": "ORDINARY",
+      "counting_mode": "PRIMARY",
+      "included_in_scope": true,
+      "active_goals": [],
+      "source_document": "金善宝书院生命科学实验班（环境生物学方向）（2024级）--2025.5",
+      "source_version": "2025.5"
+    },
+    {
+      "requirement_id": "honors-environmental-biology.professional-elective",
+      "name": "专业选修课",
+      "minimum_credits": "20",
+      "minimum_courses": 0,
+      "recommendation_priority": 60,
+      "kind": "ORDINARY",
+      "counting_mode": "PRIMARY",
+      "included_in_scope": true,
+      "active_goals": [],
+      "source_document": "金善宝书院生命科学实验班（环境生物学方向）（2024级）--2025.5",
+      "source_version": "2025.5"
+    },
+    {
+      "requirement_id": "honors-environmental-biology.practice",
+      "name": "集中实践环节",
+      "minimum_credits": "20",
+      "minimum_courses": 0,
+      "recommendation_priority": 100,
+      "kind": "PRACTICE_EXCLUDED",
+      "counting_mode": "PRIMARY",
+      "included_in_scope": false,
+      "active_goals": [],
+      "source_document": "金善宝书院生命科学实验班（环境生物学方向）（2024级）--2025.5",
+      "source_version": "2025.5"
+    },
+    {
+      "requirement_id": "honors-environmental-biology.research-track",
+      "name": "学术研究类课程组（推免要求）",
+      "minimum_credits": "6",
+      "minimum_courses": 0,
+      "recommendation_priority": 20,
+      "kind": "ADDITIONAL_TAG",
+      "counting_mode": "TAG",
+      "included_in_scope": true,
+      "active_goals": [
+        "RECOMMENDATION_TRACK"
+      ],
+      "source_document": "金善宝书院生命科学实验班（环境生物学方向）（2024级）--2025.5",
+      "source_version": "2025.5"
+    },
+    {
+      "requirement_id": "honors-environmental-biology.innovation",
+      "name": "创新创业课程（*标注）",
+      "minimum_credits": "8",
+      "minimum_courses": 0,
+      "recommendation_priority": 25,
+      "kind": "ADDITIONAL_TAG",
+      "counting_mode": "TAG",
+      "included_in_scope": true,
+      "active_goals": [],
+      "source_document": "金善宝书院生命科学实验班（环境生物学方向）（2024级）--2025.5",
+      "source_version": "2025.5"
+    },
+    {
+      "requirement_id": "honors-environmental-biology.cultural-quality",
+      "name": "文化素质选修课",
+      "minimum_credits": "2",
+      "minimum_courses": 0,
+      "recommendation_priority": 70,
+      "kind": "ORDINARY",
+      "counting_mode": "PRIMARY",
+      "included_in_scope": true,
+      "active_goals": [],
+      "source_document": "金善宝书院生命科学实验班（环境生物学方向）（2024级）--2025.5",
+      "source_version": "2025.5"
+    },
+    {
+      "requirement_id": "honors-environmental-biology.professor-open-research",
+      "name": "教授开放研究课程",
+      "minimum_credits": "2",
+      "minimum_courses": 0,
+      "recommendation_priority": 75,
+      "kind": "ORDINARY",
+      "counting_mode": "PRIMARY",
+      "included_in_scope": true,
+      "active_goals": [],
+      "source_document": "金善宝书院生命科学实验班（环境生物学方向）（2024级）--2025.5",
+      "source_version": "2025.5"
+    },
+    {
+      "requirement_id": "honors-environmental-biology.other-major-recommended",
+      "name": "其他专业推荐选修课",
+      "minimum_credits": "6",
+      "minimum_courses": 0,
+      "recommendation_priority": 80,
+      "kind": "ORDINARY",
+      "counting_mode": "PRIMARY",
+      "included_in_scope": true,
+      "active_goals": [],
+      "source_document": "金善宝书院生命科学实验班（环境生物学方向）（2024级）--2025.5",
+      "source_version": "2025.5"
+    },
+    {
+      "requirement_id": "honors-environmental-biology.honors-lectures",
+      "name": "优质学术讲座（人工核验：累计20次）",
+      "minimum_credits": "2",
+      "minimum_courses": 20,
+      "recommendation_priority": 15,
+      "kind": "MANUAL_CHECKLIST",
+      "counting_mode": "PRIMARY",
+      "included_in_scope": true,
+      "active_goals": [],
+      "source_document": "金善宝书院生命科学实验班（环境生物学方向）（2024级）--2025.5",
+      "source_version": "2025.5"
+    },
+    {
+      "requirement_id": "honors-environmental-biology.summer-interterm",
+      "name": "夏季小学期（人工核验：完成3次）",
+      "minimum_credits": "2",
+      "minimum_courses": 3,
+      "recommendation_priority": 16,
+      "kind": "MANUAL_CHECKLIST",
+      "counting_mode": "PRIMARY",
+      "included_in_scope": true,
+      "active_goals": [],
+      "source_document": "金善宝书院生命科学实验班（环境生物学方向）（2024级）--2025.5",
+      "source_version": "2025.5"
+    },
+    {
+      "requirement_id": "honors-environmental-biology.honors-courses",
+      "name": "荣誉课程（课程编码后缀H）",
+      "minimum_credits": "8",
+      "minimum_courses": 0,
+      "recommendation_priority": 17,
+      "kind": "ADDITIONAL_TAG",
+      "counting_mode": "TAG",
+      "included_in_scope": true,
+      "active_goals": [],
+      "source_document": "金善宝书院生命科学实验班（环境生物学方向）（2024级）--2025.5",
+      "source_version": "2025.5"
+    }
+  ],
+  "catalog": [
+    {
+      "course_id": "njau.marx1022.dd9bb83503bb",
+      "course_code": "MARX1022",
+      "name": "思想道德与法治",
+      "credits": "3",
+      "aliases": [
+        "Ideological Morality and Rule of Law"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 1,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.marx1010.409d8991f9f4",
+      "course_code": "MARX1010",
+      "name": "中国近现代史纲要",
+      "credits": "3",
+      "aliases": [
+        "Summary of Modern and Contemporary Chinese"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.marx1024.dc1ee92abd24",
+      "course_code": "MARX1024",
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "credits": "3",
+      "aliases": [
+        "Introduction to Mao Zedong Thought and Theoretical System of Socialism with Chinese Characteristics"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 3,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.marx1023.361476a878a8",
+      "course_code": "MARX1023",
+      "name": "习近平新时代中国特色社会主义思想概论",
+      "credits": "3",
+      "aliases": [
+        "Introduction to Xi Jinping Thought on Socialism with Chinese Characteristics for a New Era"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 3,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.marx1021.fdf5216615a1",
+      "course_code": "MARX1021",
+      "name": "马克思主义基本原理",
+      "credits": "3",
+      "aliases": [
+        "Principles of Marxism"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 4,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.marx1012.e577b93b99da",
+      "course_code": "MARX1012",
+      "name": "形势与政策",
+      "credits": "2",
+      "aliases": [
+        "Current State Affairs and Policies"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": null,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.tsjy1005.3aff40b6c358",
+      "course_code": "TSJY1005",
+      "name": "中国共产党历史专题",
+      "credits": "1",
+      "aliases": [
+        "History of the Communist Party of China"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": null,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.elc1055.c565aa854bcc",
+      "course_code": "ELC1055",
+      "name": "新中国史",
+      "credits": "1",
+      "aliases": [
+        "The History of the People's Republic of China"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": null,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.elc1056.098faf7a2d6f",
+      "course_code": "ELC1056",
+      "name": "改革开放史",
+      "credits": "1",
+      "aliases": [
+        "The History of the Reform and Opening-up"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": null,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.elc1057.e8ae17bae85d",
+      "course_code": "ELC1057",
+      "name": "社会主义发展史",
+      "credits": "1",
+      "aliases": [
+        "The History of the Development of Socialism"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": null,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.cost1132.008742a7001d",
+      "course_code": "COST1132",
+      "name": "信息技术基础",
+      "credits": "1",
+      "aliases": [
+        "Basics of Information Technology"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 1,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.cost1133.6b8e9051220b",
+      "course_code": "COST1133",
+      "name": "Python程序设计",
+      "credits": "3",
+      "aliases": [
+        "Python Programming"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.phys2101.dbb9b6dc39b6",
+      "course_code": "PHYS2101",
+      "name": "物理学B",
+      "credits": "2",
+      "aliases": [
+        "Physics B"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 1,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.phys2109.b6d4660ef838",
+      "course_code": "PHYS2109",
+      "name": "物理学实验B",
+      "credits": "0.5",
+      "aliases": [
+        "Physical Experiment B"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 1,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.chem2118.dc0347e078b9",
+      "course_code": "CHEM2118",
+      "name": "无机及分析化学",
+      "credits": "5",
+      "aliases": [
+        "Inorganic and Analytical Chemistry"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 1,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.math2110.f9635ecd316d",
+      "course_code": "MATH2110",
+      "name": "微积分 IB",
+      "credits": "5",
+      "aliases": [
+        "Calculus IB"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 1,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.math2116.89d19732e477",
+      "course_code": "MATH2116",
+      "name": "线性代数B",
+      "credits": "2",
+      "aliases": [
+        "Linear Algebra B"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.math2114.f309e382c2cd",
+      "course_code": "MATH2114",
+      "name": "概率论",
+      "credits": "2",
+      "aliases": [
+        "Probability Theory"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.chem2119.45c096807e05",
+      "course_code": "CHEM2119",
+      "name": "有机化学",
+      "credits": "4",
+      "aliases": [
+        "Organic Chemistry"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.chem2110.05aad40c1f0c",
+      "course_code": "CHEM2110",
+      "name": "实验化学Ⅰ",
+      "credits": "1.5",
+      "aliases": [
+        "Experimental Chemistry Ⅰ"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.chem2111.1a554e27609e",
+      "course_code": "CHEM2111",
+      "name": "实验化学Ⅱ",
+      "credits": "1",
+      "aliases": [
+        "Experimental Chemistry II"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 3,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.pe1001.5a97bfa097fb",
+      "course_code": "PE1001",
+      "name": "体育 Ⅰ",
+      "credits": "1",
+      "aliases": [
+        "Physical Education Ⅰ"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 1,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.pe1002.633e14b38984",
+      "course_code": "PE1002",
+      "name": "体育 Ⅱ",
+      "credits": "1",
+      "aliases": [
+        "Physical Education Ⅱ"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.pe1003.9d5ea455051e",
+      "course_code": "PE1003",
+      "name": "体育 Ⅲ",
+      "credits": "1",
+      "aliases": [
+        "Physical Education Ⅲ"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 3,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.pe1004.ede4c4fd1b06",
+      "course_code": "PE1004",
+      "name": "体育 Ⅳ",
+      "credits": "1",
+      "aliases": [
+        "Physical Education Ⅳ"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 4,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.gc1220.cadec00ed4d3",
+      "course_code": "GC1220",
+      "name": "军事技能训练",
+      "credits": "2",
+      "aliases": [
+        "Military Skills Training"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 1,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.gc1227.773a288782a3",
+      "course_code": "GC1227",
+      "name": "军事理论",
+      "credits": "2",
+      "aliases": [
+        "Military Theory"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.marx1025.6585abfd7ed0",
+      "course_code": "MARX1025",
+      "name": "国家安全教育",
+      "credits": "1",
+      "aliases": [
+        "National Security Education"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.gc1228.0df2d2274de5",
+      "course_code": "GC1228",
+      "name": "大学生创新创业基础",
+      "credits": "2",
+      "aliases": [
+        "Innovation and Entrepreneurship Basics for College Students"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [
+        "honors-environmental-biology.innovation"
+      ],
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.arge3106.5d9ce38f4743",
+      "course_code": "ARGE3106",
+      "name": "学科导论",
+      "credits": "1",
+      "aliases": [
+        "Discipline Introduction*"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-required",
+      "tag_requirement_ids": [
+        "honors-environmental-biology.innovation"
+      ],
+      "recommended_term": 1,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.biol3101.b9bd4ee19342",
+      "course_code": "BIOL3101",
+      "name": "植物学Ⅰ",
+      "credits": "2",
+      "aliases": [
+        "Botany Ⅰ"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 1,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.biol3301.f7f5ce250f55",
+      "course_code": "BIOL3301",
+      "name": "基础微生物学",
+      "credits": "2",
+      "aliases": [
+        "Fundamental Microbiology"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.biol3308.8e5eec26ebb6",
+      "course_code": "BIOL3308",
+      "name": "基础微生物学实验",
+      "credits": "0.5",
+      "aliases": [
+        "Experiment in Fundamental Microbiology"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.arge3101.221330c8fb36",
+      "course_code": "ARGE3101",
+      "name": "地质学基础",
+      "credits": "2",
+      "aliases": [
+        "Basic Geology"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 3,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.biol2401.2a39a445f8dd",
+      "course_code": "BIOL2401",
+      "name": "基础生物化学",
+      "credits": "2",
+      "aliases": [
+        "Fundamentals of Biochemistry"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 3,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.biol2408.f82c4efe20d9",
+      "course_code": "BIOL2408",
+      "name": "基础生物化学实验",
+      "credits": "1",
+      "aliases": [
+        "Fundamentals of Biochemistry Lab"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 3,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.biol3103.fae1b62769a6",
+      "course_code": "BIOL3103",
+      "name": "植物生理学",
+      "credits": "2",
+      "aliases": [
+        "Plant Physiology"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 4,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.biol4119.0c1ed16014d3",
+      "course_code": "BIOL4119",
+      "name": "植物生理学实验",
+      "credits": "1",
+      "aliases": [
+        "Experiment in Plant Physiology"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 4,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.arge3102.09cdef7b49e8",
+      "course_code": "ARGE3102",
+      "name": "普通生态学",
+      "credits": "2",
+      "aliases": [
+        "General Ecology"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 4,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.arge4144.29e706d9f5d3",
+      "course_code": "ARGE4144",
+      "name": "资源环境分析系列实验I（土壤学）",
+      "credits": "1",
+      "aliases": [
+        "Experiment in Resource and Environmental Analysis I (Soil Science)"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 4,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.arge4145.9d6f7a1a7a2c",
+      "course_code": "ARGE4145",
+      "name": "资源环境分析系列实验II（植物营养学）",
+      "credits": "0.5",
+      "aliases": [
+        "Experiment in Resource and Environmental Analysis II (Plant Nutrition)"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 5,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.arge4233.0067a93f23c0",
+      "course_code": "ARGE4233",
+      "name": "土壤微生物学与分子技术实验",
+      "credits": "1",
+      "aliases": [
+        "Soil Microbiology and molecular technology Experiments"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 5,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.arge4204.3084961acca6",
+      "course_code": "ARGE4204",
+      "name": "资源环境生物技术",
+      "credits": "2",
+      "aliases": [
+        "Biotechnology of Resources and Environment"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 5,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.crop3213.c2159d18095a",
+      "course_code": "CROP3213",
+      "name": "生物统计与实验设计",
+      "credits": "2",
+      "aliases": [
+        "Biostatistics and Experimental Design"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 6,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.arge4119.36cfe5ae796d",
+      "course_code": "ARGE4119",
+      "name": "农业资源与环境学讨论班（项目引导式课程）",
+      "credits": "2",
+      "aliases": [
+        "Seminar on Agricultural Resource and Environment"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 6,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.arge3105bh.33dd41733b41",
+      "course_code": "ARGE3105BH",
+      "name": "土壤学（双语教学）",
+      "credits": "3",
+      "aliases": [
+        "Soil Science（A bilingual course）"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-required",
+      "tag_requirement_ids": [
+        "honors-environmental-biology.honors-courses"
+      ],
+      "recommended_term": 4,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecol4170.9544b775fa58",
+      "course_code": "ECOL4170",
+      "name": "植物学Ⅱ",
+      "credits": "2",
+      "aliases": [
+        "Botany Ⅱ"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 4,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.arge4213.7e916e22c904",
+      "course_code": "ARGE4213",
+      "name": "资源环境分析（含实验）",
+      "credits": "2",
+      "aliases": [
+        "Methods of Soil, Plant and Fertilizer Analysis（including experiments）"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 5,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.arge3202bh.bad82f633331",
+      "course_code": "ARGE3202BH",
+      "name": "植物营养学（双语）",
+      "credits": "3",
+      "aliases": [
+        "Plant Nutrition（A bilingual course）"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-required",
+      "tag_requirement_ids": [
+        "honors-environmental-biology.honors-courses"
+      ],
+      "recommended_term": 5,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.arge4103.58f723c9f5fd",
+      "course_code": "ARGE4103",
+      "name": "水资源与水环境管理",
+      "credits": "2",
+      "aliases": [
+        "Management of Water Resources and Water Environment"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 5,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.arge4201h.125efd1fd678",
+      "course_code": "ARGE4201H",
+      "name": "肥料工艺与肥料资源利用",
+      "credits": "2",
+      "aliases": [
+        "Fertilizer Technology and Fertilizer Resource Utilization"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-required",
+      "tag_requirement_ids": [
+        "honors-environmental-biology.honors-courses"
+      ],
+      "recommended_term": 6,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.arge4104.19d45cf32ac9",
+      "course_code": "ARGE4104",
+      "name": "土壤资源调查与评价",
+      "credits": "2",
+      "aliases": [
+        "Soil Resource Survey and Evaluation"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 7,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.arge4146.d3fcefc1433e",
+      "course_code": "ARGE4146",
+      "name": "资源环境分析系列实验III（土壤资源调查与评价）",
+      "credits": "0.5",
+      "aliases": [
+        "Experiment in Resource and Environmental Analysis III (Soil Resource Survey and Evaluation)"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 7,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.gc4001h.4ecbf267c8df",
+      "course_code": "GC4001H",
+      "name": "大学生创新训练计划（SRT）",
+      "credits": "1",
+      "aliases": [
+        "Program for Student Innovation through Research and Training （SRT）"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [
+        "honors-environmental-biology.research-track",
+        "honors-environmental-biology.innovation",
+        "honors-environmental-biology.honors-courses"
+      ],
+      "recommended_term": 3,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.arge4208h.e4e29378e3eb",
+      "course_code": "ARGE4208H",
+      "name": "植物营养分子生物学基础",
+      "credits": "2",
+      "aliases": [
+        "Basics of Molecular Biology of Plant Nutrition"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [
+        "honors-environmental-biology.research-track",
+        "honors-environmental-biology.honors-courses"
+      ],
+      "recommended_term": 5,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.arge4131h.b0e9b41aad99",
+      "course_code": "ARGE4131H",
+      "name": "土壤信息与大数据",
+      "credits": "1",
+      "aliases": [
+        "Soil informetrics",
+        "土壤信息与大数据（）"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [
+        "honors-environmental-biology.research-track",
+        "honors-environmental-biology.honors-courses"
+      ],
+      "recommended_term": 5,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.arge3150.31fcfe3c85fb",
+      "course_code": "ARGE3150",
+      "name": "应用遥感技术",
+      "credits": "1",
+      "aliases": [
+        "Application of Remote Sensing Technology",
+        "应用遥感技术（）"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [
+        "honors-environmental-biology.research-track"
+      ],
+      "recommended_term": 5,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.arge4216h.99ab2f6c94a0",
+      "course_code": "ARGE4216H",
+      "name": "植物营养研究法",
+      "credits": "1",
+      "aliases": [
+        "Methodology in Plant Nutrition Research"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [
+        "honors-environmental-biology.research-track",
+        "honors-environmental-biology.honors-courses"
+      ],
+      "recommended_term": 6,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.math2111.1d4e568d8245",
+      "course_code": "MATH2111",
+      "name": "微积分IIB",
+      "credits": "3",
+      "aliases": [
+        "Calculus IIB"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 3,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.arge4209.81a2d706a641",
+      "course_code": "ARGE4209",
+      "name": "资源学概论",
+      "credits": "2",
+      "aliases": [
+        "Introduction to Resource Science",
+        "资源学概论（）"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 3,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ense3109.ca8758e95b75",
+      "course_code": "ENSE3109",
+      "name": "环境科学概论",
+      "credits": "2",
+      "aliases": [
+        "Introduction to Environmental Science"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 4,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.arge4140.b5f1297560d1",
+      "course_code": "ARGE4140",
+      "name": "全球变化与碳中和",
+      "credits": "1",
+      "aliases": [
+        "Global Changes and Carbon Neutrality"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 4,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ecol4112.a39685b22766",
+      "course_code": "ECOL4112",
+      "name": "土壤生态学",
+      "credits": "2",
+      "aliases": [
+        "Soil Ecology"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 5,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.arge4114.577f63a7b36d",
+      "course_code": "ARGE4114",
+      "name": "水土保持",
+      "credits": "2",
+      "aliases": [
+        "Soil and Water Conservation"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 5,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.arge3230.0765e7f1058e",
+      "course_code": "ARGE3230",
+      "name": "科技论文写作",
+      "credits": "1",
+      "aliases": [
+        "Scientific paper Writing"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 6,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.arge4130.ab4814fc95d3",
+      "course_code": "ARGE4130",
+      "name": "土壤生物地球化学",
+      "credits": "2",
+      "aliases": [
+        "Soil biogeochemistry"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 6,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.arge4288.72053d4498f2",
+      "course_code": "ARGE4288",
+      "name": "农业面源污染监测与评价",
+      "credits": "2",
+      "aliases": [
+        "Agricultural Non-point Source Pollution Monitoring and Evaluation"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 7,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.arge4143.a5996afdbe89",
+      "course_code": "ARGE4143",
+      "name": "土壤利用与改良",
+      "credits": "2",
+      "aliases": [
+        "Soil use and care"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [
+        "honors-environmental-biology.innovation"
+      ],
+      "recommended_term": 6,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.arge4287.332ad7b8ae1e",
+      "course_code": "ARGE4287",
+      "name": "土壤水文学",
+      "credits": "2",
+      "aliases": [
+        "Pedohydrology"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 7,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.arge3181.414f2c8f76d6",
+      "course_code": "ARGE3181",
+      "name": "应用遥感技术实验",
+      "credits": "1",
+      "aliases": [
+        "Experiment in Application of Remote Sensing Technology"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 4,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ense3132.f6c88848ba9a",
+      "course_code": "ENSE3132",
+      "name": "土壤污染控制与修复",
+      "credits": "2",
+      "aliases": [
+        "Control and Remediation of Soil Pollution",
+        "土壤污染控制与修复（）"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 5,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.arge4152.abb20e3fcd5e",
+      "course_code": "ARGE4152",
+      "name": "生态工程学",
+      "credits": "1",
+      "aliases": [
+        "Ecological Engineering"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 6,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.arge3152.8dbbb6e32eb8",
+      "course_code": "ARGE3152",
+      "name": "节水农业理论与技术",
+      "credits": "1",
+      "aliases": [
+        "Theory and Technology of Water-Saving Agriculture"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 6,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.arge4151.a1e39eb8bf56",
+      "course_code": "ARGE4151",
+      "name": "地理信息系统",
+      "credits": "1",
+      "aliases": [
+        "Geographic Information System"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 6,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.arge4142.554e1b672ff7",
+      "course_code": "ARGE4142",
+      "name": "地理信息系统实验",
+      "credits": "1",
+      "aliases": [
+        "Experiment in Geographic Information System"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 6,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.arge4136.5b6d41a75741",
+      "course_code": "ARGE4136",
+      "name": "资源环境信息系统",
+      "credits": "1",
+      "aliases": [
+        "Information System of Resources and Environment"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [
+        "honors-environmental-biology.innovation"
+      ],
+      "recommended_term": 7,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.arge4124.c108833e126c",
+      "course_code": "ARGE4124",
+      "name": "植物营养遗传学",
+      "credits": "1",
+      "aliases": [
+        "Genetics of Plant Nutrition"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 6,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.arge3207.183118459c89",
+      "course_code": "ARGE3207",
+      "name": "植物根际生物学过程",
+      "credits": "2",
+      "aliases": [
+        "Rhizospheric Biology"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 6,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.arge4125.b9b87dac3f83",
+      "course_code": "ARGE4125",
+      "name": "生物质资源与利用",
+      "credits": "1",
+      "aliases": [
+        "Biomass resources and utilization"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 6,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.arge4250.96c0a6b40ae0",
+      "course_code": "ARGE4250",
+      "name": "作物施肥理论与实践",
+      "credits": "1",
+      "aliases": [
+        "Theory and Practice of Crop Fertilization"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.practice",
+      "tag_requirement_ids": [],
+      "recommended_term": 6,
+      "selection_mode": "ASSIGNED"
+    },
+    {
+      "course_id": "njau.crop3206.20a4dc8acede",
+      "course_code": "CROP3206",
+      "name": "遗传学",
+      "credits": "3",
+      "aliases": [
+        "Genetics"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 4,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ecol4133.baff6ccadbba",
+      "course_code": "ECOL4133",
+      "name": "进化生态学",
+      "credits": "1",
+      "aliases": [
+        "Evolutionary Ecology"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 5,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.arge4282.55fd99f255cd",
+      "course_code": "ARGE4282",
+      "name": "生物信息学",
+      "credits": "2",
+      "aliases": [
+        "Bioinformatics"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [
+        "honors-environmental-biology.innovation"
+      ],
+      "recommended_term": 5,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.uncoded.605b98a6f22d",
+      "course_code": null,
+      "name": "分子生物学",
+      "credits": "2",
+      "aliases": [
+        "Molecular Biology"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 6,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.arge4285.f608ca584f10",
+      "course_code": "ARGE4285",
+      "name": "合成生物学",
+      "credits": "2",
+      "aliases": [
+        "Synthetic biology",
+        "合成生物学（）"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 6,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.cost4164.0d577524e862",
+      "course_code": "COST4164",
+      "name": "大数据处理与分析",
+      "credits": "2",
+      "aliases": [
+        "Big Data Processing and Analysis"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 6,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.agre6001.37493c3df196",
+      "course_code": "AGRE6001",
+      "name": "资源与环境微生物学",
+      "credits": "3",
+      "aliases": [
+        "Resources and Environment Microbiology"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 7,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.agre6102.83b76a7312d8",
+      "course_code": "AGRE6102",
+      "name": "农业资源与环境技术概论",
+      "credits": "2",
+      "aliases": [
+        "Introduction to Agricultural Resources and Environmental Technology"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 7,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.agre6202.429b6d8e7013",
+      "course_code": "AGRE6202",
+      "name": "植物营养分子生物学",
+      "credits": "2",
+      "aliases": [
+        "Molecular Biology of Plant Nutrition"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 7,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.agre7101.1e6293ab07c5",
+      "course_code": "AGRE7101",
+      "name": "碳氮循环与全球变化",
+      "credits": "2",
+      "aliases": [
+        "Carbon and Nitrogen Cycle and Global Change"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 7,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.agre7104.0fca12c238b4",
+      "course_code": "AGRE7104",
+      "name": "土壤微生物生态学",
+      "credits": "2",
+      "aliases": [
+        "Soil Microbial Ecology"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 7,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.agre7201.1c0ee155f49d",
+      "course_code": "AGRE7201",
+      "name": "土壤微生物研究进展",
+      "credits": "2",
+      "aliases": [
+        "Research Advances in Soil Microbiology"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 7,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.agre7203.df540d472658",
+      "course_code": "AGRE7203",
+      "name": "养分资源管理理论与技术",
+      "credits": "2",
+      "aliases": [
+        "Nutrient Resource Management Theory and Technology"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 7,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.agre7204.5b493261eb0c",
+      "course_code": "AGRE7204",
+      "name": "农业废弃物养分资源化",
+      "credits": "2",
+      "aliases": [
+        "Utilization of Nutrient in Agricultural Waste"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 7,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.agre7103.70d4b1610fa9",
+      "course_code": "AGRE7103",
+      "name": "遥感技术及其应用",
+      "credits": "3",
+      "aliases": [
+        "Remote Sensing Technology and Its Application"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [
+        "honors-environmental-biology.innovation"
+      ],
+      "recommended_term": 8,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ecol6002.4fc1a9deeff4",
+      "course_code": "ECOL6002",
+      "name": "生态学研究进展",
+      "credits": "3",
+      "aliases": [
+        "Advances in Ecological Research"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 8,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ense7103.9da526c1a4cb",
+      "course_code": "ENSE7103",
+      "name": "全球变化生物学",
+      "credits": "2",
+      "aliases": [
+        "Global Change Biology",
+        "全球变化生物学（）"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.professional-elective",
+      "tag_requirement_ids": [],
+      "recommended_term": 8,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.arge4004.6c3f12bc6941",
+      "course_code": "ARGE4004",
+      "name": "科研基础训练",
+      "credits": "1",
+      "aliases": [
+        "Basic Scientific Research Training"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.practice",
+      "tag_requirement_ids": [],
+      "recommended_term": 2,
+      "selection_mode": "ASSIGNED"
+    },
+    {
+      "course_id": "njau.arge4106.5e7bae308640",
+      "course_code": "ARGE4106",
+      "name": "地质学基础实习",
+      "credits": "1",
+      "aliases": [
+        "Practice in Basic Geology"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.practice",
+      "tag_requirement_ids": [],
+      "recommended_term": 3,
+      "selection_mode": "ASSIGNED"
+    },
+    {
+      "course_id": "njau.arge4108.0d00b0656d59",
+      "course_code": "ARGE4108",
+      "name": "土壤、地质与生态学综合实习",
+      "credits": "1",
+      "aliases": [
+        "Integrated Practice in Soil, Geology and Ecology#"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.practice",
+      "tag_requirement_ids": [],
+      "recommended_term": 4,
+      "selection_mode": "ASSIGNED"
+    },
+    {
+      "course_id": "njau.arge4207.4a8a5cc0f547",
+      "course_code": "ARGE4207",
+      "name": "植物营养学实习",
+      "credits": "1",
+      "aliases": [
+        "Practice in Plant Nutrition"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.practice",
+      "tag_requirement_ids": [],
+      "recommended_term": 5,
+      "selection_mode": "ASSIGNED"
+    },
+    {
+      "course_id": "njau.crop4234.d13f5d923d90",
+      "course_code": "CROP4234",
+      "name": "生物统计与实验设计实习",
+      "credits": "1",
+      "aliases": [
+        "Practice in Biostatistics and Field Experiment#"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.practice",
+      "tag_requirement_ids": [],
+      "recommended_term": 6,
+      "selection_mode": "ASSIGNED"
+    },
+    {
+      "course_id": "njau.arge4126.084fc907e7e7",
+      "course_code": "ARGE4126",
+      "name": "农业环境调查实习",
+      "credits": "1",
+      "aliases": [
+        "Practice in Agricultural Environmental Survey"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.practice",
+      "tag_requirement_ids": [],
+      "recommended_term": 6,
+      "selection_mode": "ASSIGNED"
+    },
+    {
+      "course_id": "njau.arge4002.3315cb21dad9",
+      "course_code": "ARGE4002",
+      "name": "专业综合能力训练",
+      "credits": "1",
+      "aliases": [
+        "Comprehensive Specialized Skills Training"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.practice",
+      "tag_requirement_ids": [],
+      "recommended_term": 7,
+      "selection_mode": "ASSIGNED"
+    },
+    {
+      "course_id": "njau.arge4110.928d7a295f35",
+      "course_code": "ARGE4110",
+      "name": "土壤调查与评价实习",
+      "credits": "1",
+      "aliases": [
+        "Practice in Land Survey and Evaluation"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.practice",
+      "tag_requirement_ids": [],
+      "recommended_term": 7,
+      "selection_mode": "ASSIGNED"
+    },
+    {
+      "course_id": "njau.arge4127.f253a7415a45",
+      "course_code": "ARGE4127",
+      "name": "农业资源调查实习",
+      "credits": "1",
+      "aliases": [
+        "Practice in Agricultural Resources Survey"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.practice",
+      "tag_requirement_ids": [],
+      "recommended_term": 7,
+      "selection_mode": "ASSIGNED"
+    },
+    {
+      "course_id": "njau.arge4215.3f27bb3277e9",
+      "course_code": "ARGE4215",
+      "name": "生产实习",
+      "credits": "2",
+      "aliases": [
+        "Productive Practice"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.practice",
+      "tag_requirement_ids": [],
+      "recommended_term": 6,
+      "selection_mode": "ASSIGNED"
+    },
+    {
+      "course_id": "njau.arge4283.07c2f08ae7c9",
+      "course_code": "ARGE4283",
+      "name": "毕业实习与毕业论文",
+      "credits": "8",
+      "aliases": [
+        "Undergraduate Internship and Thesis Writing"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.practice",
+      "tag_requirement_ids": [],
+      "recommended_term": 8,
+      "selection_mode": "ASSIGNED"
+    },
+    {
+      "course_id": "njau.gc1105.237d766e9551",
+      "course_code": "GC1105",
+      "name": "大学生心理健康教育",
+      "credits": "2",
+      "aliases": [
+        "Psychological Health Education"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 1,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.gc1104.ee69aba915da",
+      "course_code": "GC1104",
+      "name": "大学生安全教育",
+      "credits": "1",
+      "aliases": [
+        "Safety Education for University Students"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": 1,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.gc1101.5737ab867192",
+      "course_code": "GC1101",
+      "name": "生涯规划与职业发展 Ⅰ",
+      "credits": "0.5",
+      "aliases": [
+        "Life Planning and Career Development Ⅰ"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [
+        "honors-environmental-biology.innovation"
+      ],
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.gc1102.032119cf9814",
+      "course_code": "GC1102",
+      "name": "生涯规划与职业发展 Ⅱ",
+      "credits": "0.5",
+      "aliases": [
+        "Life Planning and Career Development Ⅱ"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [
+        "honors-environmental-biology.innovation"
+      ],
+      "recommended_term": 5,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.gc1201.5a2c02a51628",
+      "course_code": "GC1201",
+      "name": "大学生社会实践",
+      "credits": "1",
+      "aliases": [
+        "Social Practice for Undergraduates"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.practice",
+      "tag_requirement_ids": [],
+      "recommended_term": 7,
+      "selection_mode": "ASSIGNED"
+    },
+    {
+      "course_id": "njau.rrc1004.adf6d3c2c171",
+      "course_code": "RRC1004",
+      "name": "美学与大学生艺术素养",
+      "credits": "1",
+      "aliases": [
+        "Aesthetics and artistic accomplishment of college students"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": null,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.gc1222.cb27f36a61aa",
+      "course_code": "GC1222",
+      "name": "大学生美育实践",
+      "credits": "1",
+      "aliases": [
+        "College Students' aesthetic education practice"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.practice",
+      "tag_requirement_ids": [],
+      "recommended_term": 7,
+      "selection_mode": "ASSIGNED"
+    },
+    {
+      "course_id": "njau.rrc1003.f00e4fab1ccd",
+      "course_code": "RRC1003",
+      "name": "耕读教育理论",
+      "credits": "1",
+      "aliases": [
+        "Theory of Farming and Reading Education"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.public-required",
+      "tag_requirement_ids": [],
+      "recommended_term": null,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.arge1106.f73d0c02373d",
+      "course_code": "ARGE1106",
+      "name": "夏季小学期",
+      "credits": "2",
+      "aliases": [
+        "Summer Interterm"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.summer-interterm",
+      "tag_requirement_ids": [],
+      "recommended_term": 7,
+      "selection_mode": "ASSIGNED"
+    },
+    {
+      "course_id": "njau.arge1107.e8c8ade04212",
+      "course_code": "ARGE1107",
+      "name": "优质学术讲座",
+      "credits": "2",
+      "aliases": [
+        "Expert Lecture Series"
+      ],
+      "primary_requirement_id": "honors-environmental-biology.honors-lectures",
+      "tag_requirement_ids": [],
+      "recommended_term": 7,
+      "selection_mode": "ASSIGNED"
+    }
+  ]
+}

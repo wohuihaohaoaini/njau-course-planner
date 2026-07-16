@@ -370,3 +370,38 @@ def test_analysis_rejects_request_for_different_program_version() -> None:
 
     with pytest.raises(ValueError, match="program_version_id does not match rules"):
         analyze_progress(incompatible_request, RULES)
+
+
+def test_manual_checklist_does_not_infer_completion_from_uploaded_course() -> None:
+    manual_rule = RequirementRule(
+        requirement_id="honors.lecture-checklist",
+        name="优质学术讲座（人工核验）",
+        minimum_credits=Decimal("2"),
+        minimum_courses=20,
+        kind=RequirementKind.MANUAL_CHECKLIST,
+        counting_mode=CountingMode.PRIMARY,
+        included_in_scope=True,
+        active_goals=[],
+        source_document="金善宝书院生命科学实验班培养方案",
+        source_version="2025.5",
+    )
+    lecture = CatalogCourse(
+        course_id="honors-lecture",
+        name="优质学术讲座",
+        credits=Decimal("2"),
+        aliases=["Expert Lecture Series"],
+        primary_requirement_id=manual_rule.requirement_id,
+        tag_requirement_ids=[],
+    )
+    local_rules = RULES.model_copy(
+        update={"requirements": [manual_rule], "catalog": [lecture]}
+    )
+
+    result = analyze_progress(
+        request([completed("lecture-upload", "优质学术讲座", "2")]),
+        local_rules,
+    )
+
+    assert result.progress[0].completed_credits == Decimal("0")
+    assert result.progress[0].completed_courses == 0
+    assert result.progress[0].missing_courses == 20

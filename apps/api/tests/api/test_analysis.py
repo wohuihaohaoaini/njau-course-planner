@@ -109,8 +109,11 @@ def test_programs_lists_only_supported_public_programs() -> None:
 
     assert response.status_code == 200
     assert {program["id"] for program in response.json()} == {
+        "agricultural-resources-environment-2024",
         "ecology-2024",
+        "environmental-engineering-2024",
         "environmental-science-2024",
+        "honors-environmental-biology-2024",
     }
 
 

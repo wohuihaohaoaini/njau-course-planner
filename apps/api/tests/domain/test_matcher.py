@@ -4,6 +4,7 @@ from app.domain.catalog import CatalogCourse
 from app.domain.contracts import StudentCourseRecord
 from app.domain.enums import Confidence, CourseStatus
 from app.domain.matcher import match_course, normalize_course_name
+from app.repositories import public_rules as public_rules_repository
 
 
 CATALOG = [
@@ -171,3 +172,19 @@ def test_same_name_with_different_credit_is_unresolved() -> None:
     assert result.course_id is None
     assert result.confidence is Confidence.NEEDS_CONFIRMATION
     assert result.reason == "未找到课程名称和学分均匹配的培养方案课程，请确认课程信息。"
+
+
+def test_merged_catalog_prefers_program_mapping_for_duplicate_identity() -> None:
+    common = CATALOG[0]
+    program = common.model_copy(
+        update={
+            "course_id": "program.chinese-writing",
+            "primary_requirement_id": "program.public-required",
+        }
+    )
+    merge_catalogs = getattr(public_rules_repository, "merge_catalogs", None)
+
+    assert callable(merge_catalogs)
+    merged = merge_catalogs([common], [program])
+
+    assert merged == [program]

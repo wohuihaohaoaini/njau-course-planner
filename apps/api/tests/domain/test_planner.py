@@ -1,9 +1,15 @@
 from decimal import Decimal
 
 from app.domain.contracts import AnalysisRequest, SelectionLimits
-from app.domain.enums import AnalysisGoal, CourseStatus, RequirementKind
+from app.domain.enums import (
+    AnalysisGoal,
+    CountingMode,
+    CourseStatus,
+    RequirementKind,
+)
 from app.domain.planner import build_recommendations
 from app.domain.rule_engine import analyze_progress
+from app.domain.rules import RequirementRule
 
 from tests.domain.test_rule_engine import RULES, completed
 
@@ -130,3 +136,29 @@ def test_stable_selected_course_removes_that_requirement_from_recommendations() 
         item.target_requirement_id == "general.science"
         for item in recommendations
     )
+
+
+def test_manual_checklist_kind_is_explicit() -> None:
+    assert "MANUAL_CHECKLIST" in RequirementKind.__members__
+
+
+def test_manual_checklist_does_not_generate_course_recommendation() -> None:
+    manual = RequirementRule(
+        requirement_id="honors.summer-checklist",
+        name="夏季小学期（人工核验）",
+        minimum_credits=Decimal("2"),
+        minimum_courses=3,
+        kind=RequirementKind.MANUAL_CHECKLIST,
+        counting_mode=CountingMode.PRIMARY,
+        included_in_scope=True,
+        active_goals=[],
+        source_document="金善宝书院生命科学实验班培养方案",
+        source_version="2025.5",
+    )
+    local_rules = RULES.model_copy(
+        update={"requirements": [manual], "catalog": []}
+    )
+    request = analysis_request([], "0")
+    result = analyze_progress(request, local_rules)
+
+    assert build_recommendations(request, local_rules, result.progress) == []

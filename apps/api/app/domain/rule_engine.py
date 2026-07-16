@@ -14,6 +14,7 @@ from app.domain.enums import (
     Confidence,
     CountingMode,
     CourseStatus,
+    RequirementKind,
 )
 from app.domain.matcher import match_course
 from app.domain.planner import build_recommendations
@@ -51,6 +52,8 @@ def course_counts_toward_rule(
     course: CatalogCourse,
     rule: RequirementRule,
 ) -> bool:
+    if rule.kind is RequirementKind.MANUAL_CHECKLIST:
+        return False
     # Respect the rule's declared relation even if model_copy bypassed validation.
     if rule.counting_mode is CountingMode.PRIMARY:
         return course.primary_requirement_id == rule.requirement_id

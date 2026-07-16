@@ -45,7 +45,10 @@ def build_recommendations(
         if not missing(item):
             continue
         rule = rule_by_id[item.requirement_id]
-        if rule.kind is RequirementKind.PRACTICE_EXCLUDED:
+        if rule.kind in {
+            RequirementKind.MANUAL_CHECKLIST,
+            RequirementKind.PRACTICE_EXCLUDED,
+        }:
             continue
 
         if total_limit_reached:
