@@ -55,10 +55,17 @@ function creditAndCourseText(credits: string, courses: number): string {
   return `${credits} 学分 · ${courses} 门课程`;
 }
 
-function EvidenceDetails({ evidence }: { evidence: readonly Evidence[] }) {
+function EvidenceDetails({ evidence, label }: { evidence: readonly Evidence[]; label: string }) {
+  if (evidence.length === 0) return null;
+
   return (
     <details className="mt-3 border-t border-[#e1e0db] pt-3 text-xs text-[#666760]">
-      <summary className="cursor-pointer font-medium text-[#315f52] marker:text-[#315f52]">查看依据</summary>
+      <summary
+        aria-label={label}
+        className="cursor-pointer font-medium text-[#315f52] marker:text-[#315f52]"
+      >
+        查看依据
+      </summary>
       <div className="mt-3 grid gap-3">
         {evidence.map((item, index) => (
           <dl key={`${item.rule_id}-${index}`} className="grid gap-2 sm:grid-cols-3 sm:gap-3">
@@ -126,12 +133,23 @@ function RequirementRow({ progress, index }: { progress: RequirementProgress; in
       <p className="mt-4 text-xs leading-5 text-[#74756f]">
         稳定已选后仍需 {creditAndCourseText(progress.remaining_after_stable_credits, progress.remaining_after_stable_courses)}；待中签成功后仍需 {creditAndCourseText(progress.remaining_if_lottery_wins_credits, progress.remaining_if_lottery_wins_courses)}。
       </p>
-      <EvidenceDetails evidence={progress.evidence} />
+      <EvidenceDetails
+        evidence={progress.evidence}
+        label={`查看第 ${index + 1} 项课程要求“${progress.name}”的依据`}
+      />
     </article>
   );
 }
 
-function RecommendationRow({ recommendation }: { recommendation: Recommendation }) {
+function RecommendationRow({
+  index,
+  recommendation,
+  targetRequirementName,
+}: {
+  index: number;
+  recommendation: Recommendation;
+  targetRequirementName: string;
+}) {
   return (
     <article className="grid gap-3 border-b border-[#dddcd7] py-4 last:border-b-0 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-4" data-testid="recommendation-row">
       <span className={`h-fit w-fit rounded-[4px] border px-2 py-1 text-xs font-medium ${actionClasses[recommendation.action]}`}>
@@ -139,14 +157,21 @@ function RecommendationRow({ recommendation }: { recommendation: Recommendation 
       </span>
       <div className="min-w-0">
         <p className="break-words text-sm leading-6 text-[#353630]">{recommendation.reason}</p>
-        <p className="mt-1 break-words text-xs text-[#74756f]">对应要求：{recommendation.target_requirement_id}</p>
-        <EvidenceDetails evidence={recommendation.evidence} />
+        <p className="mt-1 break-words text-xs text-[#74756f]">对应要求：{targetRequirementName}</p>
+        <EvidenceDetails
+          evidence={recommendation.evidence}
+          label={`查看第 ${index + 1} 条建议“${recommendation.reason}”的依据`}
+        />
       </div>
     </article>
   );
 }
 
 export function AnalysisDashboard({ profile, program, courses, result, onRestart }: Props) {
+  const requirementNames = new Map(
+    result.progress.map((progress) => [progress.requirement_id, progress.name]),
+  );
+
   return (
     <section className="w-full text-[#242421]" aria-labelledby="analysis-dashboard-title">
       <header className="border-b border-[#d8d6cf] pb-6">
@@ -183,11 +208,17 @@ export function AnalysisDashboard({ profile, program, courses, result, onRestart
           <h2 id="progress-title" className="text-sm font-semibold text-[#343530]">课程要求</h2>
         </div>
         <p className="mb-5 text-sm leading-6 text-[#676862]">待中签课程仅作为预计情景显示，不计入已完成。</p>
-        <div className="border-y border-[#dddcd7]">
-          {result.progress.map((progress, index) => (
-            <RequirementRow key={`${progress.requirement_id}-${index}`} index={index} progress={progress} />
-          ))}
-        </div>
+        {result.progress.length === 0 ? (
+          <p className="border-y border-[#dddcd7] py-4 text-sm leading-6 text-[#74756f]">
+            当前没有可显示的课程要求，请稍后重试或核对培养方案
+          </p>
+        ) : (
+          <div className="border-y border-[#dddcd7]">
+            {result.progress.map((progress, index) => (
+              <RequirementRow key={`${progress.requirement_id}-${index}`} index={index} progress={progress} />
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="border-b border-[#d8d6cf] py-7" aria-labelledby="recommendations-title">
@@ -200,7 +231,12 @@ export function AnalysisDashboard({ profile, program, courses, result, onRestart
         ) : (
           <div className="border-y border-[#dddcd7]">
             {result.recommendations.map((recommendation, index) => (
-              <RecommendationRow key={`${recommendation.target_requirement_id}-${index}`} recommendation={recommendation} />
+              <RecommendationRow
+                key={`${recommendation.target_requirement_id}-${index}`}
+                index={index}
+                recommendation={recommendation}
+                targetRequirementName={requirementNames.get(recommendation.target_requirement_id) ?? recommendation.target_requirement_id}
+              />
             ))}
           </div>
         )}

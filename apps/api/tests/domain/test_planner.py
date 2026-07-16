@@ -92,6 +92,9 @@ def test_total_limit_at_cap_defers_all_unmet_recommendations() -> None:
 
     assert recommendations
     assert all(item.action == "DEFER_TO_LATER_TERM" for item in recommendations)
+    assert {
+        item.reason for item in recommendations
+    } == {"本学期已选总学分已达到上限，请将该课程要求安排到以后学期"}
 
 
 def test_total_limit_at_cap_defers_ordinary_requirement() -> None:

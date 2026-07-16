@@ -68,20 +68,20 @@ const result: AnalysisResponse = {
     {
       requirement_id: "major-core",
       name: "专业核心课程",
-      required_credits: "10",
-      required_courses: 4,
+      required_credits: "20",
+      required_courses: 10,
       completed_credits: "4",
-      completed_courses: 2,
-      stable_projected_credits: "2",
-      stable_projected_courses: 1,
+      completed_courses: 1,
+      stable_projected_credits: "3",
+      stable_projected_courses: 2,
       lottery_projected_credits: "2",
-      lottery_projected_courses: 1,
-      missing_credits: "6",
-      missing_courses: 2,
-      remaining_after_stable_credits: "4",
-      remaining_after_stable_courses: 1,
-      remaining_if_lottery_wins_credits: "2",
-      remaining_if_lottery_wins_courses: 0,
+      lottery_projected_courses: 3,
+      missing_credits: "16",
+      missing_courses: 9,
+      remaining_after_stable_credits: "13",
+      remaining_after_stable_courses: 7,
+      remaining_if_lottery_wins_credits: "11",
+      remaining_if_lottery_wins_courses: 4,
       confidence: "HIGH",
       evidence: [evidence],
     },
@@ -187,13 +187,18 @@ describe("analysis dashboard", () => {
     expect(screen.getByText("已核对课程 2 门")).toBeInTheDocument();
 
     const majorCore = screen.getByTestId("requirement-row-0");
-    expect(within(majorCore).getByText("已完成")).toBeInTheDocument();
-    expect(within(majorCore).getByText("稳定已选预计")).toBeInTheDocument();
-    expect(within(majorCore).getByText("待中签预计")).toBeInTheDocument();
-    expect(within(majorCore).getByText("仍需完成")).toBeInTheDocument();
-    expect(within(majorCore).getByText("4 学分 · 2 门课程")).toBeInTheDocument();
-    expect(within(majorCore).getAllByText("2 学分 · 1 门课程")).toHaveLength(2);
-    expect(within(majorCore).getByRole("progressbar", { name: "专业核心课程已完成进度" })).toHaveAttribute("aria-valuenow", "40");
+    for (const [label, value] of [
+      ["已完成", "4 学分 · 1 门课程"],
+      ["稳定已选预计", "3 学分 · 2 门课程"],
+      ["待中签预计", "2 学分 · 3 门课程"],
+      ["仍需完成", "16 学分 · 9 门课程"],
+    ] as const) {
+      const state = within(majorCore).getByText(label).parentElement;
+      expect(state).not.toBeNull();
+      expect(within(state as HTMLElement).getByText(value)).toBeInTheDocument();
+    }
+    expect(within(majorCore).getByText("稳定已选后仍需 13 学分 · 7 门课程；待中签成功后仍需 11 学分 · 4 门课程。")).toBeInTheDocument();
+    expect(within(majorCore).getByRole("progressbar", { name: "专业核心课程已完成进度" })).toHaveAttribute("aria-valuenow", "20");
   });
 
   test("keeps the server recommendation order and maps every action family", () => {
@@ -212,6 +217,10 @@ describe("analysis dashboard", () => {
     expect(within(rows[2]).getByText("需要操作")).toBeInTheDocument();
     expect(within(rows[3]).getByText("准备备选")).toBeInTheDocument();
     expect(within(rows[4]).getByText("以后关注")).toBeInTheDocument();
+    expect(within(rows[0]).getByText("对应要求：专业核心课程")).toBeInTheDocument();
+    expect(within(rows[2]).getByText("对应要求：通识教育核心课")).toBeInTheDocument();
+    expect(within(rows[4]).getByText("对应要求：elective")).toBeInTheDocument();
+    expect(within(rows[0]).queryByText("对应要求：major-core")).not.toBeInTheDocument();
   });
 
   test("uses native details for progress and recommendation evidence", () => {
@@ -223,6 +232,26 @@ describe("analysis dashboard", () => {
     expect(screen.getAllByText("生态学培养方案.pdf")).toHaveLength(7);
     expect(screen.getAllByText("2024版")).toHaveLength(7);
     expect(screen.getAllByText("培养方案中的课程要求。")).toHaveLength(7);
+    expect(screen.getByLabelText("查看第 1 项课程要求“专业核心课程”的依据").tagName).toBe("SUMMARY");
+    expect(screen.getByLabelText("查看第 1 条建议“核对学校自动置入课程。”的依据").tagName).toBe("SUMMARY");
+  });
+
+  test("does not render empty evidence disclosures", () => {
+    const noEvidenceResult: AnalysisResponse = {
+      ...result,
+      progress: [{ ...result.progress[0], evidence: [] }],
+      recommendations: [{ ...result.recommendations[0], evidence: [] }],
+    };
+    const { container } = renderDashboard(noEvidenceResult);
+
+    expect(container.querySelectorAll("details")).toHaveLength(0);
+  });
+
+  test("shows a non-conclusive empty state when no requirements are returned", () => {
+    renderDashboard({ ...result, progress: [] });
+
+    expect(screen.getByText("当前没有可显示的课程要求，请稍后重试或核对培养方案")).toBeInTheDocument();
+    expect(screen.queryByTestId("requirement-row-0")).not.toBeInTheDocument();
   });
 
   test("marks unresolved courses as pending confirmation and states the formal-review boundary", () => {
@@ -235,37 +264,42 @@ describe("analysis dashboard", () => {
     expect(screen.queryByText(/成绩|GPA|排名/)).not.toBeInTheDocument();
   });
 
-  test("keeps zero and invalid decimal values visible while clamping the accessible percentage", () => {
+  test("keeps raw decimal strings visible while clamping every percentage to a finite range", () => {
+    const percentageCases = [
+      { label: "零要求", required: "0", completed: "5", expected: 0 },
+      { label: "负已完成", required: "10", completed: "-2", expected: 0 },
+      { label: "非数已完成", required: "10", completed: "NaN", expected: 0 },
+      { label: "无限已完成", required: "10", completed: "Infinity", expected: 0 },
+      { label: "非数要求", required: "NaN", completed: "5", expected: 0 },
+      { label: "无限要求", required: "Infinity", completed: "5", expected: 0 },
+      { label: "负要求", required: "-10", completed: "5", expected: 0 },
+      { label: "超额完成", required: "2", completed: "5", expected: 100 },
+      { label: "科学计数", required: "1e2", completed: "2.5e1", expected: 25 },
+    ] as const;
     const unusualResult: AnalysisResponse = {
       ...result,
-      progress: [
-        {
-          ...result.progress[0],
-          requirement_id: "unusual-decimal",
-          name: "异常学分要求",
-          required_credits: "0",
-          completed_credits: "Infinity",
-          stable_projected_credits: "-1",
-          lottery_projected_credits: "NaN",
-          missing_credits: "15",
-        },
-        {
-          ...result.progress[1],
-          requirement_id: "over-complete",
-          name: "超额课程要求",
-          required_credits: "2",
-          completed_credits: "5",
-        },
-      ],
+      progress: percentageCases.map(({ label, required, completed }, index) => ({
+        ...result.progress[0],
+        requirement_id: `percentage-${index}`,
+        name: label,
+        required_credits: required,
+        completed_credits: completed,
+      })),
     };
 
     renderDashboard(unusualResult);
 
-    const unusual = screen.getByTestId("requirement-row-0");
-    expect(within(unusual).getByText("要求 0 学分 · 4 门课程")).toBeInTheDocument();
-    expect(within(unusual).getByText("Infinity 学分 · 2 门课程")).toBeInTheDocument();
-    expect(within(unusual).getByRole("progressbar", { name: "异常学分要求已完成进度" })).toHaveAttribute("aria-valuenow", "0");
-    expect(screen.getByRole("progressbar", { name: "超额课程要求已完成进度" })).toHaveAttribute("aria-valuenow", "100");
+    percentageCases.forEach(({ label, required, completed, expected }, index) => {
+      const row = screen.getByTestId(`requirement-row-${index}`);
+      expect(within(row).getByText(`要求 ${required} 学分 · 10 门课程`)).toBeInTheDocument();
+      const completedState = within(row).getByText("已完成").parentElement;
+      expect(completedState).not.toBeNull();
+      expect(within(completedState as HTMLElement).getByText(`${completed} 学分 · 1 门课程`)).toBeInTheDocument();
+      const progressbar = within(row).getByRole("progressbar", { name: `${label}已完成进度` });
+      expect(progressbar).toHaveAttribute("aria-valuenow", String(expected));
+      expect(Number(progressbar.getAttribute("aria-valuenow"))).toBeGreaterThanOrEqual(0);
+      expect(Number(progressbar.getAttribute("aria-valuenow"))).toBeLessThanOrEqual(100);
+    });
   });
 
   test("renders duplicate requirements in order without duplicate-key warnings and restarts on command", async () => {
@@ -285,8 +319,8 @@ describe("analysis dashboard", () => {
     const { onRestart } = renderDashboard(duplicateResult);
 
     expect([screen.getByTestId("requirement-row-0"), screen.getByTestId("requirement-row-1")].map((row) => row.textContent)).toEqual([
-      expect.stringContaining("1 学分 · 2 门课程"),
-      expect.stringContaining("2 学分 · 2 门课程"),
+      expect.stringContaining("1 学分 · 1 门课程"),
+      expect.stringContaining("2 学分 · 1 门课程"),
     ]);
     expect(screen.getAllByTestId("recommendation-row").map((row) => row.textContent)).toEqual([
       expect.stringContaining("第一条重复建议。"),

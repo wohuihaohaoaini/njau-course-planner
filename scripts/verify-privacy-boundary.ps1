@@ -26,7 +26,17 @@ function Find-ExportOrLogDirectories {
 
     foreach ($directory in Get-ChildItem -LiteralPath $Path -Directory -Force) {
         if (
-            $directory.Name -in @(".git", ".next", ".venv", "node_modules", "__pycache__") -or
+            $directory.Name -in @(
+                ".cache",
+                ".git",
+                ".mypy_cache",
+                ".next",
+                ".pytest_cache",
+                ".ruff_cache",
+                ".venv",
+                "node_modules",
+                "__pycache__"
+            ) -or
             ($directory.Attributes -band [System.IO.FileAttributes]::ReparsePoint)
         ) {
             continue

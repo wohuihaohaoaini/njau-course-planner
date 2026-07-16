@@ -50,10 +50,7 @@ def build_recommendations(
 
         if total_limit_reached:
             action = "DEFER_TO_LATER_TERM"
-            reason = (
-                "Current selected credits have reached the total hard limit; "
-                "defer this requirement to a later term."
-            )
+            reason = "本学期已选总学分已达到上限，请将该课程要求安排到以后学期"
         elif (
             rule.kind is RequirementKind.GENERAL_EDUCATION
             and item.lottery_projected_credits > Decimal("0")
