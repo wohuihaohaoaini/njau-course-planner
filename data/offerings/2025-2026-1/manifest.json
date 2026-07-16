@@ -46,7 +46,12 @@
           "message": "Course row has no course name",
           "source_row_number": 109
         }
-      ]
+      ],
+      "campus_distribution": {
+        "WEIGANG": 72,
+        "BINJIANG": 66,
+        "PUKOU": 3
+      }
     },
     "cultural-quality": {
       "source_document": "2025-2026学年第一学期“文化素质选修课”课程清单（定）.xlsx",
@@ -55,7 +60,10 @@
       "profile": "CULTURAL_QUALITY_ELECTIVE",
       "record_file": "cultural-quality.json",
       "valid_count": 89,
-      "warnings": []
+      "warnings": [],
+      "campus_distribution": {
+        "CAMPUS_UNSPECIFIED": 89
+      }
     },
     "other-major-recommended": {
       "source_document": "2025-2026学年第一学期其他专业推荐选修课课程清单.xls",
@@ -64,7 +72,12 @@
       "profile": "OTHER_MAJOR_RECOMMENDED_ELECTIVE",
       "record_file": "other-major-recommended.json",
       "valid_count": 824,
-      "warnings": []
+      "warnings": [],
+      "campus_distribution": {
+        "WEIGANG": 424,
+        "BINJIANG": 370,
+        "PUKOU": 30
+      }
     }
   }
 }

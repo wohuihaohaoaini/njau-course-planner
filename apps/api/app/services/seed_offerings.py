@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass
 import json
 from pathlib import Path
@@ -9,18 +10,36 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
 from app.db.models import CourseOfferingRow
-from app.domain.offerings import CampusCode, PublicOfferingSeed
+from app.domain.offerings import PublicOfferingSeed
+from app.services.public_offering_catalog import (
+    CATALOG_SOURCE_VERSION,
+    SOURCE_SPEC_BY_SLUG,
+    SourceSpec,
+    expected_warnings,
+    offering_id_from_provenance,
+    validate_catalog_target,
+)
 
 
 @dataclass(frozen=True)
 class OfferingSource:
-    profile: str
+    slug: str
+    source_document: str
+    source_sha256: str
     source_version: str
+    profile: str
+    valid_count: int
+    warnings: tuple[dict[str, object], ...]
+    campus_distribution: dict[str, int]
     seed_path: Path
 
 
 @dataclass(frozen=True)
 class OfferingManifest:
+    academic_year: str
+    term: int
+    source_version: str
+    profiles: dict[str, int]
     sources: tuple[OfferingSource, ...]
 
     @property
@@ -28,35 +47,112 @@ class OfferingManifest:
         return tuple(source.seed_path for source in self.sources)
 
 
-def normalize_campus(source: str | None) -> CampusCode:
-    if source is None or not source.strip():
-        return CampusCode.CAMPUS_UNSPECIFIED
-    normalized = "".join(source.split())
-    campuses = {
-        "卫岗": CampusCode.WEIGANG,
-        "卫岗校区": CampusCode.WEIGANG,
-        "浦口": CampusCode.PUKOU,
-        "浦口校区": CampusCode.PUKOU,
-        "滨江": CampusCode.BINJIANG,
-        "滨江校区": CampusCode.BINJIANG,
-    }
-    try:
-        return campuses[normalized]
-    except KeyError:
-        raise ValueError(f"Unsupported campus value: {source!r}") from None
+def _expect(condition: bool, message: str) -> None:
+    if not condition:
+        raise ValueError(message)
+
+
+def _expected_distribution(spec: SourceSpec) -> dict[str, int]:
+    return {campus.value: count for campus, count in spec.campus_distribution.items()}
 
 
 def load_offering_manifest(path: Path) -> OfferingManifest:
-    manifest = json.loads((path / "manifest.json").read_text(encoding="utf-8"))
-    sources = tuple(
-        OfferingSource(
-            profile=source["profile"],
-            source_version=source["source_version"],
-            seed_path=path / source["record_file"],
+    payload = json.loads((path / "manifest.json").read_text(encoding="utf-8"))
+    academic_year = payload["academic_year"]
+    term = payload["term"]
+    validate_catalog_target(academic_year, term)
+    source_version = payload["source_version"]
+    _expect(source_version == CATALOG_SOURCE_VERSION, "Unexpected public offering source version")
+    expected_profiles = {
+        spec.profile.value: spec.expected_count for spec in SOURCE_SPEC_BY_SLUG.values()
+    }
+    _expect(payload["profiles"] == expected_profiles, "Public offering profile counts do not match")
+    _expect(set(payload["sources"]) == set(SOURCE_SPEC_BY_SLUG), "Public offering sources do not match")
+
+    sources = []
+    for slug, source in sorted(payload["sources"].items()):
+        spec = SOURCE_SPEC_BY_SLUG[slug]
+        _expect(source["source_document"] == spec.filename, f"Source document mismatch for {slug}")
+        _expect(source["source_sha256"] == spec.source_sha256, f"Source SHA-256 mismatch for {slug}")
+        _expect(source["source_version"] == source_version, f"Source version mismatch for {slug}")
+        _expect(source["profile"] == spec.profile.value, f"Profile mismatch for {slug}")
+        _expect(source["valid_count"] == spec.expected_count, f"Valid count mismatch for {slug}")
+        _expect(
+            source["campus_distribution"] == _expected_distribution(spec),
+            f"Campus distribution mismatch for {slug}",
         )
-        for _, source in sorted(manifest["sources"].items())
+        _expect(
+            tuple(source["warnings"]) == expected_warnings(spec),
+            f"Warnings mismatch for {slug}",
+        )
+        sources.append(
+            OfferingSource(
+                slug=slug,
+                source_document=source["source_document"],
+                source_sha256=source["source_sha256"],
+                source_version=source["source_version"],
+                profile=source["profile"],
+                valid_count=source["valid_count"],
+                warnings=tuple(source["warnings"]),
+                campus_distribution=source["campus_distribution"],
+                seed_path=path / source["record_file"],
+            )
+        )
+    return OfferingManifest(
+        academic_year=academic_year,
+        term=term,
+        source_version=source_version,
+        profiles=payload["profiles"],
+        sources=tuple(sources),
     )
-    return OfferingManifest(sources=sources)
+
+
+def _load_source_records(
+    manifest: OfferingManifest, source: OfferingSource
+) -> list[PublicOfferingSeed]:
+    records = json.loads(source.seed_path.read_text(encoding="utf-8"))
+    offerings = [PublicOfferingSeed.model_validate(record) for record in records]
+    _expect(len(offerings) == source.valid_count, f"Record count mismatch in {source.seed_path}")
+    _expect(
+        {(offering.academic_year, offering.term) for offering in offerings}
+        == {(manifest.academic_year, manifest.term)},
+        f"Academic year or term mismatch in {source.seed_path}",
+    )
+    _expect(
+        {offering.profile.value for offering in offerings} == {source.profile},
+        f"Profile mismatch in {source.seed_path}",
+    )
+    _expect(
+        {offering.source_document for offering in offerings} == {source.source_document},
+        f"Source document mismatch in {source.seed_path}",
+    )
+    _expect(
+        {offering.source_sha256 for offering in offerings} == {source.source_sha256},
+        f"Source SHA-256 mismatch in {source.seed_path}",
+    )
+    _expect(
+        {offering.source_version for offering in offerings} == {source.source_version},
+        f"Source version mismatch in {source.seed_path}",
+    )
+    _expect(
+        dict(Counter(offering.campus.value for offering in offerings))
+        == source.campus_distribution,
+        f"Campus distribution mismatch in {source.seed_path}",
+    )
+    offering_ids = [offering.offering_id for offering in offerings]
+    _expect(len(offering_ids) == len(set(offering_ids)), f"Duplicate offering_id in {source.seed_path}")
+    _expect(
+        all(offering.offering_id == offering_id_from_provenance(offering) for offering in offerings),
+        f"Invalid offering_id provenance in {source.seed_path}",
+    )
+    return offerings
+
+
+def _load_manifest_records(manifest: OfferingManifest) -> list[tuple[OfferingSource, list[PublicOfferingSeed]]]:
+    loaded = [(source, _load_source_records(manifest, source)) for source in manifest.sources]
+    offering_ids = [offering.offering_id for _, offerings in loaded for offering in offerings]
+    _expect(len(offering_ids) == len(set(offering_ids)), "Duplicate offering_id across public offering manifest")
+    return loaded
 
 
 def _upsert(session: Session, offering: PublicOfferingSeed) -> None:
@@ -70,41 +166,28 @@ def _upsert(session: Session, offering: PublicOfferingSeed) -> None:
     )
 
 
-def _seed_source(session: Session, source: OfferingSource) -> None:
-    offerings = [
-        PublicOfferingSeed.model_validate(record)
-        for record in json.loads(source.seed_path.read_text(encoding="utf-8"))
-    ]
-    if not offerings:
-        raise ValueError(f"Public offering seed is empty: {source.seed_path}")
-    profiles = {offering.profile.value for offering in offerings}
-    if profiles != {source.profile}:
-        raise ValueError(f"Public offering profile mismatch in {source.seed_path}")
-    versions = {offering.source_version for offering in offerings}
-    if versions != {source.source_version}:
-        raise ValueError(f"Public offering source version mismatch in {source.seed_path}")
-
-    for offering in offerings:
-        _upsert(session, offering)
-
-    first = offerings[0]
-    desired_ids = {offering.offering_id for offering in offerings}
+def _seed_source(
+    session: Session, source: OfferingSource, offerings: list[PublicOfferingSeed]
+) -> None:
     session.execute(
         delete(CourseOfferingRow).where(
-            CourseOfferingRow.academic_year == first.academic_year,
-            CourseOfferingRow.term == first.term,
+            CourseOfferingRow.academic_year == offerings[0].academic_year,
+            CourseOfferingRow.term == offerings[0].term,
             CourseOfferingRow.profile == source.profile,
             CourseOfferingRow.source_version == source.source_version,
-            CourseOfferingRow.offering_id.not_in(desired_ids),
         )
     )
+    for offering in offerings:
+        _upsert(session, offering)
+    desired_ids = {offering.offering_id for offering in offerings}
+    _expect(bool(desired_ids), f"No desired offering IDs in {source.seed_path}")
 
 
 def seed_public_offerings(session: Session, root: Path) -> None:
-    manifests = sorted((root / "data/offerings").glob("*/manifest.json"))
-    for manifest_path in manifests:
-        manifest = load_offering_manifest(manifest_path.parent)
-        for source in manifest.sources:
-            with session.begin_nested():
-                _seed_source(session, source)
+    manifests = [load_offering_manifest(path.parent) for path in sorted((root / "data/offerings").glob("*/manifest.json"))]
+    loaded = [(manifest, _load_manifest_records(manifest)) for manifest in manifests]
+    with session.begin_nested():
+        for _, sources in loaded:
+            for source, offerings in sources:
+                _seed_source(session, source, offerings)
     session.commit()

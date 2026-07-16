@@ -8,11 +8,8 @@ from sqlalchemy import delete, select
 from app.db.models import CourseOfferingRow
 from app.db.session import SessionFactory
 from app.domain.offerings import CampusCode
-from app.services.seed_offerings import (
-    load_offering_manifest,
-    normalize_campus,
-    seed_public_offerings,
-)
+from app.services.public_offering_catalog import normalize_campus
+from app.services.seed_offerings import load_offering_manifest, seed_public_offerings
 from app.services.seed_rules import seed_public_rules
 
 
@@ -78,7 +75,11 @@ def test_seed_is_idempotent_and_reconciles_only_current_term_profile() -> None:
         session.execute(
             delete(CourseOfferingRow).where(
                 CourseOfferingRow.offering_id.in_(
-                    {"obsolete-current-term", "preserve-other-term"}
+                    {
+                        "obsolete-current-term",
+                        "preserve-other-term",
+                        "preserve-other-version",
+                    }
                 )
             )
         )
@@ -129,6 +130,24 @@ def test_seed_is_idempotent_and_reconciles_only_current_term_profile() -> None:
                     source_row_number=9998,
                     publication_status="PUBLISHED",
                 ),
+                CourseOfferingRow(
+                    offering_id="preserve-other-version",
+                    academic_year="2025-2026",
+                    term=1,
+                    profile="PROFESSOR_OPEN_RESEARCH",
+                    course_code=None,
+                    course_name="Other version offering",
+                    section_number=None,
+                    credits=None,
+                    teacher=None,
+                    campus="WEIGANG",
+                    category=None,
+                    source_document=reference.source_document,
+                    source_version="older-publication",
+                    source_sha256="d" * 64,
+                    source_row_number=9997,
+                    publication_status="PUBLISHED",
+                ),
             ]
         )
         session.commit()
@@ -137,6 +156,7 @@ def test_seed_is_idempotent_and_reconciles_only_current_term_profile() -> None:
         seed_public_offerings(session, ROOT)
         assert session.get(CourseOfferingRow, "obsolete-current-term") is None
         assert session.get(CourseOfferingRow, "preserve-other-term") is not None
+        assert session.get(CourseOfferingRow, "preserve-other-version") is not None
         before = session.scalars(select(CourseOfferingRow)).all()
 
     with SessionFactory() as session:

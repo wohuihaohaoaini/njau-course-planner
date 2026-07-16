@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import sys
-from uuid import NAMESPACE_URL, uuid5
+from uuid import uuid4
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,60 +14,19 @@ API_ROOT = ROOT / "apps/api"
 if str(API_ROOT) not in sys.path:
     sys.path.insert(0, str(API_ROOT))
 
-from app.domain.offerings import CampusCode, PublicOfferingSeed  # noqa: E402
-from app.parsing.contracts import DocumentFormat, OfferingProfile  # noqa: E402
+from app.domain.offerings import PublicOfferingSeed  # noqa: E402
+from app.parsing.contracts import DocumentFormat  # noqa: E402
 from app.parsing.file_validation import ValidatedDocument  # noqa: E402
 from app.parsing.spreadsheet_offerings import parse_public_offerings  # noqa: E402
-from app.parsing.text import compact_text  # noqa: E402
-
-
-@dataclass(frozen=True)
-class SourceSpec:
-    slug: str
-    filename: str
-    profile: OfferingProfile
-    expected_count: int
-
-
-SOURCE_SPECS = (
-    SourceSpec(
-        slug="professor-open-research",
-        filename="2025-2026学年第一学期“教授开放研究课程”清单（定）.xlsx",
-        profile=OfferingProfile.PROFESSOR_OPEN_RESEARCH,
-        expected_count=141,
-    ),
-    SourceSpec(
-        slug="cultural-quality",
-        filename="2025-2026学年第一学期“文化素质选修课”课程清单（定）.xlsx",
-        profile=OfferingProfile.CULTURAL_QUALITY_ELECTIVE,
-        expected_count=89,
-    ),
-    SourceSpec(
-        slug="other-major-recommended",
-        filename="2025-2026学年第一学期其他专业推荐选修课课程清单.xls",
-        profile=OfferingProfile.OTHER_MAJOR_RECOMMENDED_ELECTIVE,
-        expected_count=824,
-    ),
+from app.services.public_offering_catalog import (  # noqa: E402
+    CATALOG_SOURCE_VERSION,
+    SOURCE_SPECS,
+    SourceSpec,
+    expected_warnings,
+    normalize_campus,
+    offering_id_from_provenance,
+    validate_catalog_target,
 )
-
-
-def normalize_campus(source: str | None) -> CampusCode:
-    if source is None or not compact_text(source):
-        return CampusCode.CAMPUS_UNSPECIFIED
-
-    normalized = compact_text(source).replace(" ", "")
-    campuses = {
-        "卫岗": CampusCode.WEIGANG,
-        "卫岗校区": CampusCode.WEIGANG,
-        "浦口": CampusCode.PUKOU,
-        "浦口校区": CampusCode.PUKOU,
-        "滨江": CampusCode.BINJIANG,
-        "滨江校区": CampusCode.BINJIANG,
-    }
-    try:
-        return campuses[normalized]
-    except KeyError:
-        raise ValueError(f"Unsupported campus value: {source!r}") from None
 
 
 def _document(path: Path) -> ValidatedDocument:
@@ -82,30 +41,6 @@ def _document(path: Path) -> ValidatedDocument:
     )
 
 
-def _offering_id(
-    academic_year: str,
-    term: int,
-    candidate: object,
-    source_sha256: str,
-) -> str:
-    evidence = candidate.evidence
-    identity = ":".join(
-        (
-            academic_year,
-            str(term),
-            candidate.profile.value,
-            source_sha256,
-            str(evidence.row_number),
-            candidate.course_code or "",
-            candidate.section_number or "",
-            candidate.course_name,
-            candidate.teacher or "",
-            candidate.campus or "",
-        )
-    )
-    return str(uuid5(NAMESPACE_URL, f"njau-public-offering:{identity}"))
-
-
 def _records_for_source(
     source_path: Path,
     spec: SourceSpec,
@@ -118,7 +53,7 @@ def _records_for_source(
     candidates = [candidate for candidate in result.offering_candidates if candidate.profile is spec.profile]
     records = [
         PublicOfferingSeed(
-            offering_id=_offering_id(academic_year, term, candidate, document.sha256),
+            offering_id="pending",
             academic_year=academic_year,
             term=term,
             profile=candidate.profile,
@@ -134,8 +69,12 @@ def _records_for_source(
             source_sha256=document.sha256,
             source_row_number=candidate.evidence.row_number,
             publication_status="PUBLISHED",
-        ).model_dump(mode="json")
+        )
         for candidate in candidates
+    ]
+    records = [
+        record.model_copy(update={"offering_id": offering_id_from_provenance(record)}).model_dump(mode="json")
+        for record in records
     ]
     records.sort(key=lambda record: (record["profile"], record["source_row_number"], record["offering_id"]))
     warnings = [
@@ -155,10 +94,12 @@ def import_catalog(
     term: int,
     output_dir: Path,
 ) -> dict[str, object]:
-    source_version = f"{academic_year}-{term}"
+    validate_catalog_target(academic_year, term)
+    source_version = CATALOG_SOURCE_VERSION
     output_dir.mkdir(parents=True, exist_ok=True)
     profiles: dict[str, int] = {}
     sources: dict[str, object] = {}
+    payloads: dict[str, str] = {}
 
     for spec in SOURCE_SPECS:
         source_path = source_dir / spec.filename
@@ -171,9 +112,18 @@ def import_catalog(
             raise ValueError(
                 f"{spec.filename} produced {len(records)} valid records; expected {spec.expected_count}"
             )
-        (output_dir / f"{spec.slug}.json").write_text(
-            json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-        )
+        if records[0]["source_sha256"] != spec.source_sha256:
+            raise ValueError(f"{spec.filename} source SHA-256 does not match")
+        distribution = {
+            campus.value: sum(record["campus"] == campus.value for record in records)
+            for campus in spec.campus_distribution
+        }
+        if distribution != {campus.value: count for campus, count in spec.campus_distribution.items()}:
+            raise ValueError(f"{spec.filename} campus distribution does not match")
+        expected_source_warnings = list(expected_warnings(spec))
+        if warnings != expected_source_warnings:
+            raise ValueError(f"{spec.filename} warnings do not match")
+        payloads[f"{spec.slug}.json"] = json.dumps(records, ensure_ascii=False, indent=2) + "\n"
         profiles[spec.profile.value] = len(records)
         sources[spec.slug] = {
             "source_document": spec.filename,
@@ -183,6 +133,7 @@ def import_catalog(
             "record_file": f"{spec.slug}.json",
             "valid_count": len(records),
             "warnings": warnings,
+            "campus_distribution": distribution,
         }
 
     manifest = {
@@ -192,9 +143,18 @@ def import_catalog(
         "profiles": profiles,
         "sources": sources,
     }
-    (output_dir / "manifest.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    payloads["manifest.json"] = json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
+    temporary_paths: dict[str, Path] = {}
+    try:
+        for name, content in payloads.items():
+            temporary_path = output_dir / f".{name}.{uuid4().hex}.tmp"
+            temporary_path.write_text(content, encoding="utf-8")
+            temporary_paths[name] = temporary_path
+        for name in [*(f"{spec.slug}.json" for spec in SOURCE_SPECS), "manifest.json"]:
+            os.replace(temporary_paths[name], output_dir / name)
+    finally:
+        for temporary_path in temporary_paths.values():
+            temporary_path.unlink(missing_ok=True)
     return manifest
 
 
