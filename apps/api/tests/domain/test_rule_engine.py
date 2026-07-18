@@ -405,3 +405,69 @@ def test_manual_checklist_does_not_infer_completion_from_uploaded_course() -> No
     assert result.progress[0].completed_credits == Decimal("0")
     assert result.progress[0].completed_courses == 0
     assert result.progress[0].missing_courses == 20
+    assert result.progress[0].kind is RequirementKind.MANUAL_CHECKLIST
+
+
+def test_noncounting_catalog_mapping_matches_but_adds_no_progress() -> None:
+    primary = RequirementRule(
+        requirement_id="ecology.elective",
+        name="专业选修课",
+        minimum_credits=Decimal("2"),
+        minimum_courses=1,
+        recommendation_priority=10,
+        kind=RequirementKind.ORDINARY,
+        counting_mode=CountingMode.PRIMARY,
+        included_in_scope=True,
+        active_goals=[],
+        source_document="生态学培养方案",
+        source_version="2025.3",
+    )
+    tag = primary.model_copy(
+        update={
+            "requirement_id": "ecology.research-track",
+            "name": "学术研究类课程组",
+            "kind": RequirementKind.ADDITIONAL_TAG,
+            "counting_mode": CountingMode.TAG,
+        }
+    )
+    noncounting = CatalogCourse(
+        course_id="ecology.parenthesized-credit",
+        name="科研训练",
+        credits=Decimal("2"),
+        aliases=[],
+        primary_requirement_id=primary.requirement_id,
+        tag_requirement_ids=[tag.requirement_id],
+        counts_toward_progress=False,
+    )
+    local_rules = RuleSet(
+        program_version_id="ecology-2024",
+        rule_version="2025.3",
+        requirements=[primary, tag],
+        catalog=[noncounting],
+    )
+
+    result = analyze_progress(
+        request([completed("parenthesized", "科研训练", "2")]),
+        local_rules,
+    )
+
+    assert result.unresolved_courses == []
+    assert {item.kind for item in result.progress} == {
+        RequirementKind.ORDINARY,
+        RequirementKind.ADDITIONAL_TAG,
+    }
+    assert all(item.completed_credits == 0 for item in result.progress)
+    assert all(item.completed_courses == 0 for item in result.progress)
+
+
+def test_ruleset_rejects_unmerged_normalized_name_credit_collision() -> None:
+    first = RULES.catalog[0]
+    duplicate = first.model_copy(update={"course_id": "duplicate-writing"})
+
+    with pytest.raises(ValidationError, match="normalized name and credit"):
+        RuleSet(
+            program_version_id=RULES.program_version_id,
+            rule_version=RULES.rule_version,
+            requirements=RULES.requirements,
+            catalog=[first, duplicate],
+        )

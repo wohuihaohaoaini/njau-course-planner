@@ -72,12 +72,12 @@
     {
       "requirement_id": "agricultural-resources-environment.innovation",
       "name": "创新创业课程（*标注）",
-      "minimum_credits": "8",
+      "minimum_credits": "0",
       "minimum_courses": 0,
       "recommendation_priority": 25,
       "kind": "ADDITIONAL_TAG",
       "counting_mode": "TAG",
-      "included_in_scope": true,
+      "included_in_scope": false,
       "active_goals": [],
       "source_document": "农业资源与环境（2024级）--2025.3",
       "source_version": "2025.3"
@@ -124,7 +124,7 @@
   ],
   "catalog": [
     {
-      "course_id": "njau.marx1022.dd9bb83503bb",
+      "course_id": "njau.agricultural-resources-environment-2024.marx1022.2c06472800aa",
       "course_code": "MARX1022",
       "name": "思想道德与法治",
       "credits": "3",
@@ -133,11 +133,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.marx1010.409d8991f9f4",
+      "course_id": "njau.agricultural-resources-environment-2024.marx1010.8fb955bcc382",
       "course_code": "MARX1010",
       "name": "中国近现代史纲要",
       "credits": "3",
@@ -146,11 +147,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.marx1024.dc1ee92abd24",
+      "course_id": "njau.agricultural-resources-environment-2024.marx1024.5943aa746e1c",
       "course_code": "MARX1024",
       "name": "毛泽东思想和中国特色社会主义理论体系概论",
       "credits": "3",
@@ -159,11 +161,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.marx1021.fdf5216615a1",
+      "course_id": "njau.agricultural-resources-environment-2024.marx1021.8b0d60ff9fb5",
       "course_code": "MARX1021",
       "name": "马克思主义基本原理",
       "credits": "3",
@@ -172,11 +175,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.marx1023.361476a878a8",
+      "course_id": "njau.agricultural-resources-environment-2024.marx1023.4208b2d055ec",
       "course_code": "MARX1023",
       "name": "习近平新时代中国特色社会主义思想概论",
       "credits": "3",
@@ -185,11 +189,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.marx1012.e577b93b99da",
+      "course_id": "njau.agricultural-resources-environment-2024.marx1012.05a045e5c4fa",
       "course_code": "MARX1012",
       "name": "形势与政策",
       "credits": "2",
@@ -198,11 +203,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": null,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.tsjy1005.3aff40b6c358",
+      "course_id": "njau.agricultural-resources-environment-2024.tsjy1005.0d427b9e8eed",
       "course_code": "TSJY1005",
       "name": "中国共产党历史专题",
       "credits": "1",
@@ -211,11 +217,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": null,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.elc1055.c565aa854bcc",
+      "course_id": "njau.agricultural-resources-environment-2024.elc1055.2a4fce1e941c",
       "course_code": "ELC1055",
       "name": "新中国史",
       "credits": "1",
@@ -224,11 +231,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": null,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.elc1056.098faf7a2d6f",
+      "course_id": "njau.agricultural-resources-environment-2024.elc1056.41fb392e2ffa",
       "course_code": "ELC1056",
       "name": "改革开放史",
       "credits": "1",
@@ -237,11 +245,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": null,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.elc1057.e8ae17bae85d",
+      "course_id": "njau.agricultural-resources-environment-2024.elc1057.b91e4cd8244d",
       "course_code": "ELC1057",
       "name": "社会主义发展史",
       "credits": "1",
@@ -250,11 +259,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": null,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1141.217070a174b8",
+      "course_id": "njau.agricultural-resources-environment-2024.foll1141.1bbb004fe99a",
       "course_code": "FOLL1141",
       "name": "进阶英语听说 Ⅰ",
       "credits": "2",
@@ -263,11 +273,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1143.d9c760cd4720",
+      "course_id": "njau.agricultural-resources-environment-2024.foll1143.31af642d8bd8",
       "course_code": "FOLL1143",
       "name": "进阶英语读写 Ⅰ",
       "credits": "2",
@@ -276,11 +287,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1142.cb3dea58628f",
+      "course_id": "njau.agricultural-resources-environment-2024.foll1142.4009149ea0c1",
       "course_code": "FOLL1142",
       "name": "进阶英语听说 Ⅱ",
       "credits": "2",
@@ -289,11 +301,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1144.6ebdc7f97e8a",
+      "course_id": "njau.agricultural-resources-environment-2024.foll1144.313dcebfe9ba",
       "course_code": "FOLL1144",
       "name": "进阶英语读写 Ⅱ",
       "credits": "2",
@@ -302,11 +315,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1145.fde80ab62ea9",
+      "course_id": "njau.agricultural-resources-environment-2024.foll1145.712ebb4baa5d",
       "course_code": "FOLL1145",
       "name": "英语演讲艺术",
       "credits": "2",
@@ -315,24 +329,26 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1146.53620914559f",
+      "course_id": "njau.agricultural-resources-environment-2024.foll1146.77205e6d15ec",
       "course_code": "FOLL1146",
       "name": "实用笔译实践",
       "credits": "2",
       "aliases": [
         "Translation Practices"
       ],
-      "primary_requirement_id": "agricultural-resources-environment.practice",
+      "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
-      "selection_mode": "ASSIGNED"
+      "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1147.d5a23e7fcfac",
+      "course_id": "njau.agricultural-resources-environment-2024.foll1147.c524093cc33d",
       "course_code": "FOLL1147",
       "name": "英语文学赏析",
       "credits": "2",
@@ -341,11 +357,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1148.549bb1ea27ea",
+      "course_id": "njau.agricultural-resources-environment-2024.foll1148.ac5a7cdc4f90",
       "course_code": "FOLL1148",
       "name": "传媒英语阅读",
       "credits": "2",
@@ -354,11 +371,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1131.c667d22badef",
+      "course_id": "njau.agricultural-resources-environment-2024.foll1131.00b70defd113",
       "course_code": "FOLL1131",
       "name": "跨文化交际",
       "credits": "2",
@@ -367,11 +385,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1149.dbb7fa2d3bcc",
+      "course_id": "njau.agricultural-resources-environment-2024.foll1149.40182b5f816e",
       "course_code": "FOLL1149",
       "name": "农业学术文献英语",
       "credits": "2",
@@ -380,11 +399,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1151.489c0a80d1ce",
+      "course_id": "njau.agricultural-resources-environment-2024.foll1151.8b2181b0c24b",
       "course_code": "FOLL1151",
       "name": "商务英语听说",
       "credits": "2",
@@ -393,11 +413,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1163.4c068643410f",
+      "course_id": "njau.agricultural-resources-environment-2024.foll1163.46ddc8399887",
       "course_code": "FOLL1163",
       "name": "农科英语",
       "credits": "2",
@@ -406,11 +427,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1157.5e4a4e508db8",
+      "course_id": "njau.agricultural-resources-environment-2024.foll1157.edced647724b",
       "course_code": "FOLL1157",
       "name": "综合英语 Ⅰ",
       "credits": "2",
@@ -419,11 +441,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1158.0f4528ddbdb0",
+      "course_id": "njau.agricultural-resources-environment-2024.foll1158.e83e708f1fba",
       "course_code": "FOLL1158",
       "name": "综合英语 Ⅱ",
       "credits": "2",
@@ -432,11 +455,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1139.4533682fedcd",
+      "course_id": "njau.agricultural-resources-environment-2024.foll1139.a2e3ee619d2a",
       "course_code": "FOLL1139",
       "name": "综合英语 Ⅲ",
       "credits": "2",
@@ -445,11 +469,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1140.e86b717d88fe",
+      "course_id": "njau.agricultural-resources-environment-2024.foll1140.5dd3951d5f23",
       "course_code": "FOLL1140",
       "name": "综合英语 Ⅳ",
       "credits": "2",
@@ -458,11 +483,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.cost1132.008742a7001d",
+      "course_id": "njau.agricultural-resources-environment-2024.cost1132.3940e0934d08",
       "course_code": "COST1132",
       "name": "信息技术基础",
       "credits": "1",
@@ -471,11 +497,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.cost1133.6b8e9051220b",
+      "course_id": "njau.agricultural-resources-environment-2024.cost1133.9f5beace635d",
       "course_code": "COST1133",
       "name": "Python程序设计",
       "credits": "3",
@@ -484,11 +511,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.phys2101.dbb9b6dc39b6",
+      "course_id": "njau.agricultural-resources-environment-2024.phys2101.aea4ae450b19",
       "course_code": "PHYS2101",
       "name": "物理学B",
       "credits": "2",
@@ -497,11 +525,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.phys2109.b6d4660ef838",
+      "course_id": "njau.agricultural-resources-environment-2024.phys2109.c55fd9cc774b",
       "course_code": "PHYS2109",
       "name": "物理学实验B",
       "credits": "0.5",
@@ -510,11 +539,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.math2110.f9635ecd316d",
+      "course_id": "njau.agricultural-resources-environment-2024.math2110.a9ce8294ebf1",
       "course_code": "MATH2110",
       "name": "微积分IB",
       "credits": "5",
@@ -523,11 +553,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.math2116.89d19732e477",
+      "course_id": "njau.agricultural-resources-environment-2024.math2116.50f7aab04291",
       "course_code": "MATH2116",
       "name": "线性代数B",
       "credits": "2",
@@ -536,11 +567,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.math2114.f309e382c2cd",
+      "course_id": "njau.agricultural-resources-environment-2024.math2114.14f9f0a3a9dd",
       "course_code": "MATH2114",
       "name": "概率论",
       "credits": "2",
@@ -549,11 +581,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.chem2118.dc0347e078b9",
+      "course_id": "njau.agricultural-resources-environment-2024.chem2118.67e1916a5a85",
       "course_code": "CHEM2118",
       "name": "无机及分析化学",
       "credits": "5",
@@ -562,11 +595,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.chem2110.05aad40c1f0c",
+      "course_id": "njau.agricultural-resources-environment-2024.chem2110.56d753a9a6fb",
       "course_code": "CHEM2110",
       "name": "实验化学Ⅰ",
       "credits": "1.5",
@@ -575,11 +609,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.chem2119.45c096807e05",
+      "course_id": "njau.agricultural-resources-environment-2024.chem2119.87a0d3937b54",
       "course_code": "CHEM2119",
       "name": "有机化学",
       "credits": "4",
@@ -588,11 +623,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.chem2111.1a554e27609e",
+      "course_id": "njau.agricultural-resources-environment-2024.chem2111.327ca6c67812",
       "course_code": "CHEM2111",
       "name": "实验化学II",
       "credits": "1",
@@ -601,11 +637,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.pe1001.5a97bfa097fb",
+      "course_id": "njau.agricultural-resources-environment-2024.pe1001.fb05d5ccfb06",
       "course_code": "PE1001",
       "name": "体育 Ⅰ",
       "credits": "1",
@@ -614,11 +651,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.pe1002.633e14b38984",
+      "course_id": "njau.agricultural-resources-environment-2024.pe1002.dd2114b1ce65",
       "course_code": "PE1002",
       "name": "体育 Ⅱ",
       "credits": "1",
@@ -627,11 +665,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.pe1003.9d5ea455051e",
+      "course_id": "njau.agricultural-resources-environment-2024.pe1003.e472e9e8f102",
       "course_code": "PE1003",
       "name": "体育 Ⅲ",
       "credits": "1",
@@ -640,11 +679,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.pe1004.ede4c4fd1b06",
+      "course_id": "njau.agricultural-resources-environment-2024.pe1004.15e5c23d05d6",
       "course_code": "PE1004",
       "name": "体育 Ⅳ",
       "credits": "1",
@@ -653,11 +693,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.gc1220.cadec00ed4d3",
+      "course_id": "njau.agricultural-resources-environment-2024.gc1220.805b681edda1",
       "course_code": "GC1220",
       "name": "军事技能训练",
       "credits": "2",
@@ -666,11 +707,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.gc1227.773a288782a3",
+      "course_id": "njau.agricultural-resources-environment-2024.gc1227.ecc71382ba7d",
       "course_code": "GC1227",
       "name": "军事理论",
       "credits": "2",
@@ -679,11 +721,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.marx1025.6585abfd7ed0",
+      "course_id": "njau.agricultural-resources-environment-2024.marx1025.4de85c8635ce",
       "course_code": "MARX1025",
       "name": "国家安全教育",
       "credits": "1",
@@ -692,11 +735,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.gc1228.0df2d2274de5",
+      "course_id": "njau.agricultural-resources-environment-2024.gc1228.451dbe3146e2",
       "course_code": "GC1228",
       "name": "大学生创新创业基础",
       "credits": "2",
@@ -707,11 +751,12 @@
       "tag_requirement_ids": [
         "agricultural-resources-environment.innovation"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.biol3301.f7f5ce250f55",
+      "course_id": "njau.agricultural-resources-environment-2024.biol3301.acc431e48ebf",
       "course_code": "BIOL3301",
       "name": "基础微生物学",
       "credits": "2",
@@ -720,11 +765,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.biol3308.8e5eec26ebb6",
+      "course_id": "njau.agricultural-resources-environment-2024.biol3308.770cb551d898",
       "course_code": "BIOL3308",
       "name": "基础微生物学实验",
       "credits": "0.5",
@@ -733,11 +779,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ecol4169.b9bd4ee19342",
+      "course_id": "njau.agricultural-resources-environment-2024.ecol4169.309aa4c4173a",
       "course_code": "ECOL4169",
       "name": "植物学Ⅰ",
       "credits": "2",
@@ -746,11 +793,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.arge3101.221330c8fb36",
+      "course_id": "njau.agricultural-resources-environment-2024.arge3101.430205b7f4c7",
       "course_code": "ARGE3101",
       "name": "地质学基础",
       "credits": "2",
@@ -759,11 +807,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.biol2401.2a39a445f8dd",
+      "course_id": "njau.agricultural-resources-environment-2024.biol2401.7e05deaaf6ec",
       "course_code": "BIOL2401",
       "name": "基础生物化学",
       "credits": "2",
@@ -772,11 +821,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.biol2408.f82c4efe20d9",
+      "course_id": "njau.agricultural-resources-environment-2024.biol2408.efee8c016dcc",
       "course_code": "BIOL2408",
       "name": "基础生物化学实验",
       "credits": "1",
@@ -785,11 +835,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.arge3106.5d9ce38f4743",
+      "course_id": "njau.agricultural-resources-environment-2024.arge3106.d3d8321a196b",
       "course_code": "ARGE3106",
       "name": "学科导论",
       "credits": "1",
@@ -798,11 +849,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.biol3103.fae1b62769a6",
+      "course_id": "njau.agricultural-resources-environment-2024.biol3103.8f8827e37bbe",
       "course_code": "BIOL3103",
       "name": "植物生理学",
       "credits": "2",
@@ -811,11 +863,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.biol4119.0c1ed16014d3",
+      "course_id": "njau.agricultural-resources-environment-2024.biol4119.eb7a79057e95",
       "course_code": "BIOL4119",
       "name": "植物生理学实验",
       "credits": "1",
@@ -824,11 +877,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.arge3102.09cdef7b49e8",
+      "course_id": "njau.agricultural-resources-environment-2024.arge3102.cc9a85e4fd64",
       "course_code": "ARGE3102",
       "name": "普通生态学",
       "credits": "2",
@@ -837,11 +891,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.arge4144.29e706d9f5d3",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4144.6f56e7520854",
       "course_code": "ARGE4144",
       "name": "资源环境分析系列实验I（土壤学）",
       "credits": "1",
@@ -852,11 +907,12 @@
       "tag_requirement_ids": [
         "agricultural-resources-environment.innovation"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.arge4145.9d6f7a1a7a2c",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4145.6fda1592c1f1",
       "course_code": "ARGE4145",
       "name": "资源环境分析系列实验II（植物营养学）",
       "credits": "0.5",
@@ -865,11 +921,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.arge4233.0067a93f23c0",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4233.0f7be9677a9d",
       "course_code": "ARGE4233",
       "name": "土壤微生物学与分子技术实验",
       "credits": "1",
@@ -878,11 +935,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.arge4204.3084961acca6",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4204.ebd1b3290391",
       "course_code": "ARGE4204",
       "name": "资源环境生物技术",
       "credits": "2",
@@ -891,11 +949,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.arge3201.830de1241a3f",
+      "course_id": "njau.agricultural-resources-environment-2024.arge3201.0905f2fefbde",
       "course_code": "ARGE3201",
       "name": "生物统计与田间试验",
       "credits": "2",
@@ -904,11 +963,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.arge4119.36cfe5ae796d",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4119.9eee9a513d38",
       "course_code": "ARGE4119",
       "name": "农业资源与环境学讨论班（项目引导式课程）",
       "credits": "2",
@@ -917,11 +977,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.arge3104.67629b4d251b",
+      "course_id": "njau.agricultural-resources-environment-2024.arge3104.d101aa9162e9",
       "course_code": "ARGE3104",
       "name": "土壤学",
       "credits": "3",
@@ -930,11 +991,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.arge3105b.33dd41733b41",
+      "course_id": "njau.agricultural-resources-environment-2024.arge3105b.0acd7cb2584d",
       "course_code": "ARGE3105B",
       "name": "土壤学（双语教学）",
       "credits": "3",
@@ -943,11 +1005,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.arge4213.7e916e22c904",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4213.c39e7bc68cc7",
       "course_code": "ARGE4213",
       "name": "资源环境分析（含实验）",
       "credits": "2",
@@ -956,11 +1019,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.arge3205.1809b5706206",
+      "course_id": "njau.agricultural-resources-environment-2024.arge3205.4733399e231f",
       "course_code": "ARGE3205",
       "name": "植物营养学",
       "credits": "3",
@@ -969,11 +1033,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.arge3202b.bad82f633331",
+      "course_id": "njau.agricultural-resources-environment-2024.arge3202b.824638ab7241",
       "course_code": "ARGE3202B",
       "name": "植物营养学（双语）",
       "credits": "3",
@@ -984,11 +1049,12 @@
       "tag_requirement_ids": [
         "agricultural-resources-environment.innovation"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.arge4103.58f723c9f5fd",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4103.b2ed0a4db46e",
       "course_code": "ARGE4103",
       "name": "水资源与水环境管理",
       "credits": "2",
@@ -997,11 +1063,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.arge4201.125efd1fd678",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4201.9a658c40d9b3",
       "course_code": "ARGE4201",
       "name": "肥料工艺与肥料资源利用",
       "credits": "2",
@@ -1010,11 +1077,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.arge4104.19d45cf32ac9",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4104.f5d8e8528072",
       "course_code": "ARGE4104",
       "name": "土壤资源调查与评价",
       "credits": "2",
@@ -1023,11 +1091,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 7,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.arge4146.d3fcefc1433e",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4146.e9e092c3de03",
       "course_code": "ARGE4146",
       "name": "资源环境分析系列实验III（土壤资源调查与评价）",
       "credits": "0.5",
@@ -1036,11 +1105,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 7,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ecol4170.9544b775fa58",
+      "course_id": "njau.agricultural-resources-environment-2024.ecol4170.2e29b90a2985",
       "course_code": "ECOL4170",
       "name": "植物学Ⅱ",
       "credits": "2",
@@ -1051,11 +1121,12 @@
       "tag_requirement_ids": [
         "agricultural-resources-environment.research-track"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.gc4001.4ecbf267c8df",
+      "course_id": "njau.agricultural-resources-environment-2024.gc4001.a26a9f335237",
       "course_code": "GC4001",
       "name": "大学生创新训练计划（SRT）",
       "credits": "1",
@@ -1067,11 +1138,12 @@
         "agricultural-resources-environment.research-track",
         "agricultural-resources-environment.innovation"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.arge4208.e4e29378e3eb",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4208.3f78a58d4c6b",
       "course_code": "ARGE4208",
       "name": "植物营养分子生物学基础",
       "credits": "2",
@@ -1082,11 +1154,12 @@
       "tag_requirement_ids": [
         "agricultural-resources-environment.research-track"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.arge4131.b0e9b41aad99",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4131.46f2aca51a3c",
       "course_code": "ARGE4131",
       "name": "土壤信息与大数据",
       "credits": "1",
@@ -1098,11 +1171,12 @@
       "tag_requirement_ids": [
         "agricultural-resources-environment.research-track"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.arge3150.31fcfe3c85fb",
+      "course_id": "njau.agricultural-resources-environment-2024.arge3150.50ce25d9d721",
       "course_code": "ARGE3150",
       "name": "应用遥感技术",
       "credits": "1",
@@ -1114,11 +1188,12 @@
       "tag_requirement_ids": [
         "agricultural-resources-environment.research-track"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.arge4216.99ab2f6c94a0",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4216.1d0885104d63",
       "course_code": "ARGE4216",
       "name": "植物营养研究法",
       "credits": "1",
@@ -1129,11 +1204,12 @@
       "tag_requirement_ids": [
         "agricultural-resources-environment.research-track"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.math2111.1d4e568d8245",
+      "course_id": "njau.agricultural-resources-environment-2024.math2111.8f8fe5388ac0",
       "course_code": "MATH2111",
       "name": "微积分IIB",
       "credits": "3",
@@ -1142,11 +1218,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.arge4209.81a2d706a641",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4209.adfb92287c5e",
       "course_code": "ARGE4209",
       "name": "资源学概论",
       "credits": "2",
@@ -1155,11 +1232,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.arge3230.0765e7f1058e",
+      "course_id": "njau.agricultural-resources-environment-2024.arge3230.461dbd531fe5",
       "course_code": "ARGE3230",
       "name": "科技论文写作",
       "credits": "1",
@@ -1168,11 +1246,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense3109.ca8758e95b75",
+      "course_id": "njau.agricultural-resources-environment-2024.ense3109.b581485fc7cc",
       "course_code": "ENSE3109",
       "name": "环境科学概论",
       "credits": "2",
@@ -1181,11 +1260,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ecol4112.a39685b22766",
+      "course_id": "njau.agricultural-resources-environment-2024.ecol4112.25a4c043641c",
       "course_code": "ECOL4112",
       "name": "土壤生态学",
       "credits": "2",
@@ -1194,11 +1274,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.arge4114.577f63a7b36d",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4114.e40660a3e884",
       "course_code": "ARGE4114",
       "name": "水土保持",
       "credits": "2",
@@ -1207,11 +1288,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.arge4288.72053d4498f2",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4288.48e7d6a6485f",
       "course_code": "ARGE4288",
       "name": "农业面源污染监测与评价",
       "credits": "2",
@@ -1222,11 +1304,12 @@
       "tag_requirement_ids": [
         "agricultural-resources-environment.innovation"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 7,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.arge4124.c108833e126c",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4124.d2fff0c2d165",
       "course_code": "ARGE4124",
       "name": "植物营养遗传学",
       "credits": "1",
@@ -1235,24 +1318,26 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.arge4250.96c0a6b40ae0",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4250.c619b743bad0",
       "course_code": "ARGE4250",
       "name": "作物施肥理论与实践",
       "credits": "1",
       "aliases": [
         "Theory and Practice of Crop Fertilization"
       ],
-      "primary_requirement_id": "agricultural-resources-environment.practice",
+      "primary_requirement_id": "agricultural-resources-environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
-      "selection_mode": "ASSIGNED"
+      "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.arge3207.183118459c89",
+      "course_id": "njau.agricultural-resources-environment-2024.arge3207.495b69e63dcf",
       "course_code": "ARGE3207",
       "name": "植物根际生物学过程",
       "credits": "2",
@@ -1261,11 +1346,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.arge4125.b9b87dac3f83",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4125.74d96f80fb76",
       "course_code": "ARGE4125",
       "name": "生物质资源与利用",
       "credits": "1",
@@ -1275,11 +1361,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.arge3181.414f2c8f76d6",
+      "course_id": "njau.agricultural-resources-environment-2024.arge3181.60ebc17805bb",
       "course_code": "ARGE3181",
       "name": "应用遥感技术实验",
       "credits": "1",
@@ -1288,11 +1375,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense3132.f6c88848ba9a",
+      "course_id": "njau.agricultural-resources-environment-2024.ense3132.1c9079fa153b",
       "course_code": "ENSE3132",
       "name": "土壤污染控制与修复",
       "credits": "2",
@@ -1303,11 +1391,12 @@
       "tag_requirement_ids": [
         "agricultural-resources-environment.innovation"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.arge4152.abb20e3fcd5e",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4152.6509b5d48977",
       "course_code": "ARGE4152",
       "name": "生态工程学",
       "credits": "1",
@@ -1316,11 +1405,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.arge3152.8dbbb6e32eb8",
+      "course_id": "njau.agricultural-resources-environment-2024.arge3152.7734a209cc7a",
       "course_code": "ARGE3152",
       "name": "节水农业理论与技术",
       "credits": "1",
@@ -1329,11 +1419,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.arge4151.a1e39eb8bf56",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4151.1a462da7595e",
       "course_code": "ARGE4151",
       "name": "地理信息系统",
       "credits": "1",
@@ -1342,11 +1433,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.arge4142.554e1b672ff7",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4142.ee85785317ac",
       "course_code": "ARGE4142",
       "name": "地理信息系统实验",
       "credits": "1",
@@ -1355,11 +1447,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.arge4116.bc723ddb46e2",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4116.f810a2cb46d5",
       "course_code": "ARGE4116",
       "name": "资源环境信息系统",
       "credits": "2",
@@ -1370,11 +1463,12 @@
       "tag_requirement_ids": [
         "agricultural-resources-environment.innovation"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 7,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.arge4286.c9d46e608725",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4286.3cabf47a341e",
       "course_code": "ARGE4286",
       "name": "产地环境与农业绿色发展",
       "credits": "2",
@@ -1383,11 +1477,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 7,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.arge4140.b5f1297560d1",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4140.76a2728bb4f5",
       "course_code": "ARGE4140",
       "name": "全球变化与碳中和",
       "credits": "1",
@@ -1397,11 +1492,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.arge4130.ab4814fc95d3",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4130.e4efc01bb06b",
       "course_code": "ARGE4130",
       "name": "土壤生物地球化学",
       "credits": "2",
@@ -1410,11 +1506,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.arge4143.a5996afdbe89",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4143.8f7ac4eb31b7",
       "course_code": "ARGE4143",
       "name": "土壤利用与改良",
       "credits": "2",
@@ -1423,11 +1520,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.arge4285.f608ca584f10",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4285.76bbd47fe19f",
       "course_code": "ARGE4285",
       "name": "合成生物学",
       "credits": "2",
@@ -1436,11 +1534,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.arge4002.3315cb21dad9",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4002.0469cb3b1daf",
       "course_code": "ARGE4002",
       "name": "专业综合能力训练",
       "credits": "1",
@@ -1449,11 +1548,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 7,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.arge4003.6c3f12bc6941",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4003.5d57c1311878",
       "course_code": "ARGE4003",
       "name": "科研基础训练",
       "credits": "1",
@@ -1462,11 +1562,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 7,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.arge4106.5e7bae308640",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4106.c2edf25de5a4",
       "course_code": "ARGE4106",
       "name": "地质学基础实习",
       "credits": "1",
@@ -1475,11 +1576,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.arge4108.0d00b0656d59",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4108.927a097454f7",
       "course_code": "ARGE4108",
       "name": "土壤、地质与生态学综合实习",
       "credits": "1",
@@ -1488,11 +1590,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.arge4107.1c2a588b6da0",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4107.502238852959",
       "course_code": "ARGE4107",
       "name": "水资源与水环境管理实习",
       "credits": "1",
@@ -1501,11 +1604,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.arge4207.4a8a5cc0f547",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4207.b2c477e89111",
       "course_code": "ARGE4207",
       "name": "植物营养学实习",
       "credits": "1",
@@ -1514,11 +1618,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.arge4235.cd1d395f1841",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4235.236ff574e950",
       "course_code": "ARGE4235",
       "name": "生物统计与田间试验实习",
       "credits": "1",
@@ -1527,11 +1632,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.arge4126.084fc907e7e7",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4126.8767fe4e7ce2",
       "course_code": "ARGE4126",
       "name": "农业环境调查实习",
       "credits": "1",
@@ -1540,11 +1646,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.arge4110.928d7a295f35",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4110.43bb7b3b1b86",
       "course_code": "ARGE4110",
       "name": "土壤调查与评价实习",
       "credits": "1",
@@ -1553,11 +1660,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 7,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.arge4127.f253a7415a45",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4127.78bc3dd5116a",
       "course_code": "ARGE4127",
       "name": "农业资源调查实习",
       "credits": "1",
@@ -1566,11 +1674,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 7,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.arge4215.3f27bb3277e9",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4215.7d0f2f2995e4",
       "course_code": "ARGE4215",
       "name": "生产实习",
       "credits": "2",
@@ -1579,11 +1688,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.arge4283.f826dfc90a3d",
+      "course_id": "njau.agricultural-resources-environment-2024.arge4283.ec11006bed13",
       "course_code": "ARGE4283",
       "name": "毕业实习及毕业论文/设计",
       "credits": "8",
@@ -1592,11 +1702,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 8,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.gc1105.237d766e9551",
+      "course_id": "njau.agricultural-resources-environment-2024.gc1105.ea8906720fdf",
       "course_code": "GC1105",
       "name": "大学生心理健康教育",
       "credits": "2",
@@ -1605,11 +1716,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.gc1104.ee69aba915da",
+      "course_id": "njau.agricultural-resources-environment-2024.gc1104.38f7df104c74",
       "course_code": "GC1104",
       "name": "大学生安全教育",
       "credits": "1",
@@ -1618,11 +1730,12 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.gc1101.5737ab867192",
+      "course_id": "njau.agricultural-resources-environment-2024.gc1101.e86552ddfea7",
       "course_code": "GC1101",
       "name": "生涯规划与职业发展 Ⅰ",
       "credits": "0.5",
@@ -1633,11 +1746,12 @@
       "tag_requirement_ids": [
         "agricultural-resources-environment.innovation"
       ],
+      "counts_toward_progress": false,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.gc1102.032119cf9814",
+      "course_id": "njau.agricultural-resources-environment-2024.gc1102.658bbfd7b1a2",
       "course_code": "GC1102",
       "name": "生涯规划与职业发展 Ⅱ",
       "credits": "0.5",
@@ -1648,24 +1762,26 @@
       "tag_requirement_ids": [
         "agricultural-resources-environment.innovation"
       ],
+      "counts_toward_progress": false,
       "recommended_term": 5,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.gc1201.5a2c02a51628",
+      "course_id": "njau.agricultural-resources-environment-2024.gc1201.461395ca1da2",
       "course_code": "GC1201",
       "name": "大学生社会实践",
       "credits": "1",
       "aliases": [
         "Social Practice for Undergraduates"
       ],
-      "primary_requirement_id": "agricultural-resources-environment.practice",
+      "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": 7,
-      "selection_mode": "ASSIGNED"
+      "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.rrc1004.b6843585d7bc",
+      "course_id": "njau.agricultural-resources-environment-2024.rrc1004.e8e786d2fbf7",
       "course_code": "RRC1004",
       "name": "美学与大学生艺术素养（ACCS）",
       "credits": "1",
@@ -1674,24 +1790,26 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": null,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.gc1222.cb27f36a61aa",
+      "course_id": "njau.agricultural-resources-environment-2024.gc1222.8cf2387fe569",
       "course_code": "GC1222",
       "name": "大学生美育实践",
       "credits": "1",
       "aliases": [
         "College Students' aesthetic education practice"
       ],
-      "primary_requirement_id": "agricultural-resources-environment.practice",
+      "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": 7,
-      "selection_mode": "ASSIGNED"
+      "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.rrc1003.f00e4fab1ccd",
+      "course_id": "njau.agricultural-resources-environment-2024.rrc1003.3f1b93264d73",
       "course_code": "RRC1003",
       "name": "耕读教育理论",
       "credits": "1",
@@ -1700,6 +1818,7 @@
       ],
       "primary_requirement_id": "agricultural-resources-environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": null,
       "selection_mode": "AUTO_PRELOADED"
     }

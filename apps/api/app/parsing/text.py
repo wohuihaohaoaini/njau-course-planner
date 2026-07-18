@@ -4,7 +4,8 @@ from dataclasses import dataclass
 import re
 
 
-MARKER_CHARACTERS = "*#△★"
+MARKER_CHARACTERS = "*#△Δ★"
+CANONICAL_MARKERS = {"Δ": "△"}
 _TERM_PATTERN = re.compile(r"(?<!\d)([1-8])(?!\d)")
 
 
@@ -29,7 +30,11 @@ def parse_course_title(value: str) -> CourseTitle:
     lines = [compact_text(line) for line in value.splitlines()]
     nonempty_lines = [line for line in lines if line]
     primary_line = nonempty_lines[0] if nonempty_lines else ""
-    markers = tuple(marker for marker in primary_line if marker in MARKER_CHARACTERS)
+    markers = tuple(
+        CANONICAL_MARKERS.get(marker, marker)
+        for marker in primary_line
+        if marker in MARKER_CHARACTERS
+    )
     course_name = compact_text(primary_line.translate(str.maketrans("", "", MARKER_CHARACTERS)))
     english_name = next(
         (line for line in nonempty_lines[1:] if re.search(r"[A-Za-z]", line)), None

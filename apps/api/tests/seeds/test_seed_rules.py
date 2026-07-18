@@ -5,11 +5,13 @@ from decimal import Decimal
 from pathlib import Path
 from uuid import uuid4
 
+import pytest
 from sqlalchemy import func, select
 
 from app.db.base import Base
 from app.db.models import CourseMappingRow, CourseRow, RequirementRow
 from app.db.session import SessionFactory
+from app.repositories.public_rules import PublicRuleRepository
 from app.services.seed_rules import PROGRAM_METADATA, load_seed_file, seed_public_rules
 
 
@@ -85,7 +87,7 @@ EXPECTED_RULE_TOTALS = {
         "professional-elective": "16",
         "practice": "20",
         "research-track": "8",
-        "innovation": "8",
+        "innovation": "0",
         "cultural-quality": "2",
         "professor-open-research": "2",
         "other-major-recommended": "10",
@@ -95,8 +97,8 @@ EXPECTED_RULE_TOTALS = {
         "professional-required": "37.5",
         "professional-elective": "20",
         "practice": "20",
-        "research-track": "12",
-        "innovation": "8",
+        "research-track": "8",
+        "innovation": "0",
         "cultural-quality": "2",
         "professor-open-research": "2",
         "other-major-recommended": "8",
@@ -107,7 +109,7 @@ EXPECTED_RULE_TOTALS = {
         "professional-elective": "20",
         "practice": "20",
         "research-track": "8",
-        "innovation": "8",
+        "innovation": "0",
         "cultural-quality": "2",
         "professor-open-research": "2",
         "other-major-recommended": "8",
@@ -118,7 +120,7 @@ EXPECTED_RULE_TOTALS = {
         "professional-elective": "20",
         "practice": "20",
         "research-track": "7.5",
-        "innovation": "8",
+        "innovation": "0",
         "cultural-quality": "2",
         "professor-open-research": "2",
         "other-major-recommended": "8",
@@ -130,7 +132,7 @@ EXPECTED_RULE_TOTALS = {
         "professional-elective": "20",
         "practice": "20",
         "research-track": "6",
-        "innovation": "8",
+        "innovation": "0",
         "cultural-quality": "2",
         "professor-open-research": "2",
         "other-major-recommended": "6",
@@ -207,6 +209,9 @@ def test_curriculum_manifest_seals_source_candidates_and_terms() -> None:
         program_id: item["candidate_count"] for program_id, item in programs.items()
     } == EXPECTED_CANDIDATE_COUNTS
     assert {
+        program_id: item["catalog_count"] for program_id, item in programs.items()
+    } == EXPECTED_CANDIDATE_COUNTS
+    assert {
         program_id: item["source_total_credits"]
         for program_id, item in programs.items()
     } == EXPECTED_PROGRAM_TOTALS
@@ -239,16 +244,77 @@ def test_curriculum_manifest_seals_source_candidates_and_terms() -> None:
         assert all(
             requirement_suffix(candidate["primary_requirement_id"]) == "practice"
             for candidate in candidates
-            if not candidate["included_in_progress"]
+            if any(
+                section.replace(" ", "").startswith("集中实践环节")
+                for section in candidate["section_path"]
+            )
+        )
+        assert all(
+            candidate["counts_toward_progress"] == candidate["counted_credit"]
+            for candidate in candidates
         )
 
 
+def test_ecology_research_track_uses_eight_credit_source_evidence() -> None:
+    manifest = json.loads(
+        (PROGRAM_DIR / "2024-curriculum-manifest.json").read_text(encoding="utf-8")
+    )
+    ecology = next(
+        program
+        for program in manifest["programs"]
+        if program["program_version_id"] == "ecology-2024"
+    )
+
+    assert ecology["rule_totals"]["ecology.research-track"] == "8"
+    assert any(
+        "须在本课程组内修满8学分" in paragraph["text"]
+        for paragraph in ecology["source_paragraphs"]
+    )
+
+
+def test_practice_mapping_uses_only_normalized_section_headings() -> None:
+    manifest = json.loads(
+        (PROGRAM_DIR / "2024-curriculum-manifest.json").read_text(encoding="utf-8")
+    )
+    candidates = [
+        candidate
+        for program in manifest["programs"]
+        for candidate in program["candidates"]
+    ]
+
+    named_practice = [
+        candidate
+        for candidate in candidates
+        if candidate["course_name"] in {"实用笔译实践", "作物施肥理论与实践"}
+    ]
+    assert named_practice
+    assert all(
+        requirement_suffix(candidate["primary_requirement_id"]) != "practice"
+        for candidate in named_practice
+    )
+
+    section_practice = [
+        candidate
+        for candidate in candidates
+        if any(
+            section.replace(" ", "").startswith("集中实践环节")
+            for section in candidate["section_path"]
+        )
+    ]
+    assert section_practice
+    assert all(
+        requirement_suffix(candidate["primary_requirement_id"]) == "practice"
+        for candidate in section_practice
+    )
+
+
 def test_each_program_catalog_has_unique_name_credit_matches() -> None:
-    for path in PROGRAM_PATHS.values():
+    for program_id, path in PROGRAM_PATHS.items():
         rule_set = load_seed_file(path)
         identities = [(course.name.casefold(), course.credits) for course in rule_set.catalog]
         assert len(identities) == len(set(identities))
         assert len(rule_set.catalog) == len({course.course_id for course in rule_set.catalog})
+        assert len(rule_set.catalog) == EXPECTED_CANDIDATE_COUNTS[program_id]
 
 
 def test_curriculum_modes_and_practice_scope_match_source_sections() -> None:
@@ -344,6 +410,25 @@ def test_honors_courses_are_an_eight_credit_additional_tag() -> None:
     assert all(course.course_code and course.course_code.endswith("H") for course in tagged)
 
 
+def test_innovation_marker_is_hidden_zero_minimum_tag() -> None:
+    for path in PROGRAM_PATHS.values():
+        rules = load_seed_file(path)
+        innovation = next(
+            rule
+            for rule in rules.requirements
+            if requirement_suffix(rule.requirement_id) == "innovation"
+        )
+        tagged = [
+            course
+            for course in rules.catalog
+            if innovation.requirement_id in course.tag_requirement_ids
+        ]
+
+        assert innovation.minimum_credits == 0
+        assert innovation.included_in_scope is False
+        assert tagged
+
+
 def test_public_special_requirements_have_stable_suffixes_without_guessed_courses() -> None:
     expected = {
         "cultural-quality": Decimal("2"),
@@ -409,6 +494,16 @@ def test_honors_manual_checklists_preserve_source_cardinality() -> None:
 
 def test_curriculum_generation_is_deterministic(tmp_path: Path) -> None:
     source_dir = Path.home() / "Desktop" / "网站使用资料"
+    missing_sources = [
+        prefix
+        for prefix in ("01_", "02_", "03_", "04_", "05_")
+        if len(list(source_dir.glob(f"{prefix}*.docx"))) != 1
+    ]
+    if missing_sources:
+        pytest.skip(
+            "external curriculum DOCX files are unavailable: "
+            + ", ".join(missing_sources)
+        )
     output_dir = tmp_path / "first"
     second_output_dir = tmp_path / "second"
     command = [
@@ -518,6 +613,51 @@ def test_seed_is_idempotent() -> None:
     after = table_counts()
 
     assert after == before
+
+
+def test_repository_preserves_program_specific_arge4140_aliases() -> None:
+    expected_aliases = {
+        "agricultural-resources-environment-2024": {
+            "Global Changes and Carbon Neutrality",
+            "全球变化与碳中和（）",
+        },
+        "environmental-science-2024": {
+            "Global Change and Carbon Neutrality",
+        },
+        "honors-environmental-biology-2024": {
+            "Global Changes and Carbon Neutrality",
+        },
+    }
+    with SessionFactory() as session:
+        seed_public_rules(session, ROOT)
+        repository = PublicRuleRepository(session)
+        courses = {
+            program_id: next(
+                course
+                for course in repository.get_rule_set(program_id).catalog
+                if course.course_code == "ARGE4140"
+            )
+            for program_id in expected_aliases
+        }
+
+    assert len({course.course_id for course in courses.values()}) == len(courses)
+    assert {
+        program_id: set(course.aliases) for program_id, course in courses.items()
+    } == expected_aliases
+
+
+def test_seed_persists_mapping_progress_flag() -> None:
+    with SessionFactory() as session:
+        seed_public_rules(session, ROOT)
+        noncounting = list(
+            session.scalars(
+                select(CourseMappingRow).where(
+                    CourseMappingRow.counts_toward_progress.is_(False)
+                )
+            )
+        )
+
+    assert noncounting
 
 
 def test_seed_reconciles_obsolete_public_rule_rows() -> None:

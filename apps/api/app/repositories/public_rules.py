@@ -23,8 +23,26 @@ def merge_catalogs(
     program: list[CatalogCourse],
 ) -> list[CatalogCourse]:
     by_identity: dict[tuple[str, Decimal], CatalogCourse] = {}
-    for course in [*common, *program]:
-        by_identity[(normalize_course_name(course.name), course.credits)] = course
+    for source, courses in (("common", common), ("program", program)):
+        source_identities: set[tuple[str, Decimal]] = set()
+        for course in courses:
+            identity = (normalize_course_name(course.name), course.credits)
+            if identity in source_identities:
+                raise ValueError(
+                    f"{source} catalog contains an unmerged normalized-name "
+                    f"and credit collision for {course.name!r}"
+                )
+            source_identities.add(identity)
+            existing = by_identity.get(identity)
+            if existing is not None:
+                course = course.model_copy(
+                    update={
+                        "aliases": list(
+                            dict.fromkeys([*existing.aliases, *course.aliases])
+                        )
+                    }
+                )
+            by_identity[identity] = course
     return list(by_identity.values())
 
 
@@ -120,6 +138,7 @@ class PublicRuleRepository:
                     mapping.primary_requirement_id
                 ].rule_key,
                 tag_requirement_ids=mapping.tag_requirement_ids,
+                counts_toward_progress=mapping.counts_toward_progress,
                 recommended_term=mapping.recommended_term,
                 selection_mode=mapping.selection_mode,
             )

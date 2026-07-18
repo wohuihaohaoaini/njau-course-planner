@@ -44,9 +44,10 @@ def test_public_offerings_use_public_source_identity_and_query_indexes() -> None
 
 
 def test_course_mappings_prevents_duplicate_courses_per_program_version() -> None:
+    table = Base.metadata.tables["course_mappings"]
     constraints = {
         constraint.name: tuple(column.name for column in constraint.columns)
-        for constraint in Base.metadata.tables["course_mappings"].constraints
+        for constraint in table.constraints
         if isinstance(constraint, UniqueConstraint)
     }
 
@@ -54,3 +55,4 @@ def test_course_mappings_prevents_duplicate_courses_per_program_version() -> Non
         "program_version_id",
         "course_id",
     )
+    assert table.c.counts_toward_progress.nullable is False

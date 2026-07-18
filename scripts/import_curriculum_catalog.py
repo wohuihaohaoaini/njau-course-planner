@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import sys
 from typing import Any
+import unicodedata
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,7 +35,11 @@ from docx import Document  # noqa: E402
 
 
 MARKERS = "*#△★"
+SOURCE_MARKERS = "*#△Δ★"
 EMPTY_PARENTHESES = re.compile(r"[（(]\s*[）)]")
+SECTION_CREDIT_SUFFIX = re.compile(
+    r"\d+(?:\.\d+)?(?:\+\([\d.]+\))?学分.*$"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -89,7 +94,7 @@ PROGRAMS = (
         professional_required=Decimal("37.5"),
         professional_elective=Decimal("20"),
         practice=Decimal("20"),
-        research_track=Decimal("12"),
+        research_track=Decimal("8"),
         other_major_recommended=Decimal("8"),
     ),
     ProgramSpec(
@@ -242,10 +247,11 @@ def build_requirements(
             source_document,
             "innovation",
             "创新创业课程（*标注）",
-            Decimal("8"),
+            Decimal("0"),
             25,
             kind=RequirementKind.ADDITIONAL_TAG,
             counting_mode=CountingMode.TAG,
+            included_in_scope=False,
         ),
         requirement(
             spec,
@@ -332,20 +338,41 @@ def source_document_name(path: Path) -> str:
 
 
 def clean_name(value: str) -> str:
-    return " ".join(EMPTY_PARENTHESES.sub("", value).split())
+    without_markers = value.replace("Δ", "").replace("△", "")
+    return " ".join(EMPTY_PARENTHESES.sub("", without_markers).split())
 
 
 def clean_code(value: str | None) -> tuple[str | None, list[str]]:
     if value is None:
         return None, []
-    markers = [character for character in value if character in MARKERS]
-    code = "".join(character for character in value if character not in MARKERS).strip()
+    markers = [
+        "△" if character == "Δ" else character
+        for character in value
+        if character in SOURCE_MARKERS
+    ]
+    code = "".join(
+        character for character in value if character not in SOURCE_MARKERS
+    ).strip()
     return code or None, markers
 
 
 def ordered_markers(*groups: list[str]) -> list[str]:
-    found = {marker for group in groups for marker in group}
+    found = {
+        "△" if marker == "Δ" else marker
+        for group in groups
+        for marker in group
+    }
     return [marker for marker in MARKERS if marker in found]
+
+
+def normalized_section_heading(value: str) -> str:
+    normalized = unicodedata.normalize("NFKC", value)
+    compact = re.sub(r"\s+", "", normalized)
+    return SECTION_CREDIT_SUFFIX.sub("", compact).rstrip("：:")
+
+
+def has_section_heading(sections: list[str], heading: str) -> bool:
+    return heading in {normalized_section_heading(section) for section in sections}
 
 
 def mapping_for_candidate(
@@ -356,7 +383,6 @@ def mapping_for_candidate(
     markers: list[str],
 ) -> tuple[str, list[str], SelectionMode]:
     sections = candidate.evidence.section_path
-    section_text = " > ".join(sections)
     if spec.program_version_id == "honors-environmental-biology-2024":
         if catalog_name == "优质学术讲座":
             return requirement_id(spec, "honors-lectures"), [], SelectionMode.ASSIGNED
@@ -364,16 +390,16 @@ def mapping_for_candidate(
             return requirement_id(spec, "summer-interterm"), [], SelectionMode.ASSIGNED
 
     tags: list[str] = []
-    if not candidate.included_in_progress or "集中实践环节" in section_text:
+    if has_section_heading(sections, "集中实践环节"):
         primary = requirement_id(spec, "practice")
         mode = SelectionMode.ASSIGNED
-    elif "专业必修课" in section_text:
+    elif has_section_heading(sections, "专业必修课"):
         primary = requirement_id(spec, "professional-required")
         mode = SelectionMode.AUTO_PRELOADED
-    elif "专业选修课" in section_text:
+    elif has_section_heading(sections, "专业选修课"):
         primary = requirement_id(spec, "professional-elective")
         mode = SelectionMode.SELF_SELECT
-        if "学术研究类课程组" in section_text:
+        if has_section_heading(sections, "学术研究类课程组"):
             tags.append(requirement_id(spec, "research-track"))
     else:
         primary = requirement_id(spec, "public-required")
@@ -384,7 +410,7 @@ def mapping_for_candidate(
     if (
         spec.program_version_id == "environmental-engineering-2024"
         and "★" in markers
-        and "专业选修课" in section_text
+        and has_section_heading(sections, "专业选修课")
     ):
         tags.append(requirement_id(spec, "limited-electives"))
     if (
@@ -401,15 +427,19 @@ def course_identity(name: str, credits: Decimal) -> tuple[str, Decimal]:
 
 
 def course_id_for(
+    program_version_id: str,
     course_code: str | None,
     name: str,
     credits: Decimal,
 ) -> str:
-    identity = f"{normalize_course_name(name)}:{decimal_text(credits)}"
+    identity = (
+        f"{program_version_id}:{normalize_course_name(name)}:"
+        f"{decimal_text(credits)}"
+    )
     digest = sha256(identity.encode("utf-8")).hexdigest()[:12]
     code_part = course_code.casefold() if course_code else "uncoded"
     code_part = re.sub(r"[^a-z0-9._-]+", "-", code_part).strip("-")
-    return f"njau.{code_part or 'uncoded'}.{digest}"
+    return f"njau.{program_version_id}.{code_part or 'uncoded'}.{digest}"
 
 
 def source_term_text(candidate: ParsedCourseCandidate) -> str:
@@ -514,6 +544,7 @@ def build_program(
         if existing is None:
             course = CatalogCourse(
                 course_id=course_id_for(
+                    spec.program_version_id,
                     course_code,
                     catalog_name,
                     candidate.credit.value,
@@ -524,6 +555,7 @@ def build_program(
                 aliases=list(dict.fromkeys(aliases)),
                 primary_requirement_id=primary,
                 tag_requirement_ids=tags,
+                counts_toward_progress=candidate.credit.counted,
                 recommended_term=(
                     candidate.terms[0]
                     if candidate.term_note is None and len(candidate.terms) == 1
@@ -538,11 +570,14 @@ def build_program(
                 existing.primary_requirement_id != primary
                 or existing.tag_requirement_ids != tags
                 or existing.selection_mode != selection_mode
+                or existing.course_code != course_code
+                or existing.counts_toward_progress != candidate.credit.counted
             ):
                 raise ValueError(
                     f"ambiguous duplicate candidate {candidate.course_name!r} in "
                     f"{source_path.name}"
                 )
+            existing.aliases = list(dict.fromkeys([*existing.aliases, *aliases]))
             course = existing
 
         nonstandard = candidate.term_note is not None or len(candidate.terms) != 1
@@ -556,6 +591,7 @@ def build_program(
                 "catalog_name": catalog_name,
                 "credits": decimal_text(candidate.credit.value),
                 "counted_credit": candidate.credit.counted,
+                "counts_toward_progress": course.counts_toward_progress,
                 "source_terms": candidate.terms,
                 "source_term_text": source_term_text(candidate),
                 "nonstandard_term": nonstandard,
@@ -571,6 +607,12 @@ def build_program(
                 "row_number": candidate.evidence.row_number,
                 "original_text_sha256": candidate.evidence.original_text_sha256,
             }
+        )
+
+    if len(catalog) != spec.expected_candidates:
+        raise ValueError(
+            f"{source_path.name} contains normalized-name and credit collisions "
+            "that were not emitted as distinct catalog rows"
         )
 
     rule_set = RuleSet(

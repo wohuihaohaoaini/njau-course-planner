@@ -47,6 +47,13 @@ def test_normalization_handles_width_spaces_and_brackets() -> None:
     )
 
 
+def test_normalization_canonicalizes_and_strips_triangle_marker() -> None:
+    assert normalize_course_name("交叉复合课程Δ") == normalize_course_name(
+        "交叉复合课程△"
+    )
+    assert normalize_course_name("交叉复合课程Δ") == "交叉复合课程"
+
+
 def test_code_match_has_high_confidence() -> None:
     result = match_course(record("名称发生变化", "1.0", "GE1001"), CATALOG)
 

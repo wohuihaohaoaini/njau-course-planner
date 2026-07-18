@@ -72,12 +72,12 @@
     {
       "requirement_id": "environment.innovation",
       "name": "创新创业课程（*标注）",
-      "minimum_credits": "8",
+      "minimum_credits": "0",
       "minimum_courses": 0,
       "recommendation_priority": 25,
       "kind": "ADDITIONAL_TAG",
       "counting_mode": "TAG",
-      "included_in_scope": true,
+      "included_in_scope": false,
       "active_goals": [],
       "source_document": "环境科学（2024级）--2025.3",
       "source_version": "2025.3"
@@ -124,7 +124,7 @@
   ],
   "catalog": [
     {
-      "course_id": "njau.marx1022.dd9bb83503bb",
+      "course_id": "njau.environmental-science-2024.marx1022.3883add53f4f",
       "course_code": "MARX1022",
       "name": "思想道德与法治",
       "credits": "3",
@@ -133,11 +133,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.marx1010.409d8991f9f4",
+      "course_id": "njau.environmental-science-2024.marx1010.ac35245fcada",
       "course_code": "MARX1010",
       "name": "中国近现代史纲要",
       "credits": "3",
@@ -146,11 +147,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.marx1024.dc1ee92abd24",
+      "course_id": "njau.environmental-science-2024.marx1024.3748a99fbf9a",
       "course_code": "MARX1024",
       "name": "毛泽东思想和中国特色社会主义理论体系概论",
       "credits": "3",
@@ -159,11 +161,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.marx1023.361476a878a8",
+      "course_id": "njau.environmental-science-2024.marx1023.3808ac14effe",
       "course_code": "MARX1023",
       "name": "习近平新时代中国特色社会主义思想概论",
       "credits": "3",
@@ -172,11 +175,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.marx1021.fdf5216615a1",
+      "course_id": "njau.environmental-science-2024.marx1021.e1cc34472648",
       "course_code": "MARX1021",
       "name": "马克思主义基本原理",
       "credits": "3",
@@ -185,11 +189,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.marx1012.e577b93b99da",
+      "course_id": "njau.environmental-science-2024.marx1012.685af26bbd20",
       "course_code": "MARX1012",
       "name": "形势与政策",
       "credits": "2",
@@ -198,11 +203,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": null,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.tsjy1005.3aff40b6c358",
+      "course_id": "njau.environmental-science-2024.tsjy1005.36ad7ea238fe",
       "course_code": "TSJY1005",
       "name": "中国共产党历史专题",
       "credits": "1",
@@ -211,11 +217,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": null,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.elc1055.c565aa854bcc",
+      "course_id": "njau.environmental-science-2024.elc1055.51e07a91e4ce",
       "course_code": "ELC1055",
       "name": "新中国史",
       "credits": "1",
@@ -224,11 +231,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": null,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.elc1056.098faf7a2d6f",
+      "course_id": "njau.environmental-science-2024.elc1056.3760b5e8ea97",
       "course_code": "ELC1056",
       "name": "改革开放史",
       "credits": "1",
@@ -237,11 +245,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": null,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.elc1057.e8ae17bae85d",
+      "course_id": "njau.environmental-science-2024.elc1057.2440f13bb700",
       "course_code": "ELC1057",
       "name": "社会主义发展史",
       "credits": "1",
@@ -250,11 +259,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": null,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1141.217070a174b8",
+      "course_id": "njau.environmental-science-2024.foll1141.bb63df45b2cb",
       "course_code": "FOLL1141",
       "name": "进阶英语听说 Ⅰ",
       "credits": "2",
@@ -263,11 +273,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1143.d9c760cd4720",
+      "course_id": "njau.environmental-science-2024.foll1143.732317f027a4",
       "course_code": "FOLL1143",
       "name": "进阶英语读写 Ⅰ",
       "credits": "2",
@@ -276,11 +287,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1142.cb3dea58628f",
+      "course_id": "njau.environmental-science-2024.foll1142.301e3b57e1a2",
       "course_code": "FOLL1142",
       "name": "进阶英语听说 Ⅱ",
       "credits": "2",
@@ -289,11 +301,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1144.6ebdc7f97e8a",
+      "course_id": "njau.environmental-science-2024.foll1144.d2ecb31184b1",
       "course_code": "FOLL1144",
       "name": "进阶英语读写 Ⅱ",
       "credits": "2",
@@ -302,11 +315,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1145.fde80ab62ea9",
+      "course_id": "njau.environmental-science-2024.foll1145.de934099b421",
       "course_code": "FOLL1145",
       "name": "英语演讲艺术",
       "credits": "2",
@@ -315,24 +329,26 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1146.53620914559f",
+      "course_id": "njau.environmental-science-2024.foll1146.292db6307581",
       "course_code": "FOLL1146",
       "name": "实用笔译实践",
       "credits": "2",
       "aliases": [
         "Translation Practices"
       ],
-      "primary_requirement_id": "environment.practice",
+      "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
-      "selection_mode": "ASSIGNED"
+      "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1147.d5a23e7fcfac",
+      "course_id": "njau.environmental-science-2024.foll1147.b40b01124fb5",
       "course_code": "FOLL1147",
       "name": "英语文学赏析",
       "credits": "2",
@@ -341,11 +357,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1148.549bb1ea27ea",
+      "course_id": "njau.environmental-science-2024.foll1148.6c99d56bcfe5",
       "course_code": "FOLL1148",
       "name": "传媒英语阅读",
       "credits": "2",
@@ -354,11 +371,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1131.c667d22badef",
+      "course_id": "njau.environmental-science-2024.foll1131.3025edd5ffd0",
       "course_code": "FOLL1131",
       "name": "跨文化交际",
       "credits": "2",
@@ -367,11 +385,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1149.dbb7fa2d3bcc",
+      "course_id": "njau.environmental-science-2024.foll1149.76244f643a9d",
       "course_code": "FOLL1149",
       "name": "农业学术文献英语",
       "credits": "2",
@@ -380,11 +399,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1151.489c0a80d1ce",
+      "course_id": "njau.environmental-science-2024.foll1151.0842cf24eec6",
       "course_code": "FOLL1151",
       "name": "商务英语听说",
       "credits": "2",
@@ -393,11 +413,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1163.4c068643410f",
+      "course_id": "njau.environmental-science-2024.foll1163.dc6aec941243",
       "course_code": "FOLL1163",
       "name": "农科英语",
       "credits": "2",
@@ -406,11 +427,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1157.5e4a4e508db8",
+      "course_id": "njau.environmental-science-2024.foll1157.497c974c74e6",
       "course_code": "FOLL1157",
       "name": "综合英语 Ⅰ",
       "credits": "2",
@@ -419,11 +441,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1158.0f4528ddbdb0",
+      "course_id": "njau.environmental-science-2024.foll1158.6d7e5b971216",
       "course_code": "FOLL1158",
       "name": "综合英语 Ⅱ",
       "credits": "2",
@@ -432,11 +455,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1139.4533682fedcd",
+      "course_id": "njau.environmental-science-2024.foll1139.80b3cc924a5f",
       "course_code": "FOLL1139",
       "name": "综合英语 Ⅲ",
       "credits": "2",
@@ -445,11 +469,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1140.e86b717d88fe",
+      "course_id": "njau.environmental-science-2024.foll1140.06a863fbc8e4",
       "course_code": "FOLL1140",
       "name": "综合英语 Ⅳ",
       "credits": "2",
@@ -458,11 +483,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.cost1132.008742a7001d",
+      "course_id": "njau.environmental-science-2024.cost1132.b6fd3b1b5f16",
       "course_code": "COST1132",
       "name": "信息技术基础",
       "credits": "1",
@@ -471,11 +497,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.cost1133.6b8e9051220b",
+      "course_id": "njau.environmental-science-2024.cost1133.50f53ed2176d",
       "course_code": "COST1133",
       "name": "Python程序设计",
       "credits": "3",
@@ -484,11 +511,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.math2110.f9635ecd316d",
+      "course_id": "njau.environmental-science-2024.math2110.d211bf1d3529",
       "course_code": "MATH2110",
       "name": "微积分IB",
       "credits": "5",
@@ -497,11 +525,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.phys2101.dbb9b6dc39b6",
+      "course_id": "njau.environmental-science-2024.phys2101.1ea9c503abea",
       "course_code": "PHYS2101",
       "name": "物理学B",
       "credits": "2",
@@ -510,11 +539,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.phys2109.b6d4660ef838",
+      "course_id": "njau.environmental-science-2024.phys2109.7b2d4053fa39",
       "course_code": "PHYS2109",
       "name": "物理学实验B",
       "credits": "0.5",
@@ -523,11 +553,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.chem2118.dc0347e078b9",
+      "course_id": "njau.environmental-science-2024.chem2118.a0abf653306a",
       "course_code": "CHEM2118",
       "name": "无机及分析化学",
       "credits": "5",
@@ -536,11 +567,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.math2114.f309e382c2cd",
+      "course_id": "njau.environmental-science-2024.math2114.4aea6cf73b7c",
       "course_code": "MATH2114",
       "name": "概率论",
       "credits": "2",
@@ -549,11 +581,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.chem2110.05aad40c1f0c",
+      "course_id": "njau.environmental-science-2024.chem2110.d08e2c3691cc",
       "course_code": "CHEM2110",
       "name": "实验化学Ⅰ",
       "credits": "1.5",
@@ -562,11 +595,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.math2116.89d19732e477",
+      "course_id": "njau.environmental-science-2024.math2116.604d2a013d35",
       "course_code": "MATH2116",
       "name": "线性代数B",
       "credits": "2",
@@ -575,11 +609,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.chem2119.45c096807e05",
+      "course_id": "njau.environmental-science-2024.chem2119.e816c5674bbb",
       "course_code": "CHEM2119",
       "name": "有机化学",
       "credits": "4",
@@ -588,11 +623,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.math2111.1d4e568d8245",
+      "course_id": "njau.environmental-science-2024.math2111.4405746f1781",
       "course_code": "MATH2111",
       "name": "微积分II B",
       "credits": "3",
@@ -601,11 +637,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.chem2111.1a554e27609e",
+      "course_id": "njau.environmental-science-2024.chem2111.ef0bce4e3560",
       "course_code": "CHEM2111",
       "name": "实验化学Ⅱ",
       "credits": "1",
@@ -614,11 +651,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.chem2105.78e47f5a916e",
+      "course_id": "njau.environmental-science-2024.chem2105.424c14248480",
       "course_code": "CHEM2105",
       "name": "物理化学与胶体化学",
       "credits": "3",
@@ -627,11 +665,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.pe1001.5a97bfa097fb",
+      "course_id": "njau.environmental-science-2024.pe1001.333efb464e15",
       "course_code": "PE1001",
       "name": "体育 Ⅰ",
       "credits": "1",
@@ -640,11 +679,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.pe1002.633e14b38984",
+      "course_id": "njau.environmental-science-2024.pe1002.d1808a077200",
       "course_code": "PE1002",
       "name": "体育 Ⅱ",
       "credits": "1",
@@ -653,11 +693,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.pe1003.9d5ea455051e",
+      "course_id": "njau.environmental-science-2024.pe1003.6d2ae8041bd4",
       "course_code": "PE1003",
       "name": "体育 Ⅲ",
       "credits": "1",
@@ -666,11 +707,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.pe1004.ede4c4fd1b06",
+      "course_id": "njau.environmental-science-2024.pe1004.f7bdda572a92",
       "course_code": "PE1004",
       "name": "体育 Ⅳ",
       "credits": "1",
@@ -679,11 +721,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.gc1220.cadec00ed4d3",
+      "course_id": "njau.environmental-science-2024.gc1220.d7e15221de05",
       "course_code": "GC1220",
       "name": "军事技能训练",
       "credits": "2",
@@ -692,11 +735,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.gc1227.773a288782a3",
+      "course_id": "njau.environmental-science-2024.gc1227.d4c2495a0025",
       "course_code": "GC1227",
       "name": "军事理论",
       "credits": "2",
@@ -705,11 +749,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.marx1025.6585abfd7ed0",
+      "course_id": "njau.environmental-science-2024.marx1025.1e13ff977562",
       "course_code": "MARX1025",
       "name": "国家安全教育",
       "credits": "1",
@@ -718,11 +763,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.gc1228.0df2d2274de5",
+      "course_id": "njau.environmental-science-2024.gc1228.87306b19e2d3",
       "course_code": "GC1228",
       "name": "大学生创新创业基础",
       "credits": "2",
@@ -733,11 +779,12 @@
       "tag_requirement_ids": [
         "environment.innovation"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.arge3106.5d9ce38f4743",
+      "course_id": "njau.environmental-science-2024.arge3106.bf9bd7130403",
       "course_code": "ARGE3106",
       "name": "学科导论",
       "credits": "1",
@@ -746,11 +793,12 @@
       ],
       "primary_requirement_id": "environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.biol3301.f7f5ce250f55",
+      "course_id": "njau.environmental-science-2024.biol3301.2e53e5a6533d",
       "course_code": "BIOL3301",
       "name": "基础微生物学",
       "credits": "2",
@@ -759,11 +807,12 @@
       ],
       "primary_requirement_id": "environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.biol3308.8e5eec26ebb6",
+      "course_id": "njau.environmental-science-2024.biol3308.6276a4e15bd6",
       "course_code": "BIOL3308",
       "name": "基础微生物学实验",
       "credits": "0.5",
@@ -772,11 +821,12 @@
       ],
       "primary_requirement_id": "environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense3102.99cd3b5617f2",
+      "course_id": "njau.environmental-science-2024.ense3102.f4e17d372867",
       "course_code": "ENSE3102",
       "name": "环境学",
       "credits": "2",
@@ -785,11 +835,12 @@
       ],
       "primary_requirement_id": "environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense3102b.e2b0f2488cfc",
+      "course_id": "njau.environmental-science-2024.ense3102b.f48210ac20f4",
       "course_code": "ENSE3102B",
       "name": "环境学（双语）",
       "credits": "2",
@@ -798,11 +849,12 @@
       ],
       "primary_requirement_id": "environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.biol2401.2a39a445f8dd",
+      "course_id": "njau.environmental-science-2024.biol2401.84f9bae54904",
       "course_code": "BIOL2401",
       "name": "基础生物化学",
       "credits": "2",
@@ -811,11 +863,12 @@
       ],
       "primary_requirement_id": "environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.biol2408.f82c4efe20d9",
+      "course_id": "njau.environmental-science-2024.biol2408.34b0d66caec1",
       "course_code": "BIOL2408",
       "name": "基础生物化学实验",
       "credits": "1",
@@ -824,11 +877,12 @@
       ],
       "primary_requirement_id": "environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.arge3133.5c1b79c76b7e",
+      "course_id": "njau.environmental-science-2024.arge3133.87d15c35b913",
       "course_code": "ARGE3133",
       "name": "土壤学",
       "credits": "2",
@@ -837,11 +891,12 @@
       ],
       "primary_requirement_id": "environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense4209.02edf7e34bbd",
+      "course_id": "njau.environmental-science-2024.ense4209.4eba13c1b14d",
       "course_code": "ENSE4209",
       "name": "环境科学实验I（土壤学）",
       "credits": "0.5",
@@ -850,11 +905,12 @@
       ],
       "primary_requirement_id": "environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.arge3119.01e3c9f86256",
+      "course_id": "njau.environmental-science-2024.arge3119.dd53ea170be8",
       "course_code": "ARGE3119",
       "name": "环境地学",
       "credits": "2",
@@ -863,11 +919,12 @@
       ],
       "primary_requirement_id": "environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense4166.e6e6352e4378",
+      "course_id": "njau.environmental-science-2024.ense4166.149bf87a46d0",
       "course_code": "ENSE4166",
       "name": "环境经济学与环境管理",
       "credits": "2",
@@ -878,11 +935,12 @@
       "tag_requirement_ids": [
         "environment.innovation"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense3124.bcbd429db6b8",
+      "course_id": "njau.environmental-science-2024.ense3124.01bfed7c66d4",
       "course_code": "ENSE3124",
       "name": "环境微生物学",
       "credits": "2",
@@ -891,11 +949,12 @@
       ],
       "primary_requirement_id": "environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense3145.81c0c9dd4aaa",
+      "course_id": "njau.environmental-science-2024.ense3145.5ec360fca420",
       "course_code": "ENSE3145",
       "name": "环境微生物学实验",
       "credits": "1",
@@ -904,11 +963,12 @@
       ],
       "primary_requirement_id": "environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense3136.82383d58dd5f",
+      "course_id": "njau.environmental-science-2024.ense3136.946b9a614de2",
       "course_code": "ENSE3136",
       "name": "环境工程学",
       "credits": "3",
@@ -919,11 +979,12 @@
       "tag_requirement_ids": [
         "environment.innovation"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense4114.e6f98aaf12cc",
+      "course_id": "njau.environmental-science-2024.ense4114.9f93f751a1b2",
       "course_code": "ENSE4114",
       "name": "环境规划学",
       "credits": "2",
@@ -932,11 +993,12 @@
       ],
       "primary_requirement_id": "environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense3107.102e1892dba3",
+      "course_id": "njau.environmental-science-2024.ense3107.7d9c2f14d65b",
       "course_code": "ENSE3107",
       "name": "环境化学",
       "credits": "3",
@@ -947,11 +1009,12 @@
       "tag_requirement_ids": [
         "environment.innovation"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense4159.a9ade3f169f1",
+      "course_id": "njau.environmental-science-2024.ense4159.c0e7b1b9dae0",
       "course_code": "ENSE4159",
       "name": "环境科学实验III（环境化学）",
       "credits": "1",
@@ -960,11 +1023,12 @@
       ],
       "primary_requirement_id": "environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense4107.8a1d5952f931",
+      "course_id": "njau.environmental-science-2024.ense4107.e7104b5ccd1e",
       "course_code": "ENSE4107",
       "name": "环境监测",
       "credits": "3",
@@ -973,11 +1037,12 @@
       ],
       "primary_requirement_id": "environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense4172.32a65e28e782",
+      "course_id": "njau.environmental-science-2024.ense4172.f1341c8c22ab",
       "course_code": "ENSE4172",
       "name": "环境科学实验II（环境监测）",
       "credits": "1.5",
@@ -986,11 +1051,12 @@
       ],
       "primary_requirement_id": "environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense3110.1348b898ed41",
+      "course_id": "njau.environmental-science-2024.ense3110.7a41baffd155",
       "course_code": "ENSE3110",
       "name": "环境生物学",
       "credits": "3",
@@ -1001,11 +1067,12 @@
       "tag_requirement_ids": [
         "environment.innovation"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense4160.c4d03f063b91",
+      "course_id": "njau.environmental-science-2024.ense4160.63b86589bf2e",
       "course_code": "ENSE4160",
       "name": "环境科学实验IV（环境生物学）",
       "credits": "1",
@@ -1014,11 +1081,12 @@
       ],
       "primary_requirement_id": "environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense4115.1b844e686488",
+      "course_id": "njau.environmental-science-2024.ense4115.bcd14b494e0d",
       "course_code": "ENSE4115",
       "name": "环境影响评价",
       "credits": "2",
@@ -1027,11 +1095,12 @@
       ],
       "primary_requirement_id": "environment.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.gc4001.4ecbf267c8df",
+      "course_id": "njau.environmental-science-2024.gc4001.19f785c071b2",
       "course_code": "GC4001",
       "name": "大学生创新训练计划（SRT）",
       "credits": "1",
@@ -1043,11 +1112,12 @@
         "environment.research-track",
         "environment.innovation"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.arge4140.b5f1297560d1",
+      "course_id": "njau.environmental-science-2024.arge4140.afe587174b4b",
       "course_code": "ARGE4140",
       "name": "全球变化与碳中和",
       "credits": "1",
@@ -1058,11 +1128,12 @@
       "tag_requirement_ids": [
         "environment.research-track"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4188.f2e46a85cbe4",
+      "course_id": "njau.environmental-science-2024.ense4188.a3393e4c3c3b",
       "course_code": "ENSE4188",
       "name": "环境统计学与大数据",
       "credits": "2",
@@ -1073,11 +1144,12 @@
       "tag_requirement_ids": [
         "environment.research-track"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense3159.28abb55db97e",
+      "course_id": "njau.environmental-science-2024.ense3159.103ee01f3156",
       "course_code": "ENSE3159",
       "name": "环境毒理学",
       "credits": "1",
@@ -1088,11 +1160,12 @@
       "tag_requirement_ids": [
         "environment.research-track"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4189.ac94853b41a0",
+      "course_id": "njau.environmental-science-2024.ense4189.09e0f47bcbd4",
       "course_code": "ENSE4189",
       "name": "环境科学仪器分析",
       "credits": "2",
@@ -1103,11 +1176,12 @@
       "tag_requirement_ids": [
         "environment.research-track"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4190.92e711827372",
+      "course_id": "njau.environmental-science-2024.ense4190.9735f7cd3c1f",
       "course_code": "ENSE4190",
       "name": "环境科学专业英语（文献讨论）",
       "credits": "1",
@@ -1118,11 +1192,12 @@
       "tag_requirement_ids": [
         "environment.research-track"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense3144.9715a997fd6f",
+      "course_id": "njau.environmental-science-2024.ense3144.df6bf0aa93e3",
       "course_code": "ENSE3144",
       "name": "CAD制图",
       "credits": "1",
@@ -1131,11 +1206,12 @@
       ],
       "primary_requirement_id": "environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4142.8fd6ee7e3219",
+      "course_id": "njau.environmental-science-2024.ense4142.49015cf6eef0",
       "course_code": "ENSE4142",
       "name": "物理性污染控制",
       "credits": "2",
@@ -1144,11 +1220,12 @@
       ],
       "primary_requirement_id": "environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4132.c1bc79e9e292",
+      "course_id": "njau.environmental-science-2024.ense4132.3fbf829f6902",
       "course_code": "ENSE4132",
       "name": "固体废弃物处理与利用",
       "credits": "2",
@@ -1159,11 +1236,12 @@
       "tag_requirement_ids": [
         "environment.innovation"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense3132.f6c88848ba9a",
+      "course_id": "njau.environmental-science-2024.ense3132.c7f9ca7dd5d7",
       "course_code": "ENSE3132",
       "name": "土壤污染控制与修复",
       "credits": "2",
@@ -1174,37 +1252,40 @@
       "tag_requirement_ids": [
         "environment.innovation"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4192.3f7da54e96bb",
+      "course_id": "njau.environmental-science-2024.ense4192.48742ec1f4d9",
       "course_code": "ENSE4192",
       "name": "水污染控制工程实践与课程设计",
       "credits": "1",
       "aliases": [
         "Practice and Design of Water Pollution Control Engineering"
       ],
-      "primary_requirement_id": "environment.practice",
+      "primary_requirement_id": "environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 7,
-      "selection_mode": "ASSIGNED"
+      "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4193.237b0412d3ea",
+      "course_id": "njau.environmental-science-2024.ense4193.09dff690a277",
       "course_code": "ENSE4193",
       "name": "大气污染控制工程实践与课程设计",
       "credits": "1",
       "aliases": [
         "Air Pollution Control Practice and Design"
       ],
-      "primary_requirement_id": "environment.practice",
+      "primary_requirement_id": "environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 7,
-      "selection_mode": "ASSIGNED"
+      "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4138.fbfc95004487",
+      "course_id": "njau.environmental-science-2024.ense4138.efdd2d1288e3",
       "course_code": "ENSE4138",
       "name": "环境有机污染化学",
       "credits": "2",
@@ -1213,11 +1294,12 @@
       ],
       "primary_requirement_id": "environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4194.593aa78a045b",
+      "course_id": "njau.environmental-science-2024.ense4194.47c94284d6a9",
       "course_code": "ENSE4194",
       "name": "水环境化学",
       "credits": "2",
@@ -1226,11 +1308,12 @@
       ],
       "primary_requirement_id": "environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4223.34b7145208ed",
+      "course_id": "njau.environmental-science-2024.ense4223.9cf4a31e6744",
       "course_code": "ENSE4223",
       "name": "土壤环境化学（环境科学）",
       "credits": "2",
@@ -1239,11 +1322,12 @@
       ],
       "primary_requirement_id": "environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4197.3b019c3494ae",
+      "course_id": "njau.environmental-science-2024.ense4197.2d52736ed9ae",
       "course_code": "ENSE4197",
       "name": "环境新型污染与健康",
       "credits": "2",
@@ -1254,11 +1338,12 @@
       "tag_requirement_ids": [
         "environment.innovation"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4178.5ee953a6c8c7",
+      "course_id": "njau.environmental-science-2024.ense4178.bfe689540898",
       "course_code": "ENSE4178",
       "name": "水文地质学与地下水污染修复",
       "credits": "2",
@@ -1267,11 +1352,12 @@
       ],
       "primary_requirement_id": "environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 7,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.arge3102.09cdef7b49e8",
+      "course_id": "njau.environmental-science-2024.arge3102.8962d02359f0",
       "course_code": "ARGE3102",
       "name": "普通生态学",
       "credits": "2",
@@ -1280,11 +1366,12 @@
       ],
       "primary_requirement_id": "environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4170.d874e4301e0b",
+      "course_id": "njau.environmental-science-2024.ense4170.073f6b76d225",
       "course_code": "ENSE4170",
       "name": "清洁生产概论",
       "credits": "1",
@@ -1293,11 +1380,12 @@
       ],
       "primary_requirement_id": "environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4196.6f82e0b9891c",
+      "course_id": "njau.environmental-science-2024.ense4196.d22f11f4ab66",
       "course_code": "ENSE4196",
       "name": "环境管理与环境政策",
       "credits": "1",
@@ -1308,11 +1396,12 @@
       "tag_requirement_ids": [
         "environment.innovation"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4198.abe508bf5b75",
+      "course_id": "njau.environmental-science-2024.ense4198.d84f2a3642fb",
       "course_code": "ENSE4198",
       "name": "环境法学",
       "credits": "2",
@@ -1321,11 +1410,12 @@
       ],
       "primary_requirement_id": "environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 7,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.arge3150.31fcfe3c85fb",
+      "course_id": "njau.environmental-science-2024.arge3150.843efff692fe",
       "course_code": "ARGE3150",
       "name": "应用遥感技术",
       "credits": "1",
@@ -1334,11 +1424,12 @@
       ],
       "primary_requirement_id": "environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 7,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4163.e126eeb73f3d",
+      "course_id": "njau.environmental-science-2024.ense4163.ea29004dcbde",
       "course_code": "ENSE4163",
       "name": "环境监理",
       "credits": "1",
@@ -1347,11 +1438,12 @@
       ],
       "primary_requirement_id": "environment.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 7,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4153.d64ad4df37dc",
+      "course_id": "njau.environmental-science-2024.ense4153.ed29f6621d05",
       "course_code": "ENSE4153",
       "name": "环境地学实习",
       "credits": "1",
@@ -1360,11 +1452,12 @@
       ],
       "primary_requirement_id": "environment.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.ense4148.6c3f12bc6941",
+      "course_id": "njau.environmental-science-2024.ense4148.5b84a2873012",
       "course_code": "ENSE4148",
       "name": "科研基础训练",
       "credits": "1",
@@ -1373,11 +1466,12 @@
       ],
       "primary_requirement_id": "environment.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.ense4126.96513e25958e",
+      "course_id": "njau.environmental-science-2024.ense4126.79bb9fc5c140",
       "course_code": "ENSE4126",
       "name": "认识实习",
       "credits": "1",
@@ -1386,11 +1480,12 @@
       ],
       "primary_requirement_id": "environment.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.ense4127.c951fef36b89",
+      "course_id": "njau.environmental-science-2024.ense4127.043b59c7a6a2",
       "course_code": "ENSE4127",
       "name": "生产实习",
       "credits": "1",
@@ -1399,11 +1494,12 @@
       ],
       "primary_requirement_id": "environment.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.ense4184.0784b50a5d18",
+      "course_id": "njau.environmental-science-2024.ense4184.5656c22e381b",
       "course_code": "ENSE4184",
       "name": "环境科学综合实验",
       "credits": "3",
@@ -1412,11 +1508,12 @@
       ],
       "primary_requirement_id": "environment.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 7,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.ense4186.47dc4e7c6c48",
+      "course_id": "njau.environmental-science-2024.ense4186.f81d0e1c2acc",
       "course_code": "ENSE4186",
       "name": "环境调查与实践",
       "credits": "2",
@@ -1425,11 +1522,12 @@
       ],
       "primary_requirement_id": "environment.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 7,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.ense4177.655d9f6f85bb",
+      "course_id": "njau.environmental-science-2024.ense4177.c841c1735425",
       "course_code": "ENSE4177",
       "name": "环境科学专业综合实习",
       "credits": "2",
@@ -1438,11 +1536,12 @@
       ],
       "primary_requirement_id": "environment.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 7,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.ense4147.3315cb21dad9",
+      "course_id": "njau.environmental-science-2024.ense4147.bf12dd6f4bd2",
       "course_code": "ENSE4147",
       "name": "专业综合能力训练",
       "credits": "1",
@@ -1451,11 +1550,12 @@
       ],
       "primary_requirement_id": "environment.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 7,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.ense4220.f826dfc90a3d",
+      "course_id": "njau.environmental-science-2024.ense4220.b5a6ae50cc9e",
       "course_code": "ENSE4220",
       "name": "毕业实习及毕业论文/设计",
       "credits": "8",
@@ -1464,11 +1564,12 @@
       ],
       "primary_requirement_id": "environment.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 8,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.gc1105.237d766e9551",
+      "course_id": "njau.environmental-science-2024.gc1105.339ea8ee8ad4",
       "course_code": "GC1105",
       "name": "大学生心理健康教育",
       "credits": "2",
@@ -1477,11 +1578,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.gc1104.ee69aba915da",
+      "course_id": "njau.environmental-science-2024.gc1104.e7556fc1b0bb",
       "course_code": "GC1104",
       "name": "大学生安全教育",
       "credits": "1",
@@ -1490,11 +1592,12 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.gc1101.5737ab867192",
+      "course_id": "njau.environmental-science-2024.gc1101.27d17823fcac",
       "course_code": "GC1101",
       "name": "生涯规划与职业发展 Ⅰ",
       "credits": "0.5",
@@ -1505,11 +1608,12 @@
       "tag_requirement_ids": [
         "environment.innovation"
       ],
+      "counts_toward_progress": false,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.gc1102.032119cf9814",
+      "course_id": "njau.environmental-science-2024.gc1102.ec0b624ebd3d",
       "course_code": "GC1102",
       "name": "生涯规划与职业发展 Ⅱ",
       "credits": "0.5",
@@ -1520,24 +1624,26 @@
       "tag_requirement_ids": [
         "environment.innovation"
       ],
+      "counts_toward_progress": false,
       "recommended_term": 5,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.gc1201.5a2c02a51628",
+      "course_id": "njau.environmental-science-2024.gc1201.c57fb4fae334",
       "course_code": "GC1201",
       "name": "大学生社会实践",
       "credits": "1",
       "aliases": [
         "Social Practice for Undergraduates"
       ],
-      "primary_requirement_id": "environment.practice",
+      "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": 7,
-      "selection_mode": "ASSIGNED"
+      "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.rrc1004.b6843585d7bc",
+      "course_id": "njau.environmental-science-2024.rrc1004.577dfc24a97a",
       "course_code": "RRC1004",
       "name": "美学与大学生艺术素养（ACCS）",
       "credits": "1",
@@ -1546,24 +1652,26 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": null,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.gc1222.cb27f36a61aa",
+      "course_id": "njau.environmental-science-2024.gc1222.9dec9b126cd2",
       "course_code": "GC1222",
       "name": "大学生美育实践",
       "credits": "1",
       "aliases": [
         "College Students' aesthetic education practice"
       ],
-      "primary_requirement_id": "environment.practice",
+      "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": 7,
-      "selection_mode": "ASSIGNED"
+      "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.rrc1003.f00e4fab1ccd",
+      "course_id": "njau.environmental-science-2024.rrc1003.563cd1022df1",
       "course_code": "RRC1003",
       "name": "耕读教育理论",
       "credits": "1",
@@ -1572,6 +1680,7 @@
       ],
       "primary_requirement_id": "environment.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": null,
       "selection_mode": "AUTO_PRELOADED"
     }

@@ -52,7 +52,10 @@ def course_counts_toward_rule(
     course: CatalogCourse,
     rule: RequirementRule,
 ) -> bool:
-    if rule.kind is RequirementKind.MANUAL_CHECKLIST:
+    if (
+        not course.counts_toward_progress
+        or rule.kind is RequirementKind.MANUAL_CHECKLIST
+    ):
         return False
     # Respect the rule's declared relation even if model_copy bypassed validation.
     if rule.counting_mode is CountingMode.PRIMARY:
@@ -138,6 +141,7 @@ def analyze_progress(
             RequirementProgress(
                 requirement_id=rule.requirement_id,
                 name=rule.name,
+                kind=rule.kind,
                 required_credits=rule.minimum_credits,
                 required_courses=rule.minimum_courses,
                 completed_credits=completed_credits,

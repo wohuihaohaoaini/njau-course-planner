@@ -200,6 +200,7 @@ def upsert_rule_set(
                     f"{course.primary_requirement_id}"
                 ),
                 "tag_requirement_ids": course.tag_requirement_ids,
+                "counts_toward_progress": course.counts_toward_progress,
                 "recommended_term": course.recommended_term,
                 "selection_mode": course.selection_mode.value,
             },

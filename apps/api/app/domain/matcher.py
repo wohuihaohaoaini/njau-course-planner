@@ -10,6 +10,8 @@ from app.domain.enums import Confidence
 def normalize_course_name(value: str) -> str:
     normalized = unicodedata.normalize("NFKC", value).casefold()
     normalized = normalized.replace("（", "(").replace("）", ")")
+    normalized = normalized.replace("Δ", "△").replace("δ", "△")
+    normalized = normalized.replace("△", "")
     return re.sub(r"\s+", "", normalized)
 
 

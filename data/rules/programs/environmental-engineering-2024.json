@@ -72,12 +72,12 @@
     {
       "requirement_id": "environmental-engineering.innovation",
       "name": "创新创业课程（*标注）",
-      "minimum_credits": "8",
+      "minimum_credits": "0",
       "minimum_courses": 0,
       "recommendation_priority": 25,
       "kind": "ADDITIONAL_TAG",
       "counting_mode": "TAG",
-      "included_in_scope": true,
+      "included_in_scope": false,
       "active_goals": [],
       "source_document": "环境工程（2024级）--2025.3",
       "source_version": "2025.3"
@@ -137,7 +137,7 @@
   ],
   "catalog": [
     {
-      "course_id": "njau.marx1022.dd9bb83503bb",
+      "course_id": "njau.environmental-engineering-2024.marx1022.3e8cd3f9ce8d",
       "course_code": "MARX1022",
       "name": "思想道德与法治",
       "credits": "3",
@@ -146,11 +146,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.marx1010.409d8991f9f4",
+      "course_id": "njau.environmental-engineering-2024.marx1010.85ce4be49ba5",
       "course_code": "MARX1010",
       "name": "中国近现代史纲要",
       "credits": "3",
@@ -159,11 +160,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.marx1024.dc1ee92abd24",
+      "course_id": "njau.environmental-engineering-2024.marx1024.ce0868b8a4e3",
       "course_code": "MARX1024",
       "name": "毛泽东思想和中国特色社会主义理论体系概论",
       "credits": "3",
@@ -172,11 +174,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.marx1023.361476a878a8",
+      "course_id": "njau.environmental-engineering-2024.marx1023.a8667254823b",
       "course_code": "MARX1023",
       "name": "习近平新时代中国特色社会主义思想概论",
       "credits": "3",
@@ -185,11 +188,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.marx1021.fdf5216615a1",
+      "course_id": "njau.environmental-engineering-2024.marx1021.1d0687f3f88f",
       "course_code": "MARX1021",
       "name": "马克思主义基本原理",
       "credits": "3",
@@ -198,11 +202,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.marx1012.e577b93b99da",
+      "course_id": "njau.environmental-engineering-2024.marx1012.f28ad8a543b9",
       "course_code": "MARX1012",
       "name": "形势与政策",
       "credits": "2",
@@ -211,11 +216,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": null,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.tsjy1005.3aff40b6c358",
+      "course_id": "njau.environmental-engineering-2024.tsjy1005.9e0a165cd2fd",
       "course_code": "TSJY1005",
       "name": "中国共产党历史专题",
       "credits": "1",
@@ -224,11 +230,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": null,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.elc1055.c565aa854bcc",
+      "course_id": "njau.environmental-engineering-2024.elc1055.ed4cc46c8bff",
       "course_code": "ELC1055",
       "name": "新中国史",
       "credits": "1",
@@ -237,11 +244,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": null,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.elc1056.098faf7a2d6f",
+      "course_id": "njau.environmental-engineering-2024.elc1056.21106c146131",
       "course_code": "ELC1056",
       "name": "改革开放史",
       "credits": "1",
@@ -250,11 +258,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": null,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.elc1057.e8ae17bae85d",
+      "course_id": "njau.environmental-engineering-2024.elc1057.3c21850c7ffe",
       "course_code": "ELC1057",
       "name": "社会主义发展史",
       "credits": "1",
@@ -263,11 +272,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": null,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1141.217070a174b8",
+      "course_id": "njau.environmental-engineering-2024.foll1141.3b6defdcb6b5",
       "course_code": "FOLL1141",
       "name": "进阶英语听说 Ⅰ",
       "credits": "2",
@@ -276,11 +286,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1143.d9c760cd4720",
+      "course_id": "njau.environmental-engineering-2024.foll1143.015cb01a1b8d",
       "course_code": "FOLL1143",
       "name": "进阶英语读写 Ⅰ",
       "credits": "2",
@@ -289,11 +300,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1142.cb3dea58628f",
+      "course_id": "njau.environmental-engineering-2024.foll1142.6e380a9d959e",
       "course_code": "FOLL1142",
       "name": "进阶英语听说 Ⅱ",
       "credits": "2",
@@ -302,11 +314,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1144.6ebdc7f97e8a",
+      "course_id": "njau.environmental-engineering-2024.foll1144.60470e3409e2",
       "course_code": "FOLL1144",
       "name": "进阶英语读写 Ⅱ",
       "credits": "2",
@@ -315,11 +328,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1145.fde80ab62ea9",
+      "course_id": "njau.environmental-engineering-2024.foll1145.3d6f18bd41b3",
       "course_code": "FOLL1145",
       "name": "英语演讲艺术",
       "credits": "2",
@@ -328,24 +342,26 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1146.53620914559f",
+      "course_id": "njau.environmental-engineering-2024.foll1146.ee93646e428d",
       "course_code": "FOLL1146",
       "name": "实用笔译实践",
       "credits": "2",
       "aliases": [
         "Translation Practices"
       ],
-      "primary_requirement_id": "environmental-engineering.practice",
+      "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
-      "selection_mode": "ASSIGNED"
+      "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1147.d5a23e7fcfac",
+      "course_id": "njau.environmental-engineering-2024.foll1147.4eaf09cb4de7",
       "course_code": "FOLL1147",
       "name": "英语文学赏析",
       "credits": "2",
@@ -354,11 +370,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1148.549bb1ea27ea",
+      "course_id": "njau.environmental-engineering-2024.foll1148.924bf019ac25",
       "course_code": "FOLL1148",
       "name": "传媒英语阅读",
       "credits": "2",
@@ -367,11 +384,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1131.c667d22badef",
+      "course_id": "njau.environmental-engineering-2024.foll1131.3fcc297e777b",
       "course_code": "FOLL1131",
       "name": "跨文化交际",
       "credits": "2",
@@ -380,11 +398,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1149.dbb7fa2d3bcc",
+      "course_id": "njau.environmental-engineering-2024.foll1149.993ca159f435",
       "course_code": "FOLL1149",
       "name": "农业学术文献英语",
       "credits": "2",
@@ -393,11 +412,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1151.489c0a80d1ce",
+      "course_id": "njau.environmental-engineering-2024.foll1151.44fc3b211f6b",
       "course_code": "FOLL1151",
       "name": "商务英语听说",
       "credits": "2",
@@ -406,11 +426,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1163.4c068643410f",
+      "course_id": "njau.environmental-engineering-2024.foll1163.d0fb1ac3e187",
       "course_code": "FOLL1163",
       "name": "农科英语",
       "credits": "2",
@@ -419,11 +440,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1157.5e4a4e508db8",
+      "course_id": "njau.environmental-engineering-2024.foll1157.d01a8dba6c2b",
       "course_code": "FOLL1157",
       "name": "综合英语 Ⅰ",
       "credits": "2",
@@ -432,11 +454,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1158.0f4528ddbdb0",
+      "course_id": "njau.environmental-engineering-2024.foll1158.a3a635e8a631",
       "course_code": "FOLL1158",
       "name": "综合英语 Ⅱ",
       "credits": "2",
@@ -445,11 +468,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1139.4533682fedcd",
+      "course_id": "njau.environmental-engineering-2024.foll1139.7b4d39ea59ae",
       "course_code": "FOLL1139",
       "name": "综合英语 Ⅲ",
       "credits": "2",
@@ -458,11 +482,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.foll1140.e86b717d88fe",
+      "course_id": "njau.environmental-engineering-2024.foll1140.4d1bdc78c878",
       "course_code": "FOLL1140",
       "name": "综合英语 Ⅳ",
       "credits": "2",
@@ -471,11 +496,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.cost1132.008742a7001d",
+      "course_id": "njau.environmental-engineering-2024.cost1132.cd31ee6aae37",
       "course_code": "COST1132",
       "name": "信息技术基础",
       "credits": "1",
@@ -484,11 +510,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.cost1133.6b8e9051220b",
+      "course_id": "njau.environmental-engineering-2024.cost1133.db1001d566e2",
       "course_code": "COST1133",
       "name": "Python程序设计",
       "credits": "3",
@@ -497,11 +524,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.math2110.f9635ecd316d",
+      "course_id": "njau.environmental-engineering-2024.math2110.8ce6d23124b3",
       "course_code": "MATH2110",
       "name": "微积分ⅠB",
       "credits": "5",
@@ -510,11 +538,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.chem2118.dc0347e078b9",
+      "course_id": "njau.environmental-engineering-2024.chem2118.19d2c3b1d32a",
       "course_code": "CHEM2118",
       "name": "无机及分析化学",
       "credits": "5",
@@ -523,11 +552,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.phys2101.dbb9b6dc39b6",
+      "course_id": "njau.environmental-engineering-2024.phys2101.d8da65c15597",
       "course_code": "PHYS2101",
       "name": "物理学B",
       "credits": "2",
@@ -536,11 +566,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.phys2109.b6d4660ef838",
+      "course_id": "njau.environmental-engineering-2024.phys2109.d8f3d8286888",
       "course_code": "PHYS2109",
       "name": "物理学实验B",
       "credits": "0.5",
@@ -549,11 +580,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.math2114.f309e382c2cd",
+      "course_id": "njau.environmental-engineering-2024.math2114.ef36abcacb53",
       "course_code": "MATH2114",
       "name": "概率论",
       "credits": "2",
@@ -562,11 +594,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.chem2110.05aad40c1f0c",
+      "course_id": "njau.environmental-engineering-2024.chem2110.cea9aace7b47",
       "course_code": "CHEM2110",
       "name": "实验化学Ⅰ",
       "credits": "1.5",
@@ -575,11 +608,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.math2116.89d19732e477",
+      "course_id": "njau.environmental-engineering-2024.math2116.15dc9fdfbaa7",
       "course_code": "MATH2116",
       "name": "线性代数B",
       "credits": "2",
@@ -588,11 +622,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.chem2119.45c096807e05",
+      "course_id": "njau.environmental-engineering-2024.chem2119.cca40e237174",
       "course_code": "CHEM2119",
       "name": "有机化学",
       "credits": "4",
@@ -601,11 +636,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.math2111.1d4e568d8245",
+      "course_id": "njau.environmental-engineering-2024.math2111.6f6bf0cc4c70",
       "course_code": "MATH2111",
       "name": "微积分II B",
       "credits": "3",
@@ -614,11 +650,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.chem2111.1a554e27609e",
+      "course_id": "njau.environmental-engineering-2024.chem2111.2d4928e59269",
       "course_code": "CHEM2111",
       "name": "实验化学Ⅱ",
       "credits": "1",
@@ -627,11 +664,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.chem2105.78e47f5a916e",
+      "course_id": "njau.environmental-engineering-2024.chem2105.aa8575acc482",
       "course_code": "CHEM2105",
       "name": "物理化学与胶体化学",
       "credits": "3",
@@ -640,11 +678,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.chem2117.df545376f366",
+      "course_id": "njau.environmental-engineering-2024.chem2117.16738b2f8b29",
       "course_code": "CHEM2117",
       "name": "物理化学与胶体化学实验",
       "credits": "0.5",
@@ -653,11 +692,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.pe1001.5a97bfa097fb",
+      "course_id": "njau.environmental-engineering-2024.pe1001.b016c7550e06",
       "course_code": "PE1001",
       "name": "体育 Ⅰ",
       "credits": "1",
@@ -666,11 +706,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.pe1002.633e14b38984",
+      "course_id": "njau.environmental-engineering-2024.pe1002.b060691cdda7",
       "course_code": "PE1002",
       "name": "体育 Ⅱ",
       "credits": "1",
@@ -679,11 +720,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.pe1003.9d5ea455051e",
+      "course_id": "njau.environmental-engineering-2024.pe1003.98a2858900a1",
       "course_code": "PE1003",
       "name": "体育 Ⅲ",
       "credits": "1",
@@ -692,11 +734,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.pe1004.ede4c4fd1b06",
+      "course_id": "njau.environmental-engineering-2024.pe1004.df056caf1ffd",
       "course_code": "PE1004",
       "name": "体育 Ⅳ",
       "credits": "1",
@@ -705,11 +748,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.gc1220.cadec00ed4d3",
+      "course_id": "njau.environmental-engineering-2024.gc1220.6cb814b39618",
       "course_code": "GC1220",
       "name": "军事技能训练",
       "credits": "2",
@@ -718,11 +762,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.gc1227.773a288782a3",
+      "course_id": "njau.environmental-engineering-2024.gc1227.69db7aee5d6b",
       "course_code": "GC1227",
       "name": "军事理论",
       "credits": "2",
@@ -731,11 +776,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.marx1025.6585abfd7ed0",
+      "course_id": "njau.environmental-engineering-2024.marx1025.719ba0ffe7e4",
       "course_code": "MARX1025",
       "name": "国家安全教育",
       "credits": "1",
@@ -744,11 +790,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.gc1228.0df2d2274de5",
+      "course_id": "njau.environmental-engineering-2024.gc1228.4a126947e3d5",
       "course_code": "GC1228",
       "name": "大学生创新创业基础",
       "credits": "2",
@@ -759,11 +806,12 @@
       "tag_requirement_ids": [
         "environmental-engineering.innovation"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.arge3106.5d9ce38f4743",
+      "course_id": "njau.environmental-engineering-2024.arge3106.6378e223cba6",
       "course_code": "ARGE3106",
       "name": "学科导论",
       "credits": "1",
@@ -774,11 +822,12 @@
       "tag_requirement_ids": [
         "environmental-engineering.innovation"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense3101.979797502fe0",
+      "course_id": "njau.environmental-engineering-2024.ense3101.98a11a0f4bff",
       "course_code": "ENSE3101",
       "name": "工程力学",
       "credits": "3",
@@ -787,11 +836,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense3102b.e2b0f2488cfc",
+      "course_id": "njau.environmental-engineering-2024.ense3102b.1c58eb30c707",
       "course_code": "ENSE3102B",
       "name": "环境学（双语）",
       "credits": "2",
@@ -800,11 +850,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense3113.822fa60322a1",
+      "course_id": "njau.environmental-engineering-2024.ense3113.ec3328e72c47",
       "course_code": "ENSE3113",
       "name": "流体力学",
       "credits": "3",
@@ -813,11 +864,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense3116.1c15324b3d39",
+      "course_id": "njau.environmental-engineering-2024.ense3116.28bea77eeb7d",
       "course_code": "ENSE3116",
       "name": "工程制图",
       "credits": "2",
@@ -826,11 +878,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense2202.2b5a447c3439",
+      "course_id": "njau.environmental-engineering-2024.ense2202.dda73dba44d1",
       "course_code": "ENSE2202",
       "name": "土建基础与工程管理",
       "credits": "2",
@@ -839,11 +892,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense3106.0441c3e9b9d0",
+      "course_id": "njau.environmental-engineering-2024.ense3106.b45c50258d40",
       "course_code": "ENSE3106",
       "name": "环境工程原理",
       "credits": "3",
@@ -852,11 +906,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense3155.84c13194fe7b",
+      "course_id": "njau.environmental-engineering-2024.ense3155.c1d17b49c4b8",
       "course_code": "ENSE3155",
       "name": "环境工程微生物学",
       "credits": "2",
@@ -865,11 +920,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense4206.21e972baacab",
+      "course_id": "njau.environmental-engineering-2024.ense4206.e110cec40c4c",
       "course_code": "ENSE4206",
       "name": "环境工程实验Ⅰ（环境工程微生物）",
       "credits": "0.5",
@@ -878,11 +934,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense4205.5716f952bd6f",
+      "course_id": "njau.environmental-engineering-2024.ense4205.a58596bb8675",
       "course_code": "ENSE4205",
       "name": "环境化学",
       "credits": "2.5",
@@ -891,11 +948,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense3108.9d3252391222",
+      "course_id": "njau.environmental-engineering-2024.ense3108.5b5826a38fa2",
       "course_code": "ENSE3108",
       "name": "环境监测",
       "credits": "2",
@@ -904,11 +962,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense4211.e1280ff0fe50",
+      "course_id": "njau.environmental-engineering-2024.ense4211.28430bef6f51",
       "course_code": "ENSE4211",
       "name": "环境工程实验Ⅱ（环境监测）",
       "credits": "1",
@@ -917,13 +976,14 @@
       ],
       "primary_requirement_id": "environmental-engineering.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense4112.551541331534",
+      "course_id": "njau.environmental-engineering-2024.ense4112.7d5ee8a510da",
       "course_code": "ENSE4112",
-      "name": "水污染控制工程Δ",
+      "name": "水污染控制工程",
       "credits": "4",
       "aliases": [
         "Water Pollution Control Engineering"
@@ -932,11 +992,12 @@
       "tag_requirement_ids": [
         "environmental-engineering.innovation"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense4212.147e299f3a7f",
+      "course_id": "njau.environmental-engineering-2024.ense4212.1600f408b3f5",
       "course_code": "ENSE4212",
       "name": "环境工程实验Ⅲ（水污染控制工程）",
       "credits": "0.5",
@@ -945,13 +1006,14 @@
       ],
       "primary_requirement_id": "environmental-engineering.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense4104.da9c27198d7e",
+      "course_id": "njau.environmental-engineering-2024.ense4104.9d602a02aefe",
       "course_code": "ENSE4104",
-      "name": "固体废物处理处置与资源化Δ",
+      "name": "固体废物处理处置与资源化",
       "credits": "3",
       "aliases": [
         "Treatment, Disposal and Utilization of Solid Wastes"
@@ -960,11 +1022,12 @@
       "tag_requirement_ids": [
         "environmental-engineering.innovation"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense4214.b8610574800c",
+      "course_id": "njau.environmental-engineering-2024.ense4214.d8279fca444c",
       "course_code": "ENSE4214",
       "name": "环境工程实验Ⅳ（固体废物处理处置与资源化）",
       "credits": "0.5",
@@ -973,13 +1036,14 @@
       ],
       "primary_requirement_id": "environmental-engineering.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense4101.5982f2305676",
+      "course_id": "njau.environmental-engineering-2024.ense4101.adf43c31a38a",
       "course_code": "ENSE4101",
-      "name": "大气污染控制工程Δ",
+      "name": "大气污染控制工程",
       "credits": "2",
       "aliases": [
         "Air Pollution Control Engineering"
@@ -988,11 +1052,12 @@
       "tag_requirement_ids": [
         "environmental-engineering.innovation"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense3200.b7604d6ebef0",
+      "course_id": "njau.environmental-engineering-2024.ense3200.c444fce4924d",
       "course_code": "ENSE3200",
       "name": "环境工程实验V（大气污染控制工程）",
       "credits": "0.5",
@@ -1001,13 +1066,14 @@
       ],
       "primary_requirement_id": "environmental-engineering.professional-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense3201.378336ddb5ee",
+      "course_id": "njau.environmental-engineering-2024.ense3201.3a3adb0b22ee",
       "course_code": "ENSE3201",
-      "name": "土壤污染控制工程Δ",
+      "name": "土壤污染控制工程",
       "credits": "3",
       "aliases": [
         "Soil Pollution Control Engineering"
@@ -1016,11 +1082,12 @@
       "tag_requirement_ids": [
         "environmental-engineering.innovation"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense4115.1b844e686488",
+      "course_id": "njau.environmental-engineering-2024.ense4115.cd4f7fde0947",
       "course_code": "ENSE4115",
       "name": "环境影响评价",
       "credits": "2",
@@ -1031,11 +1098,12 @@
       "tag_requirement_ids": [
         "environmental-engineering.innovation"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.ense4204.bad289a4bfb0",
+      "course_id": "njau.environmental-engineering-2024.ense4204.857b68b0a7fd",
       "course_code": "ENSE4204",
       "name": "工程制图实验",
       "credits": "0.5",
@@ -1047,11 +1115,12 @@
         "environmental-engineering.research-track",
         "environmental-engineering.limited-electives"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.gc4001.4ecbf267c8df",
+      "course_id": "njau.environmental-engineering-2024.gc4001.8d0e429a259f",
       "course_code": "GC4001",
       "name": "大学生创新训练计划（SRT）",
       "credits": "1",
@@ -1063,11 +1132,12 @@
         "environmental-engineering.research-track",
         "environmental-engineering.innovation"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4207.ec4d27cbd117",
+      "course_id": "njau.environmental-engineering-2024.ense4207.538760952ad6",
       "course_code": "ENSE4207",
       "name": "环境统计与数据分析",
       "credits": "2",
@@ -1078,11 +1148,12 @@
       "tag_requirement_ids": [
         "environmental-engineering.research-track"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4222.b8ebfaf56b5e",
+      "course_id": "njau.environmental-engineering-2024.ense4222.f2b2f2841ea9",
       "course_code": "ENSE4222",
       "name": "土壤环境化学（环境工程）",
       "credits": "2",
@@ -1093,11 +1164,12 @@
       "tag_requirement_ids": [
         "environmental-engineering.research-track"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4213.8405db09bc6b",
+      "course_id": "njau.environmental-engineering-2024.ense4213.62eac935a9b0",
       "course_code": "ENSE4213",
       "name": "环境仪器分析",
       "credits": "2",
@@ -1108,11 +1180,12 @@
       "tag_requirement_ids": [
         "environmental-engineering.research-track"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense3143.fbacd0332b67",
+      "course_id": "njau.environmental-engineering-2024.ense3143.3299012cc553",
       "course_code": "ENSE3143",
       "name": "环境生物学",
       "credits": "1",
@@ -1121,11 +1194,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense3134.000ffc0dd19e",
+      "course_id": "njau.environmental-engineering-2024.ense3134.908732d71c46",
       "course_code": "ENSE3134",
       "name": "CAD制图",
       "credits": "2",
@@ -1134,11 +1208,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.agen4250.8cbc744f2dda",
+      "course_id": "njau.environmental-engineering-2024.agen4250.5bb07304fda8",
       "course_code": "AGEN4250",
       "name": "电工学",
       "credits": "2",
@@ -1149,11 +1224,12 @@
       "tag_requirement_ids": [
         "environmental-engineering.limited-electives"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense3128.347a550b06fc",
+      "course_id": "njau.environmental-engineering-2024.ense3128.7706162be6e6",
       "course_code": "ENSE3128",
       "name": "机械基础及设计",
       "credits": "2",
@@ -1162,11 +1238,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense3159.28abb55db97e",
+      "course_id": "njau.environmental-engineering-2024.ense3159.8e69ff902c88",
       "course_code": "ENSE3159",
       "name": "环境毒理学",
       "credits": "1",
@@ -1175,11 +1252,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4130.4e532c3b01fa",
+      "course_id": "njau.environmental-engineering-2024.ense4130.8c413bc31378",
       "course_code": "ENSE4130",
       "name": "给水处理",
       "credits": "2",
@@ -1188,11 +1266,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4142.8fd6ee7e3219",
+      "course_id": "njau.environmental-engineering-2024.ense4142.3ccc23e23f7d",
       "course_code": "ENSE4142",
       "name": "物理性污染控制",
       "credits": "2",
@@ -1203,11 +1282,12 @@
       "tag_requirement_ids": [
         "environmental-engineering.limited-electives"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4131.a3fc7fe7e8f8",
+      "course_id": "njau.environmental-engineering-2024.ense4131.0fe74b8bdf97",
       "course_code": "ENSE4131",
       "name": "给水排水管网",
       "credits": "2",
@@ -1218,11 +1298,12 @@
       "tag_requirement_ids": [
         "environmental-engineering.limited-electives"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense3202.06557d1c96ab",
+      "course_id": "njau.environmental-engineering-2024.ense3202.1a5b8037462d",
       "course_code": "ENSE3202",
       "name": "土壤污染控制工程实验",
       "credits": "0.5",
@@ -1231,13 +1312,14 @@
       ],
       "primary_requirement_id": "environmental-engineering.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4218.9931df2f5d26",
+      "course_id": "njau.environmental-engineering-2024.ense4218.73806422872b",
       "course_code": "ENSE4218",
-      "name": "环境生态工程Δ",
+      "name": "环境生态工程",
       "credits": "1",
       "aliases": [
         "Environmental Ecological Engineering"
@@ -1246,11 +1328,12 @@
       "tag_requirement_ids": [
         "environmental-engineering.innovation"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 7,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4165.7148478ad123",
+      "course_id": "njau.environmental-engineering-2024.ense4165.9df9c248eb02",
       "course_code": "ENSE4165",
       "name": "环境规划学",
       "credits": "1",
@@ -1259,11 +1342,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 5,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4157.c65bd21eacff",
+      "course_id": "njau.environmental-engineering-2024.ense4157.37cad027f1ce",
       "course_code": "ENSE4157",
       "name": "环境管理学",
       "credits": "1",
@@ -1272,11 +1356,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4163.e126eeb73f3d",
+      "course_id": "njau.environmental-engineering-2024.ense4163.0d043609991d",
       "course_code": "ENSE4163",
       "name": "环境监理",
       "credits": "1",
@@ -1287,24 +1372,26 @@
       "tag_requirement_ids": [
         "environmental-engineering.innovation"
       ],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4215.b220209488e5",
+      "course_id": "njau.environmental-engineering-2024.ense4215.63c52993acf8",
       "course_code": "ENSE4215",
-      "name": "清洁生产技术与应用Δ",
+      "name": "清洁生产技术与应用",
       "credits": "1",
       "aliases": [
         "Cleaner Production Technology and Application"
       ],
       "primary_requirement_id": "environmental-engineering.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4219.324f38c66385",
+      "course_id": "njau.environmental-engineering-2024.ense4219.6b7593646361",
       "course_code": "ENSE4219",
       "name": "环境工程经济学",
       "credits": "1",
@@ -1313,11 +1400,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.professional-elective",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 7,
       "selection_mode": "SELF_SELECT"
     },
     {
-      "course_id": "njau.ense4208.96513e25958e",
+      "course_id": "njau.environmental-engineering-2024.ense4208.39e32b59052f",
       "course_code": "ENSE4208",
       "name": "认识实习",
       "credits": "1",
@@ -1326,11 +1414,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.ense4124.9e68f762386e",
+      "course_id": "njau.environmental-engineering-2024.ense4124.47dd72cd1386",
       "course_code": "ENSE4124",
       "name": "金工实习",
       "credits": "1",
@@ -1339,11 +1428,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 4,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.ense4216.085380fbd56d",
+      "course_id": "njau.environmental-engineering-2024.ense4216.0059601e2a1c",
       "course_code": "ENSE4216",
       "name": "生产实习",
       "credits": "3",
@@ -1352,11 +1442,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 6,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.ense4146.3315cb21dad9",
+      "course_id": "njau.environmental-engineering-2024.ense4146.2f4171ef5d5a",
       "course_code": "ENSE4146",
       "name": "专业综合能力训练",
       "credits": "1",
@@ -1365,11 +1456,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 7,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.ense4148.6c3f12bc6941",
+      "course_id": "njau.environmental-engineering-2024.ense4148.f0f7c7d22796",
       "course_code": "ENSE4148",
       "name": "科研基础训练",
       "credits": "1",
@@ -1378,11 +1470,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 3,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.ense4118.a0adea0b5f1e",
+      "course_id": "njau.environmental-engineering-2024.ense4118.07b8d6c7c6fb",
       "course_code": "ENSE4118",
       "name": "环境工程专业综合实习",
       "credits": "2",
@@ -1391,11 +1484,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 7,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.ense4173.159ff307e514",
+      "course_id": "njau.environmental-engineering-2024.ense4173.7a564022bb90",
       "course_code": "ENSE4173",
       "name": "水污染控制工程课程设计",
       "credits": "1",
@@ -1404,11 +1498,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 7,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.ense4102.27c54f10e36e",
+      "course_id": "njau.environmental-engineering-2024.ense4102.1dd67f75f5d4",
       "course_code": "ENSE4102",
       "name": "大气污染控制工程课程设计",
       "credits": "1",
@@ -1417,11 +1512,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 7,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.ense4217.274a0be668f3",
+      "course_id": "njau.environmental-engineering-2024.ense4217.8382078c7888",
       "course_code": "ENSE4217",
       "name": "固体废弃物处理处置课程设计",
       "credits": "1",
@@ -1430,11 +1526,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 7,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.ense4220.1fa504dcb6f4",
+      "course_id": "njau.environmental-engineering-2024.ense4220.c50b1466229d",
       "course_code": "ENSE4220",
       "name": "毕业实习与毕业设计",
       "credits": "8",
@@ -1443,11 +1540,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.practice",
       "tag_requirement_ids": [],
+      "counts_toward_progress": true,
       "recommended_term": 8,
       "selection_mode": "ASSIGNED"
     },
     {
-      "course_id": "njau.gc1105.237d766e9551",
+      "course_id": "njau.environmental-engineering-2024.gc1105.0c89652bf491",
       "course_code": "GC1105",
       "name": "大学生心理健康教育",
       "credits": "2",
@@ -1456,11 +1554,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.gc1104.ee69aba915da",
+      "course_id": "njau.environmental-engineering-2024.gc1104.6635abe39f6c",
       "course_code": "GC1104",
       "name": "大学生安全教育",
       "credits": "1",
@@ -1469,11 +1568,12 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": 1,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.gc1101.5737ab867192",
+      "course_id": "njau.environmental-engineering-2024.gc1101.983f699911d6",
       "course_code": "GC1101",
       "name": "生涯规划与职业发展 Ⅰ",
       "credits": "0.5",
@@ -1484,11 +1584,12 @@
       "tag_requirement_ids": [
         "environmental-engineering.innovation"
       ],
+      "counts_toward_progress": false,
       "recommended_term": 2,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.gc1102.032119cf9814",
+      "course_id": "njau.environmental-engineering-2024.gc1102.872a078e5ec8",
       "course_code": "GC1102",
       "name": "生涯规划与职业发展 Ⅱ",
       "credits": "0.5",
@@ -1499,24 +1600,26 @@
       "tag_requirement_ids": [
         "environmental-engineering.innovation"
       ],
+      "counts_toward_progress": false,
       "recommended_term": 5,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.gc1201.5a2c02a51628",
+      "course_id": "njau.environmental-engineering-2024.gc1201.ce805c6279c4",
       "course_code": "GC1201",
       "name": "大学生社会实践",
       "credits": "1",
       "aliases": [
         "Social Practice for Undergraduates"
       ],
-      "primary_requirement_id": "environmental-engineering.practice",
+      "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": 7,
-      "selection_mode": "ASSIGNED"
+      "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.rrc1004.b6843585d7bc",
+      "course_id": "njau.environmental-engineering-2024.rrc1004.ffa56d01896f",
       "course_code": "RRC1004",
       "name": "美学与大学生艺术素养（ACCS）",
       "credits": "1",
@@ -1525,24 +1628,26 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": null,
       "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.gc1222.cb27f36a61aa",
+      "course_id": "njau.environmental-engineering-2024.gc1222.6c690415c8fe",
       "course_code": "GC1222",
       "name": "大学生美育实践",
       "credits": "1",
       "aliases": [
         "College Students' aesthetic education practice"
       ],
-      "primary_requirement_id": "environmental-engineering.practice",
+      "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": 7,
-      "selection_mode": "ASSIGNED"
+      "selection_mode": "AUTO_PRELOADED"
     },
     {
-      "course_id": "njau.rrc1003.f00e4fab1ccd",
+      "course_id": "njau.environmental-engineering-2024.rrc1003.a6f0f4e4b739",
       "course_code": "RRC1003",
       "name": "耕读教育理论",
       "credits": "1",
@@ -1551,6 +1656,7 @@
       ],
       "primary_requirement_id": "environmental-engineering.public-required",
       "tag_requirement_ids": [],
+      "counts_toward_progress": false,
       "recommended_term": null,
       "selection_mode": "AUTO_PRELOADED"
     }

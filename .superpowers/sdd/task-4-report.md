@@ -28,7 +28,7 @@ The checked-in manifest records every candidate's source row hash, section path,
 
 - Exact source headings drive mappings. Professional required courses use `AUTO_PRELOADED`, professional electives use `SELF_SELECT`, and practice candidates use `ASSIGNED` under an excluded practice requirement.
 - Research groups remain primary professional electives and also carry an `ADDITIONAL_TAG` active only for `RECOMMENDATION_TRACK`.
-- Innovation courses use the source `*` marker as an all-goal 8-credit tag without changing primary credit ownership.
+- Innovation courses preserve the source `*` marker as a zero-minimum tag excluded from displayed progress without changing primary credit ownership.
 - Each program has stable `cultural-quality`, `professor-open-research`, and `other-major-recommended` requirements with no guessed catalog courses.
 - Environmental engineering has an all-goal 6.5-credit limited-elective tag containing exactly `工程制图实验`, `电工学`, `物理性污染控制`, and `给水排水管网`. Its other-major requirement name preserves the confirmed non-record notice.
 - Honors courses whose sanitized public code ends in `H` carry an all-goal 8-credit honors tag.
@@ -62,14 +62,42 @@ Trust-boundary tests cover:
 ## Verification
 
 - Focused seed/API: `apps/api/.venv/Scripts/python.exe -m pytest apps/api/tests/seeds/test_seed_rules.py apps/api/tests/api/test_analysis.py -q`
-  - `24 passed in 18.24s`
+  - `30 passed in 22.75s`
 - Full API: `apps/api/.venv/Scripts/python.exe -m pytest apps/api/tests -q`
-  - `254 passed in 29.97s`
+  - `263 passed in 33.78s`
 - Ruff: `apps/api/.venv/Scripts/python.exe -m ruff check apps/api scripts/import_curriculum_catalog.py`
   - `All checks passed!`
+- Alembic: `.venv/Scripts/alembic.exe -c alembic.ini downgrade -1`, then `upgrade head`
+  - Downgrade `0004 -> 0003`, upgrade `0003 -> 0004`, final revision `0004 (head)`.
 - `git diff --check`
   - Exit 0; no whitespace errors.
 
 ## Concerns
 
-The deterministic regeneration test intentionally depends on the supplied source directory at `C:\Users\wohuihaohaoaini\Desktop\网站使用资料`. A machine without those five source DOCX files cannot run that trust-boundary test, although checked-in runtime publication does not depend on the Desktop files.
+The deterministic regeneration test uses the supplied source directory at `C:\Users\wohuihaohaoaini\Desktop\网站使用资料` when all five source DOCX files are present. It now skips with the missing source prefixes when they are absent; every checked-in artifact, manifest, repository, and API assertion remains unconditional.
+
+## Review Fix Evidence
+
+### RED
+
+1. Parser/domain/schema regressions: `apps/api/.venv/Scripts/python.exe -m pytest apps/api/tests/parsing/test_docx_curriculum.py apps/api/tests/domain/test_matcher.py apps/api/tests/domain/test_rule_engine.py apps/api/tests/db/test_public_schema.py -q`
+   - `6 failed, 22 passed`: Greek `Δ` remained in names, `RequirementProgress.kind` and `CatalogCourse.counts_toward_progress` were absent, noncounting mappings could not be modeled, duplicate normalized identities were accepted, and the mapping column was missing.
+2. Checked-artifact regressions: `apps/api/.venv/Scripts/python.exe -m pytest apps/api/tests/seeds/test_seed_rules.py -q -k "not seed_is_idempotent and not seed_reconciles and not repository_preserves and not seed_persists"`
+   - `5 failed, 13 passed, 4 deselected`: innovation remained an 8-credit displayed requirement, ecology research remained 12 credits, and course-name practice heuristics misclassified `实用笔译实践` and `作物施肥理论与实践`.
+
+### Fixes
+
+- Curriculum ownership now uses exact normalized section headings. Parenthesized credits populate mapping-level `counts_toward_progress=false`; matching still resolves those courses while all progress buckets remain zero.
+- Ecology research is 8 credits and is sealed by the source paragraph `须在本课程组内修满8学分`. Innovation is a hidden zero-minimum tag; the separate honors 8-credit tag is unchanged.
+- Greek `Δ` canonicalizes to marker `△` and is stripped from names. Generated IDs include the program version, while repository merging still deduplicates normalized name plus credit and fully merges aliases.
+- `RequirementProgress.kind` is published through the API. Manual checklists remain non-autocompleting and receive no recommendations.
+- Alembic revision `0004` adds non-null `course_mappings.counts_toward_progress` with a true default. Generator collisions are rejected unless merged, and exact catalog counts are sealed at `119/110/109/106/118`.
+
+### GREEN
+
+- Focused parser/domain/schema: `28 passed in 0.63s`.
+- Checked-in artifact tests: `18 passed, 4 deselected in 2.72s`; the four deselections were database tests intentionally excluded from this artifact-only command.
+- Focused seed/API after migration cycle: `30 passed in 22.75s`.
+- Full API: `263 passed in 33.78s`.
+- Ruff: `All checks passed!`.
+- Migration: downgrade `0004 -> 0003`, then upgrade `0003 -> 0004`; final revision `0004 (head)`.

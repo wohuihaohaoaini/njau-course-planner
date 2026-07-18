@@ -48,7 +48,33 @@ def test_analysis_returns_versioned_evidence_without_database_writes() -> None:
     assert response.status_code == 200
     assert response.json()["program_version_id"] == "ecology-2024"
     assert all(item["evidence"] for item in response.json()["progress"])
+    assert all(item["kind"] for item in response.json()["progress"])
     assert before == after
+
+
+def test_manual_checklist_kind_is_exposed_without_auto_completion() -> None:
+    request = payload()
+    request["program_version_id"] = "honors-environmental-biology-2024"
+    request["courses"] = []
+
+    response = client.post("/api/v1/analysis/course-plan", json=request)
+
+    assert response.status_code == 200
+    manual = [
+        item
+        for item in response.json()["progress"]
+        if item["kind"] == "MANUAL_CHECKLIST"
+    ]
+    assert {item["requirement_id"].rsplit(".", 1)[-1] for item in manual} == {
+        "honors-lectures",
+        "summer-interterm",
+    }
+    assert all(item["completed_credits"] == "0" for item in manual)
+    manual_ids = {item["requirement_id"] for item in manual}
+    assert not any(
+        recommendation["target_requirement_id"] in manual_ids
+        for recommendation in response.json()["recommendations"]
+    )
 
 
 def test_analysis_rejects_grade_field() -> None:
