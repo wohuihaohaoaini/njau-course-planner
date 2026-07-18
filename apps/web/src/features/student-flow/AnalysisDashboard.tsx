@@ -202,15 +202,16 @@ export function AnalysisDashboard({
   const requirementNames = new Map(
     result.progress.map((progress) => [progress.requirement_id, progress.name]),
   );
-  const readyStatusRef = useRef<HTMLParagraphElement>(null);
+  const dashboardTitleRef = useRef<HTMLHeadingElement>(null);
+  const offeringTitleRef = useRef<HTMLHeadingElement>(null);
   const retryFocusPendingRef = useRef(false);
   const hasActiveOfferings = hasActiveOfferingGroups(result);
 
   useEffect(() => {
     if (offeringState.kind !== "READY" || !retryFocusPendingRef.current) return;
     retryFocusPendingRef.current = false;
-    readyStatusRef.current?.focus();
-  }, [offeringState.kind]);
+    (hasActiveOfferings ? offeringTitleRef.current : dashboardTitleRef.current)?.focus();
+  }, [hasActiveOfferings, offeringState.kind]);
 
   function retryOfferings(event: React.MouseEvent<HTMLButtonElement>) {
     retryFocusPendingRef.current = event.currentTarget === document.activeElement;
@@ -223,7 +224,7 @@ export function AnalysisDashboard({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
             <p className="mb-2 text-xs font-semibold uppercase text-[#58736a]">课程规划检查</p>
-            <h1 id="analysis-dashboard-title" className="editorial-heading text-3xl font-normal text-[#20201d] sm:text-4xl">
+            <h1 ref={dashboardTitleRef} id="analysis-dashboard-title" className="editorial-heading text-3xl font-normal text-[#20201d] sm:text-4xl" tabIndex={-1}>
               课程修读进度
             </h1>
             <p className="mt-3 max-w-3xl text-sm leading-6 text-[#62635d]">
@@ -289,10 +290,10 @@ export function AnalysisDashboard({
 
       {offeringState.kind === "READY" ? (
         <>
-          <p ref={readyStatusRef} className="sr-only" data-testid="offering-ready-status" role="status" tabIndex={-1}>
+          <p className="sr-only" data-testid="offering-ready-status" role="status">
             {hasActiveOfferings ? "本学期开课建议已更新。" : "当前没有适用于未完成要求的本学期开课建议。"}
           </p>
-          <OfferingSuggestions response={offeringState.response} result={result} />
+          <OfferingSuggestions response={offeringState.response} result={result} titleRef={offeringTitleRef} />
         </>
       ) : null}
       {offeringState.kind === "LOADING" || offeringState.kind === "ERROR" ? (

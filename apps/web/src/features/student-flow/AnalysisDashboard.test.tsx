@@ -168,6 +168,17 @@ const availableOfferings: OfferingCatalogResponse = {
   offerings: [],
 };
 
+const activeOfferingResult: AnalysisResponse = {
+  ...result,
+  progress: [{
+    ...result.progress[0],
+    requirement_id: "ecology.cultural-quality",
+    name: "文化素质选修",
+    remaining_after_stable_credits: "2",
+    remaining_after_stable_courses: 0,
+  }],
+};
+
 function renderDashboard(response: AnalysisResponse = result, onRestart = vi.fn()) {
   return {
     onRestart,
@@ -240,7 +251,57 @@ describe("analysis dashboard", () => {
     expect(screen.getByText("当前没有需要新增处理的课程建议。")).toBeInTheDocument();
   });
 
-  test("keeps retry focus through loading and moves it to the completion status", async () => {
+  test("keeps retry focus through loading and moves it to the visible offering heading", async () => {
+    const user = userEvent.setup();
+    const onRetryOfferings = vi.fn();
+    const view = render(
+      <AnalysisDashboard
+        courses={courses}
+        offeringState={{ kind: "ERROR" }}
+        onRestart={vi.fn()}
+        onRetryOfferings={onRetryOfferings}
+        profile={profile}
+        program={program}
+        result={activeOfferingResult}
+      />,
+    );
+    const retryButton = screen.getByRole("button", { name: "重试开课目录" });
+
+    retryButton.focus();
+    await user.click(retryButton);
+    view.rerender(
+      <AnalysisDashboard
+        courses={courses}
+        offeringState={{ kind: "LOADING" }}
+        onRestart={vi.fn()}
+        onRetryOfferings={onRetryOfferings}
+        profile={profile}
+        program={program}
+        result={activeOfferingResult}
+      />,
+    );
+
+    expect(document.activeElement).toBe(retryButton);
+    expect(retryButton).toBeDisabled();
+    expect(retryButton).toHaveAccessibleName("正在加载开课目录");
+    view.rerender(
+      <AnalysisDashboard
+        courses={courses}
+        offeringState={{ kind: "READY", response: availableOfferings }}
+        onRestart={vi.fn()}
+        onRetryOfferings={onRetryOfferings}
+        profile={profile}
+        program={program}
+        result={activeOfferingResult}
+      />,
+    );
+
+    const offeringTitle = screen.getByRole("heading", { name: "本学期开课建议" });
+    expect(document.activeElement).toBe(offeringTitle);
+    expect(offeringTitle).toBeVisible();
+  });
+
+  test("moves retry focus to the visible dashboard heading when no offering group applies", async () => {
     const user = userEvent.setup();
     const onRetryOfferings = vi.fn();
     const view = render(
@@ -256,7 +317,6 @@ describe("analysis dashboard", () => {
     );
     const retryButton = screen.getByRole("button", { name: "重试开课目录" });
 
-    retryButton.focus();
     await user.click(retryButton);
     view.rerender(
       <AnalysisDashboard
@@ -269,10 +329,6 @@ describe("analysis dashboard", () => {
         result={result}
       />,
     );
-
-    expect(document.activeElement).toBe(retryButton);
-    expect(retryButton).toBeDisabled();
-    expect(retryButton).toHaveAccessibleName("正在加载开课目录");
     view.rerender(
       <AnalysisDashboard
         courses={courses}
@@ -285,9 +341,10 @@ describe("analysis dashboard", () => {
       />,
     );
 
-    const completion = screen.getByTestId("offering-ready-status");
-    expect(document.activeElement).toBe(completion);
-    expect(completion).toHaveAttribute("role", "status");
+    const dashboardTitle = screen.getByRole("heading", { name: "课程修读进度" });
+    expect(document.activeElement).toBe(dashboardTitle);
+    expect(dashboardTitle).toBeVisible();
+    expect(screen.getByTestId("offering-ready-status")).toHaveAttribute("role", "status");
   });
 
   test("does not render an outer offering panel when ready data has no applicable groups", () => {

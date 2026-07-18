@@ -1,13 +1,14 @@
 "use client";
 
 import { Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type Ref } from "react";
 
 import type { AnalysisResponse, OfferingCatalogResponse, OfferingProfile } from "@/lib/api/client";
 
 type Props = {
   response: OfferingCatalogResponse;
   result: AnalysisResponse;
+  titleRef?: Ref<HTMLHeadingElement>;
 };
 
 type ProfileGroup = {
@@ -117,7 +118,7 @@ function OfferingRow({ offering }: { offering: OfferingCatalogResponse["offering
   );
 }
 
-export function OfferingSuggestions({ response, result }: Props) {
+export function OfferingSuggestions({ response, result, titleRef }: Props) {
   const [search, setSearch] = useState("");
   const [expandedProfiles, setExpandedProfiles] = useState<ReadonlySet<OfferingProfile>>(new Set());
   const query = search.trim().toLocaleLowerCase();
@@ -132,7 +133,7 @@ export function OfferingSuggestions({ response, result }: Props) {
   if (response.status === "UNAVAILABLE") {
     return (
       <section className="w-full border-y border-[#d8d6cf] py-7 text-[#242421]" aria-labelledby="offering-suggestions-title">
-        <h2 id="offering-suggestions-title" className="text-sm font-semibold text-[#343530]">本学期开课建议</h2>
+        <h2 ref={titleRef} id="offering-suggestions-title" className="text-sm font-semibold text-[#343530]" tabIndex={-1}>本学期开课建议</h2>
         <p className="mt-3 text-sm leading-6 text-[#676862]">当前学期暂无已导入课程表</p>
       </section>
     );
@@ -142,7 +143,7 @@ export function OfferingSuggestions({ response, result }: Props) {
     <section className="w-full border-y border-[#d8d6cf] py-7 text-[#242421]" aria-labelledby="offering-suggestions-title">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 id="offering-suggestions-title" className="text-sm font-semibold text-[#343530]">本学期开课建议</h2>
+          <h2 ref={titleRef} id="offering-suggestions-title" className="text-sm font-semibold text-[#343530]" tabIndex={-1}>本学期开课建议</h2>
           <p className="mt-2 text-sm leading-6 text-[#676862]">仅展示仍需完成的公开课程方向；请以选课系统和院系通知为准。</p>
         </div>
         <label className="relative block w-full sm:w-64">
