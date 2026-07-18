@@ -2,7 +2,7 @@ from decimal import Decimal
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, BeforeValidator, ConfigDict
 from sqlalchemy import exists, or_, select
 from sqlalchemy.orm import Session
 
@@ -15,6 +15,15 @@ from app.parsing.contracts import OfferingProfile
 router = APIRouter(prefix="/offerings", tags=["offerings"])
 SessionDependency = Annotated[Session, Depends(get_session)]
 CampusFilter = Literal["WEIGANG", "PUKOU", "BINJIANG"]
+
+
+def validate_term_text(value: object) -> int:
+    if value not in {"1", "2"}:
+        raise ValueError("term must be exactly '1' or '2'")
+    return int(value)
+
+
+TermFilter = Annotated[Literal[1, 2], BeforeValidator(validate_term_text)]
 
 
 class OfferingSummary(BaseModel):
@@ -47,7 +56,7 @@ class OfferingCatalogResponse(BaseModel):
 def list_offerings(
     session: SessionDependency,
     academic_year: Annotated[str, Query(pattern=r"^\d{4}-\d{4}$")],
-    term: Annotated[int, Query(ge=1, le=2)],
+    term: Annotated[TermFilter, Query()],
     campus: CampusFilter,
     profile: OfferingProfile | None = None,
 ) -> OfferingCatalogResponse:
