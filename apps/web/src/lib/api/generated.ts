@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/offerings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Offerings */
+        get: operations["list_offerings_api_v1_offerings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analysis/course-plan": {
         parameters: {
             query?: never;
@@ -184,10 +201,58 @@ export interface components {
             status: "ok";
         };
         /**
+         * OfferingAvailability
+         * @enum {string}
+         */
+        OfferingAvailability: "AVAILABLE" | "UNAVAILABLE";
+        /** OfferingCatalogResponse */
+        OfferingCatalogResponse: {
+            /** Academic Year */
+            academic_year: string;
+            /** Term */
+            term: number;
+            /**
+             * Campus
+             * @enum {string}
+             */
+            campus: "WEIGANG" | "PUKOU" | "BINJIANG";
+            status: components["schemas"]["OfferingAvailability"];
+            /** Source Versions */
+            source_versions: string[];
+            /** Offerings */
+            offerings: components["schemas"]["OfferingSummary"][];
+        };
+        /**
          * OfferingProfile
          * @enum {string}
          */
         OfferingProfile: "GENERAL_EDUCATION_CORE" | "CULTURAL_QUALITY_ELECTIVE" | "PROFESSOR_OPEN_RESEARCH" | "OTHER_MAJOR_RECOMMENDED_ELECTIVE";
+        /** OfferingSummary */
+        OfferingSummary: {
+            /** Academic Year */
+            academic_year: string;
+            /** Term */
+            term: number;
+            profile: components["schemas"]["OfferingProfile"];
+            /** Course Code */
+            course_code: string | null;
+            /** Course Name */
+            course_name: string;
+            /** Section Number */
+            section_number: string | null;
+            /** Credits */
+            credits: string | null;
+            /** Teacher */
+            teacher: string | null;
+            /** Campus */
+            campus: string;
+            /** Category */
+            category: string | null;
+            /** Source Document */
+            source_document: string;
+            /** Source Version */
+            source_version: string;
+        };
         /** ParseWarning */
         ParseWarning: {
             /** Code */
@@ -283,12 +348,18 @@ export interface components {
             /** Evidence */
             evidence: components["schemas"]["Evidence"][];
         };
+        /**
+         * RequirementKind
+         * @enum {string}
+         */
+        RequirementKind: "ORDINARY" | "GENERAL_EDUCATION" | "ADDITIONAL_TAG" | "MANUAL_CHECKLIST" | "PRACTICE_EXCLUDED";
         /** RequirementProgress */
         RequirementProgress: {
             /** Requirement Id */
             requirement_id: string;
             /** Name */
             name: string;
+            kind: components["schemas"]["RequirementKind"];
             /** Required Credits */
             required_credits: string;
             /** Required Courses */
@@ -456,6 +527,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProgramSummary"][];
+                };
+            };
+        };
+    };
+    list_offerings_api_v1_offerings_get: {
+        parameters: {
+            query: {
+                academic_year: string;
+                term: 1 | 2;
+                campus: "WEIGANG" | "PUKOU" | "BINJIANG";
+                profile?: components["schemas"]["OfferingProfile"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfferingCatalogResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

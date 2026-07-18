@@ -67,6 +67,7 @@ const result: AnalysisResponse = {
   progress: [
     {
       requirement_id: "major-core",
+      kind: "ORDINARY",
       name: "专业核心课程",
       required_credits: "20",
       required_courses: 10,
@@ -87,6 +88,7 @@ const result: AnalysisResponse = {
     },
     {
       requirement_id: "general-education",
+      kind: "GENERAL_EDUCATION",
       name: "通识教育核心课",
       required_credits: "2",
       required_courses: 1,
