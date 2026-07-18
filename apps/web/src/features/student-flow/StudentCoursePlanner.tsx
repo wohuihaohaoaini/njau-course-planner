@@ -5,9 +5,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType }
 
 import { LocalCourseImportPanel } from "@/features/local-import/LocalCourseImportPanel";
 import type { ImportedCourseCandidate, LocalImportResult } from "@/features/local-import/contracts";
-import { analyzeCoursePlan, listPrograms, type AnalysisResponse, type ProgramSummary } from "@/lib/api/client";
+import { analyzeCoursePlan, listOfferings, listPrograms, type AnalysisResponse, type OfferingQuery, type ProgramSummary } from "@/lib/api/client";
 
-import { AnalysisDashboard } from "./AnalysisDashboard";
+import { AnalysisDashboard, type OfferingState } from "./AnalysisDashboard";
 import { CourseStatusReview } from "./CourseStatusReview";
 import type { ReviewedCourse, StudentProfile } from "./contracts";
 import { AnalysisInputError, buildAnalysisRequest, defaultReviewedCourses } from "./to-analysis-request";
@@ -35,6 +35,7 @@ type AnalysisErrorState = {
 
 type Props = {
   loadPrograms?: typeof listPrograms;
+  loadOfferings?: typeof listOfferings;
   analyze?: typeof analyzeCoursePlan;
   ImportComponent?: ComponentType<StudentCoursePlannerImportProps>;
   ReviewComponent?: ComponentType<StudentCoursePlannerReviewProps>;
@@ -123,6 +124,7 @@ function ResultInvariantFallback({ onRestart }: { onRestart: () => void }) {
 
 export function StudentCoursePlanner({
   loadPrograms = listPrograms,
+  loadOfferings = listOfferings,
   analyze = analyzeCoursePlan,
   ImportComponent = LocalCourseImportPanel,
   ReviewComponent = CourseStatusReview,
@@ -135,11 +137,13 @@ export function StudentCoursePlanner({
   const [candidates, setCandidates] = useState<readonly Readonly<ImportedCourseCandidate>[]>([]);
   const [reviewedCourses, setReviewedCourses] = useState<readonly ReviewedCourse[]>([]);
   const [result, setResult] = useState<AnalysisResponse | null>(null);
+  const [offeringState, setOfferingState] = useState<OfferingState>({ kind: "IDLE" });
   const [analysisError, setAnalysisError] = useState<AnalysisErrorState | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const mountedRef = useRef(false);
   const programRequestRef = useRef(0);
   const analysisRequestRef = useRef(0);
+  const offeringRequestRef = useRef(0);
   const analysisInFlightRef = useRef<number | null>(null);
   const analysisAlertRef = useRef<HTMLElement | null>(null);
   const previousStepRef = useRef<StudentFlowStep | null>(null);
@@ -168,6 +172,7 @@ export function StudentCoursePlanner({
     return () => {
       mountedRef.current = false;
       analysisRequestRef.current += 1;
+      offeringRequestRef.current += 1;
       analysisInFlightRef.current = null;
     };
   }, []);
@@ -217,6 +222,33 @@ export function StudentCoursePlanner({
     return { candidates, warnings: [], sourceCount };
   }, [candidates]);
 
+  const resetOfferings = useCallback(() => {
+    offeringRequestRef.current += 1;
+    setOfferingState({ kind: "IDLE" });
+  }, []);
+
+  const loadCurrentOfferings = useCallback((nextProfile: StudentProfile) => {
+    const requestId = ++offeringRequestRef.current;
+    const query: OfferingQuery = {
+      academicYear: nextProfile.currentAcademicYear,
+      term: nextProfile.currentTerm,
+      campus: nextProfile.campus,
+    };
+    setOfferingState({ kind: "LOADING" });
+    void Promise.resolve()
+      .then(() => loadOfferings(query))
+      .then(
+        (response) => {
+          if (!mountedRef.current || requestId !== offeringRequestRef.current) return;
+          setOfferingState({ kind: "READY", response });
+        },
+        () => {
+          if (!mountedRef.current || requestId !== offeringRequestRef.current) return;
+          setOfferingState({ kind: "ERROR" });
+        },
+      );
+  }, [loadOfferings]);
+
   const runAnalysis = useCallback((courses: readonly ReviewedCourse[]) => {
     if (!profile || analysisInFlightRef.current !== null) return;
     let request;
@@ -236,6 +268,7 @@ export function StudentCoursePlanner({
 
     const requestId = ++analysisRequestRef.current;
     analysisInFlightRef.current = requestId;
+    resetOfferings();
     setReviewedCourses(courses);
     setAnalysisError(null);
     setResult(null);
@@ -247,6 +280,7 @@ export function StudentCoursePlanner({
           if (!mountedRef.current || requestId !== analysisRequestRef.current) return;
           setResult(nextResult);
           setStep("RESULT");
+          loadCurrentOfferings(profile);
         },
         () => {
           if (!mountedRef.current || requestId !== analysisRequestRef.current) return;
@@ -257,9 +291,10 @@ export function StudentCoursePlanner({
       .finally(() => {
         if (analysisInFlightRef.current === requestId) analysisInFlightRef.current = null;
       });
-  }, [analyze, profile]);
+  }, [analyze, loadCurrentOfferings, profile, resetOfferings]);
 
   function handleSetupContinue(nextProfile: StudentProfile) {
+    resetOfferings();
     setProfile(nextProfile);
     setAnalysisError(null);
     setResult(null);
@@ -267,6 +302,7 @@ export function StudentCoursePlanner({
   }
 
   function handleImportConfirm(nextCandidates: readonly Readonly<ImportedCourseCandidate>[]) {
+    resetOfferings();
     const confirmedCandidates = nextCandidates.map(keepConfirmedCourse);
     setCandidates(confirmedCandidates);
     setReviewedCourses(defaultReviewedCourses(confirmedCandidates));
@@ -278,6 +314,7 @@ export function StudentCoursePlanner({
   function restart() {
     analysisRequestRef.current += 1;
     analysisInFlightRef.current = null;
+    resetOfferings();
     setProfile(null);
     setCandidates([]);
     setReviewedCourses([]);
@@ -351,7 +388,15 @@ export function StudentCoursePlanner({
       {step === "RESULT" ? (
         <FlowFrame>
           {resultIsValid ? (
-            <AnalysisDashboard courses={reviewedCourses} profile={profile} program={selectedProgram} result={result} onRestart={restart} />
+            <AnalysisDashboard
+              courses={reviewedCourses}
+              offeringState={offeringState}
+              onRestart={restart}
+              onRetryOfferings={() => loadCurrentOfferings(profile)}
+              profile={profile}
+              program={selectedProgram}
+              result={result}
+            />
           ) : (
             <ResultInvariantFallback onRestart={restart} />
           )}

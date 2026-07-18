@@ -168,7 +168,9 @@ function renderDashboard(response: AnalysisResponse = result, onRestart = vi.fn(
         profile={profile}
         program={program}
         result={response}
+        offeringState={{ kind: "IDLE" }}
         onRestart={onRestart}
+        onRetryOfferings={vi.fn()}
       />,
     ),
   };
@@ -207,6 +209,26 @@ describe("analysis dashboard", () => {
     }
     expect(within(majorCore).getByText("稳定已选后仍需 13 学分 · 7 门课程；待中签成功后仍需 11 学分 · 4 门课程。")).toBeInTheDocument();
     expect(within(majorCore).getByRole("progressbar", { name: "专业核心课程已完成进度" })).toHaveAttribute("aria-valuenow", "20");
+  });
+
+  test("renders manual checklist requirements as never-automatic checklist rows", () => {
+    renderDashboard({
+      ...result,
+      progress: [{
+        ...result.progress[0],
+        kind: "MANUAL_CHECKLIST",
+        name: "人工材料核对",
+        completed_credits: "20",
+        required_credits: "20",
+      }],
+      recommendations: [],
+    });
+
+    const row = screen.getByTestId("requirement-row-0");
+    expect(within(row).getByText("人工核对")).toBeInTheDocument();
+    expect(within(row).getByText("此项需人工核对，系统不会自动完成。")).toBeInTheDocument();
+    expect(within(row).queryByRole("progressbar")).not.toBeInTheDocument();
+    expect(screen.getByText("当前没有需要新增处理的课程建议。")).toBeInTheDocument();
   });
 
   test("keeps the server recommendation order and maps every action family", () => {

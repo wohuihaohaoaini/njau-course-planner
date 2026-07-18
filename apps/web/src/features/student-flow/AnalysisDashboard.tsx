@@ -2,18 +2,25 @@
 
 import { BookOpenCheck, CircleHelp, Lightbulb, RotateCcw } from "lucide-react";
 
-import type { AnalysisResponse, ProgramSummary } from "@/lib/api/client";
+import type { AnalysisResponse, OfferingCatalogResponse, ProgramSummary } from "@/lib/api/client";
 import type { components } from "@/lib/api/generated";
 
 import type { ReviewedCourse, StudentProfile } from "./contracts";
+import { OfferingSuggestions } from "./OfferingSuggestions";
 
+export type OfferingState =
+  | { kind: "IDLE" | "LOADING" }
+  | { kind: "READY"; response: OfferingCatalogResponse }
+  | { kind: "ERROR" };
 
 type Props = {
   profile: StudentProfile;
   program: ProgramSummary;
   courses: readonly ReviewedCourse[];
   result: AnalysisResponse;
+  offeringState: OfferingState;
   onRestart: () => void;
+  onRetryOfferings: () => void;
 };
 
 type Evidence = components["schemas"]["Evidence"];
@@ -99,6 +106,20 @@ function ProgressState({ label, credits, courses }: { label: string; credits: st
 }
 
 function RequirementRow({ progress, index }: { progress: RequirementProgress; index: number }) {
+  if (progress.kind === "MANUAL_CHECKLIST") {
+    return (
+      <article className="border-b border-[#dddcd7] py-5 last:border-b-0" data-testid={`requirement-row-${index}`}>
+        <h3 className="break-words font-medium text-[#30312d]">{progress.name}</h3>
+        <p className="mt-3 w-fit border border-[#aac5d0] bg-[#eff7f8] px-2 py-1 text-xs font-medium text-[#315d6d]">人工核对</p>
+        <p className="mt-3 text-sm leading-6 text-[#676862]">此项需人工核对，系统不会自动完成。</p>
+        <EvidenceDetails
+          evidence={progress.evidence}
+          label={`查看第 ${index + 1} 项课程要求“${progress.name}”的依据`}
+        />
+      </article>
+    );
+  }
+
   const completedPercentage = percentage(progress.completed_credits, progress.required_credits);
   const progressLabel = `${progress.name}已完成进度`;
 
@@ -168,7 +189,15 @@ function RecommendationRow({
   );
 }
 
-export function AnalysisDashboard({ profile, program, courses, result, onRestart }: Props) {
+export function AnalysisDashboard({
+  profile,
+  program,
+  courses,
+  result,
+  offeringState,
+  onRestart,
+  onRetryOfferings,
+}: Props) {
   const requirementNames = new Map(
     result.progress.map((progress) => [progress.requirement_id, progress.name]),
   );
@@ -241,6 +270,26 @@ export function AnalysisDashboard({ profile, program, courses, result, onRestart
             ))}
           </div>
         )}
+      </section>
+
+      <section className="border-b border-[#d8d6cf] py-7" aria-labelledby="offerings-title">
+        <h2 id="offerings-title" className="text-sm font-semibold text-[#343530]">本学期开课建议</h2>
+        {offeringState.kind === "LOADING" ? (
+          <p className="mt-3 text-sm text-[#74756f]" data-testid="offering-loading" role="status">正在加载本学期开课目录...</p>
+        ) : null}
+        {offeringState.kind === "ERROR" ? (
+          <div className="mt-3 flex flex-wrap items-center gap-3" data-testid="offering-error" role="alert">
+            <p className="text-sm text-[#843f34]">本学期开课目录加载失败，课程规划结果仍可继续查看。</p>
+            <button className="flex h-8 items-center gap-1.5 rounded-md border border-[#d9aaa0] bg-white px-2.5 text-sm hover:bg-[#fceae6]" type="button" onClick={onRetryOfferings}>
+              重试开课目录
+            </button>
+          </div>
+        ) : null}
+        {offeringState.kind === "READY" ? (
+          <div className="mt-4" data-testid={offeringState.response.status === "UNAVAILABLE" ? "offering-unavailable" : undefined}>
+            <OfferingSuggestions response={offeringState.response} result={result} />
+          </div>
+        ) : null}
       </section>
 
       <section className="border-b border-[#d8d6cf] py-7" aria-labelledby="unresolved-title">

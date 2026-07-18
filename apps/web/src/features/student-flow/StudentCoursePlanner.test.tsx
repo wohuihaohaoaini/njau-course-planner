@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useEffect } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import type { AnalysisResponse, ProgramSummary } from "@/lib/api/client";
+import type { AnalysisResponse, OfferingCatalogResponse, OfferingQuery, ProgramSummary } from "@/lib/api/client";
 import type { ImportedCourseCandidate } from "@/features/local-import/contracts";
 import type { ReviewedCourse } from "./contracts";
 
@@ -59,6 +59,15 @@ const result: AnalysisResponse = {
   unresolved_courses: [],
 };
 
+const availableOfferings: OfferingCatalogResponse = {
+  academic_year: "2026-2027",
+  term: 1,
+  campus: "BINJIANG",
+  status: "AVAILABLE",
+  source_versions: ["2026-2027-1"],
+  offerings: [],
+};
+
 function FakeImport({ initialResult, onBack, onConfirm }: StudentCoursePlannerImportProps) {
   return (
     <section aria-label="测试导入">
@@ -88,13 +97,16 @@ function renderPlanner(
 ) {
   const loadPrograms = options.loadPrograms ?? vi.fn().mockResolvedValue(programs);
   const analyze = options.analyze ?? vi.fn().mockResolvedValue(result);
+  const loadOfferings = options.loadOfferings ?? vi.fn().mockResolvedValue(availableOfferings);
   return {
     analyze,
+    loadOfferings,
     loadPrograms,
     ...render(
       <StudentCoursePlanner
         ImportComponent={FakeImport}
         analyze={analyze}
+        loadOfferings={loadOfferings}
         loadPrograms={loadPrograms}
         {...(options as React.ComponentProps<typeof StudentCoursePlanner>)}
       />,
@@ -197,6 +209,97 @@ describe("student course planner", () => {
         },
       ],
     });
+  });
+
+  test("loads offerings after successful analysis using the submitted term and campus only", async () => {
+    const user = userEvent.setup();
+    const loadOfferings = vi.fn().mockResolvedValue(availableOfferings);
+    renderPlanner({ loadOfferings });
+
+    await reachReview(user);
+    await user.click(screen.getByRole("button", { name: "继续" }));
+
+    await screen.findByRole("heading", { name: "课程修读进度" });
+    await waitFor(() => expect(loadOfferings).toHaveBeenCalledTimes(1));
+    expect(loadOfferings).toHaveBeenCalledWith({
+      academicYear: "2026-2027",
+      term: 1,
+      campus: "WEIGANG",
+    } satisfies OfferingQuery);
+  });
+
+  test("does not load offerings when analysis fails", async () => {
+    const user = userEvent.setup();
+    const loadOfferings = vi.fn().mockResolvedValue(availableOfferings);
+    renderPlanner({ analyze: vi.fn().mockRejectedValue(new Error("analysis failed")), loadOfferings });
+
+    await reachReview(user);
+    await user.click(screen.getByRole("button", { name: "继续" }));
+
+    await screen.findByRole("alert");
+    expect(loadOfferings).not.toHaveBeenCalled();
+  });
+
+  test("preserves analysis results when offerings fail and retries only offerings", async () => {
+    const user = userEvent.setup();
+    const loadOfferings = vi.fn()
+      .mockRejectedValueOnce(new Error("catalog failed"))
+      .mockResolvedValueOnce(availableOfferings);
+    const analyze = vi.fn().mockResolvedValue(result);
+    renderPlanner({ analyze, loadOfferings });
+
+    await reachReview(user);
+    await user.click(screen.getByRole("button", { name: "继续" }));
+
+    await screen.findByRole("heading", { name: "课程修读进度" });
+    expect(await screen.findByTestId("offering-error")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "课程修读进度" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "重试开课目录" }));
+
+    await waitFor(() => expect(loadOfferings).toHaveBeenCalledTimes(2));
+    expect(analyze).toHaveBeenCalledTimes(1);
+  });
+
+  test("ignores offering responses from a restarted analysis", async () => {
+    const user = userEvent.setup();
+    const firstOfferings = createDeferred<OfferingCatalogResponse>();
+    const secondOfferings = createDeferred<OfferingCatalogResponse>();
+    const loadOfferings = vi.fn()
+      .mockImplementationOnce(() => firstOfferings.promise)
+      .mockImplementationOnce(() => secondOfferings.promise);
+    renderPlanner({ loadOfferings });
+
+    await reachReview(user);
+    await user.click(screen.getByRole("button", { name: "继续" }));
+    await screen.findByTestId("offering-loading");
+    await user.click(screen.getByRole("button", { name: "重新开始" }));
+
+    await reachReview(user);
+    await user.click(screen.getByRole("button", { name: "继续" }));
+    await screen.findByTestId("offering-loading");
+    firstOfferings.reject(new Error("stale catalog failure"));
+    await Promise.resolve();
+    expect(screen.getByTestId("offering-loading")).toBeInTheDocument();
+
+    secondOfferings.resolve(availableOfferings);
+    await waitFor(() => expect(screen.queryByTestId("offering-loading")).not.toBeInTheDocument());
+    expect(screen.queryByTestId("offering-error")).not.toBeInTheDocument();
+  });
+
+  test("ignores an offering response after unmount", async () => {
+    const user = userEvent.setup();
+    const offerings = createDeferred<OfferingCatalogResponse>();
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const view = renderPlanner({ loadOfferings: vi.fn(() => offerings.promise) });
+
+    await reachReview(user);
+    await user.click(screen.getByRole("button", { name: "继续" }));
+    await screen.findByTestId("offering-loading");
+    view.unmount();
+    offerings.reject(new Error("unmounted catalog failure"));
+    await Promise.resolve();
+
+    expect(consoleError).not.toHaveBeenCalled();
   });
 
   test("keeps reviewed data and explains how to revise an invalid course mapping", async () => {
