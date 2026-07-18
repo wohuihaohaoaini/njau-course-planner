@@ -19,6 +19,12 @@ type ProfileGroup = {
 
 const INITIAL_ROWS = 12;
 
+const campusLabels: Record<string, string> = {
+  WEIGANG: "卫岗校区",
+  PUKOU: "浦口校区",
+  BINJIANG: "滨江校区",
+};
+
 const profileGroups: readonly ProfileGroup[] = [
   {
     profile: "CULTURAL_QUALITY_ELECTIVE",
@@ -54,9 +60,26 @@ function sourceTerm(offering: OfferingCatalogResponse["offerings"][number]): str
   return `${offering.academic_year} 第${offering.term}学期`;
 }
 
+function offeringKey(offering: OfferingCatalogResponse["offerings"][number]): string {
+  return [
+    offering.profile,
+    offering.course_code ?? "",
+    offering.course_name,
+    offering.section_number ?? "",
+    offering.teacher ?? "",
+    offering.campus,
+    offering.academic_year,
+    offering.term,
+    offering.source_document,
+    offering.source_version,
+  ].join("|");
+}
+
 function OfferingRow({ offering }: { offering: OfferingCatalogResponse["offerings"][number] }) {
   const campusIsUnspecified = offering.campus === "CAMPUS_UNSPECIFIED";
-  const campus = campusIsUnspecified ? "未标注" : displayValue(offering.campus);
+  const campus = campusIsUnspecified
+    ? "未标注"
+    : campusLabels[offering.campus] ?? displayValue(offering.campus);
 
   return (
     <article className="grid gap-3 border-b border-[#e1e0db] py-4 last:border-b-0 sm:grid-cols-[minmax(12rem,1.1fr)_minmax(0,2fr)] sm:gap-6" data-testid="offering-row">
@@ -70,6 +93,7 @@ function OfferingRow({ offering }: { offering: OfferingCatalogResponse["offering
         <span>课序号：{displayValue(offering.section_number)}</span>
         <span>校区：{campus}</span>
         <span>来源学期：{sourceTerm(offering)}</span>
+        <span>来源：{displayValue(offering.source_document)}</span>
         <span>来源版本：{displayValue(offering.source_version)}</span>
       </div>
       {campusIsUnspecified && (
@@ -86,8 +110,7 @@ export function OfferingSuggestions({ response, result }: Props) {
 
   const activeGroups = useMemo(
     () => profileGroups.filter((group) => result.progress.some((progress) => (
-      progress.kind === "GENERAL_EDUCATION"
-      && progress.requirement_id.endsWith(`.${group.requirementSuffix}`)
+      progress.requirement_id.endsWith(`.${group.requirementSuffix}`)
       && (
         isStillMissing(progress.remaining_after_stable_credits)
         || progress.remaining_after_stable_courses > 0
@@ -95,6 +118,8 @@ export function OfferingSuggestions({ response, result }: Props) {
     ))),
     [result.progress],
   );
+
+  if (activeGroups.length === 0) return null;
 
   if (response.status === "UNAVAILABLE") {
     return (
@@ -104,8 +129,6 @@ export function OfferingSuggestions({ response, result }: Props) {
       </section>
     );
   }
-
-  if (activeGroups.length === 0) return null;
 
   return (
     <section className="w-full border-y border-[#d8d6cf] py-7 text-[#242421]" aria-labelledby="offering-suggestions-title">
@@ -148,7 +171,7 @@ export function OfferingSuggestions({ response, result }: Props) {
                 <p className="mt-4 text-sm leading-6 text-[#74756f]">当前没有符合条件的开课课程</p>
               ) : (
                 <div className="mt-3">
-                  {visible.map((offering, index) => <OfferingRow key={`${offering.course_name}-${offering.section_number ?? ""}-${index}`} offering={offering} />)}
+                  {visible.map((offering) => <OfferingRow key={offeringKey(offering)} offering={offering} />)}
                   {!isExpanded && matching.length > INITIAL_ROWS && (
                     <button
                       className="mt-4 h-9 rounded-md border border-[#c9c9c4] bg-white px-3 text-sm font-medium text-[#3d3e39] hover:bg-[#f2f2ef] focus:outline-none focus:ring-2 focus:ring-[#b9cdbc]"

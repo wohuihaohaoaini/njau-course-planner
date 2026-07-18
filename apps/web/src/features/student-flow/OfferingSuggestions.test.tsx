@@ -17,7 +17,7 @@ function progress(requirementId: string, remainingCredits = "2") {
   return {
     requirement_id: requirementId,
     name: requirementId,
-    kind: "GENERAL_EDUCATION" as const,
+    kind: "ORDINARY" as const,
     required_credits: "2",
     required_courses: 0,
     completed_credits: "0",
@@ -114,6 +114,40 @@ test("shows no reliable-current-term state without stale offerings when unavaila
 
   expect(screen.getByText("当前学期暂无已导入课程表")).toBeVisible();
   expect(screen.queryByText("课程 1")).not.toBeInTheDocument();
+});
+
+test("renders nothing for unavailable data when no special requirement remains active", () => {
+  const { container } = render(
+    <OfferingSuggestions
+      response={{ ...available, status: "UNAVAILABLE", offerings: [] }}
+      result={{ ...result, progress: [] }}
+    />,
+  );
+
+  expect(container).toBeEmptyDOMElement();
+});
+
+test("uses student-facing campus labels and shows public source provenance", () => {
+  render(
+    <OfferingSuggestions
+      response={{
+        ...available,
+        offerings: [
+          offering("CULTURAL_QUALITY_ELECTIVE", 1, "WEIGANG"),
+          offering("CULTURAL_QUALITY_ELECTIVE", 2, "CAMPUS_UNSPECIFIED"),
+          offering("PROFESSOR_OPEN_RESEARCH", 3, "PUKOU"),
+          offering("OTHER_MAJOR_RECOMMENDED_ELECTIVE", 4, "BINJIANG"),
+        ],
+      }}
+      result={result}
+    />,
+  );
+
+  expect(screen.getByText("校区：卫岗校区")).toBeVisible();
+  expect(screen.getByText("校区：浦口校区")).toBeVisible();
+  expect(screen.getByText("校区：滨江校区")).toBeVisible();
+  expect(screen.getByText("校区未标注，请在选课系统确认")).toBeVisible();
+  expect(screen.getAllByText("来源：公开课程表.xlsx")).toHaveLength(4);
 });
 
 test("shows a matching-empty state for available data instead of unavailable", () => {
