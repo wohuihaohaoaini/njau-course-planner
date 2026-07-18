@@ -2,7 +2,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import type { AnalysisResponse, ProgramSummary } from "@/lib/api/client";
+import type { AnalysisResponse, OfferingCatalogResponse, ProgramSummary } from "@/lib/api/client";
 
 import type { ReviewedCourse, StudentProfile } from "./contracts";
 import { AnalysisDashboard } from "./AnalysisDashboard";
@@ -159,6 +159,15 @@ const result: AnalysisResponse = {
   ],
 };
 
+const availableOfferings: OfferingCatalogResponse = {
+  academic_year: "2026-2027",
+  term: 1,
+  campus: "BINJIANG",
+  status: "AVAILABLE",
+  source_versions: ["2026-2027-1"],
+  offerings: [],
+};
+
 function renderDashboard(response: AnalysisResponse = result, onRestart = vi.fn()) {
   return {
     onRestart,
@@ -229,6 +238,73 @@ describe("analysis dashboard", () => {
     expect(within(row).getByText("此项需人工核对，系统不会自动完成。")).toBeInTheDocument();
     expect(within(row).queryByRole("progressbar")).not.toBeInTheDocument();
     expect(screen.getByText("当前没有需要新增处理的课程建议。")).toBeInTheDocument();
+  });
+
+  test("keeps retry focus through loading and moves it to the completion status", async () => {
+    const user = userEvent.setup();
+    const onRetryOfferings = vi.fn();
+    const view = render(
+      <AnalysisDashboard
+        courses={courses}
+        offeringState={{ kind: "ERROR" }}
+        onRestart={vi.fn()}
+        onRetryOfferings={onRetryOfferings}
+        profile={profile}
+        program={program}
+        result={result}
+      />,
+    );
+    const retryButton = screen.getByRole("button", { name: "重试开课目录" });
+
+    retryButton.focus();
+    await user.click(retryButton);
+    view.rerender(
+      <AnalysisDashboard
+        courses={courses}
+        offeringState={{ kind: "LOADING" }}
+        onRestart={vi.fn()}
+        onRetryOfferings={onRetryOfferings}
+        profile={profile}
+        program={program}
+        result={result}
+      />,
+    );
+
+    expect(document.activeElement).toBe(retryButton);
+    expect(retryButton).toBeDisabled();
+    expect(retryButton).toHaveAccessibleName("正在加载开课目录");
+    view.rerender(
+      <AnalysisDashboard
+        courses={courses}
+        offeringState={{ kind: "READY", response: availableOfferings }}
+        onRestart={vi.fn()}
+        onRetryOfferings={onRetryOfferings}
+        profile={profile}
+        program={program}
+        result={result}
+      />,
+    );
+
+    const completion = screen.getByTestId("offering-ready-status");
+    expect(document.activeElement).toBe(completion);
+    expect(completion).toHaveAttribute("role", "status");
+  });
+
+  test("does not render an outer offering panel when ready data has no applicable groups", () => {
+    render(
+      <AnalysisDashboard
+        courses={courses}
+        offeringState={{ kind: "READY", response: availableOfferings }}
+        onRestart={vi.fn()}
+        onRetryOfferings={vi.fn()}
+        profile={profile}
+        program={program}
+        result={result}
+      />,
+    );
+
+    expect(screen.queryByRole("heading", { name: "本学期开课建议" })).not.toBeInTheDocument();
+    expect(screen.getByTestId("offering-ready-status")).toHaveTextContent("当前没有适用于未完成要求的本学期开课建议。");
   });
 
   test("keeps the server recommendation order and maps every action family", () => {

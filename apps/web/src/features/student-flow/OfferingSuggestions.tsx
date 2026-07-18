@@ -51,6 +51,20 @@ function isStillMissing(value: string | number): boolean {
   return Number.isFinite(numericValue) && numericValue > 0;
 }
 
+function activeProfileGroups(result: AnalysisResponse): readonly ProfileGroup[] {
+  return profileGroups.filter((group) => result.progress.some((progress) => (
+    progress.requirement_id.endsWith(`.${group.requirementSuffix}`)
+    && (
+      isStillMissing(progress.remaining_after_stable_credits)
+      || progress.remaining_after_stable_courses > 0
+    )
+  )));
+}
+
+export function hasActiveOfferingGroups(result: AnalysisResponse): boolean {
+  return activeProfileGroups(result).length > 0;
+}
+
 function displayValue(value: string | number | null | undefined): string {
   return value === null || value === undefined || value === "" ? "未标注" : String(value);
 }
@@ -109,14 +123,8 @@ export function OfferingSuggestions({ response, result }: Props) {
   const query = search.trim().toLocaleLowerCase();
 
   const activeGroups = useMemo(
-    () => profileGroups.filter((group) => result.progress.some((progress) => (
-      progress.requirement_id.endsWith(`.${group.requirementSuffix}`)
-      && (
-        isStillMissing(progress.remaining_after_stable_credits)
-        || progress.remaining_after_stable_courses > 0
-      )
-    ))),
-    [result.progress],
+    () => activeProfileGroups(result),
+    [result],
   );
 
   if (activeGroups.length === 0) return null;

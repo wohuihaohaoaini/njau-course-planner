@@ -68,6 +68,51 @@ const availableOfferings: OfferingCatalogResponse = {
   offerings: [],
 };
 
+const activeOfferingResult: AnalysisResponse = {
+  ...result,
+  progress: [{
+    requirement_id: "ecology.cultural-quality",
+    kind: "ORDINARY",
+    name: "文化素质选修",
+    required_credits: "2",
+    required_courses: 0,
+    completed_credits: "0",
+    completed_courses: 0,
+    stable_projected_credits: "0",
+    stable_projected_courses: 0,
+    lottery_projected_credits: "0",
+    lottery_projected_courses: 0,
+    missing_credits: "2",
+    missing_courses: 0,
+    remaining_after_stable_credits: "2",
+    remaining_after_stable_courses: 0,
+    remaining_if_lottery_wins_credits: "2",
+    remaining_if_lottery_wins_courses: 0,
+    confidence: "HIGH",
+    evidence: [],
+  }],
+};
+
+function offeringResponse(courseName: string): OfferingCatalogResponse {
+  return {
+    ...availableOfferings,
+    offerings: [{
+      academic_year: "2026-2027",
+      term: 1,
+      profile: "CULTURAL_QUALITY_ELECTIVE",
+      course_code: courseName.toUpperCase(),
+      course_name: courseName,
+      section_number: "1",
+      credits: "2",
+      teacher: "测试教师",
+      campus: "WEIGANG",
+      category: null,
+      source_document: "offerings.xlsx",
+      source_version: "2026-2027-1",
+    }],
+  };
+}
+
 function FakeImport({ initialResult, onBack, onConfirm }: StudentCoursePlannerImportProps) {
   return (
     <section aria-label="测试导入">
@@ -214,7 +259,7 @@ describe("student course planner", () => {
   test("loads offerings after successful analysis using the submitted term and campus only", async () => {
     const user = userEvent.setup();
     const loadOfferings = vi.fn().mockResolvedValue(availableOfferings);
-    renderPlanner({ loadOfferings });
+    renderPlanner({ analyze: vi.fn().mockResolvedValue(activeOfferingResult), loadOfferings });
 
     await reachReview(user);
     await user.click(screen.getByRole("button", { name: "继续" }));
@@ -260,14 +305,14 @@ describe("student course planner", () => {
     expect(analyze).toHaveBeenCalledTimes(1);
   });
 
-  test("ignores offering responses from a restarted analysis", async () => {
+  test("ignores a stale offering fulfillment after restart", async () => {
     const user = userEvent.setup();
     const firstOfferings = createDeferred<OfferingCatalogResponse>();
     const secondOfferings = createDeferred<OfferingCatalogResponse>();
     const loadOfferings = vi.fn()
       .mockImplementationOnce(() => firstOfferings.promise)
       .mockImplementationOnce(() => secondOfferings.promise);
-    renderPlanner({ loadOfferings });
+    renderPlanner({ analyze: vi.fn().mockResolvedValue(activeOfferingResult), loadOfferings });
 
     await reachReview(user);
     await user.click(screen.getByRole("button", { name: "继续" }));
@@ -277,16 +322,19 @@ describe("student course planner", () => {
     await reachReview(user);
     await user.click(screen.getByRole("button", { name: "继续" }));
     await screen.findByTestId("offering-loading");
-    firstOfferings.reject(new Error("stale catalog failure"));
+    firstOfferings.resolve(offeringResponse("Stale offering"));
     await Promise.resolve();
     expect(screen.getByTestId("offering-loading")).toBeInTheDocument();
+    expect(screen.queryByText("Stale offering")).not.toBeInTheDocument();
 
-    secondOfferings.resolve(availableOfferings);
+    secondOfferings.resolve(offeringResponse("Current offering"));
     await waitFor(() => expect(screen.queryByTestId("offering-loading")).not.toBeInTheDocument());
     expect(screen.queryByTestId("offering-error")).not.toBeInTheDocument();
+    expect(screen.getByText("Current offering")).toBeInTheDocument();
+    expect(screen.queryByText("Stale offering")).not.toBeInTheDocument();
   });
 
-  test("ignores an offering response after unmount", async () => {
+  test("ignores a stale offering fulfillment after unmount", async () => {
     const user = userEvent.setup();
     const offerings = createDeferred<OfferingCatalogResponse>();
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
@@ -296,10 +344,67 @@ describe("student course planner", () => {
     await user.click(screen.getByRole("button", { name: "继续" }));
     await screen.findByTestId("offering-loading");
     view.unmount();
-    offerings.reject(new Error("unmounted catalog failure"));
+    offerings.resolve(availableOfferings);
     await Promise.resolve();
 
     expect(consoleError).not.toHaveBeenCalled();
+  });
+
+  test("ignores an older retry fulfillment after a newer retry completes", async () => {
+    const user = userEvent.setup();
+    const firstRetry = createDeferred<OfferingCatalogResponse>();
+    const secondRetry = createDeferred<OfferingCatalogResponse>();
+    const loadOfferings = vi.fn()
+      .mockRejectedValueOnce(new Error("initial failure"))
+      .mockImplementationOnce(() => firstRetry.promise)
+      .mockImplementationOnce(() => secondRetry.promise);
+    renderPlanner({ analyze: vi.fn().mockResolvedValue(activeOfferingResult), loadOfferings });
+
+    await reachReview(user);
+    await user.click(screen.getByRole("button", { name: "继续" }));
+    const retry = await screen.findByRole("button", { name: "重试开课目录" });
+    act(() => {
+      retry.click();
+      retry.click();
+    });
+    await waitFor(() => expect(loadOfferings).toHaveBeenCalledTimes(3));
+
+    secondRetry.resolve(offeringResponse("Newest retry offering"));
+    await screen.findByText("Newest retry offering");
+    firstRetry.resolve(offeringResponse("Old retry offering"));
+    await Promise.resolve();
+
+    expect(screen.getByText("Newest retry offering")).toBeInTheDocument();
+    expect(screen.queryByText("Old retry offering")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("offering-error")).not.toBeInTheDocument();
+  });
+
+  test("ignores an older retry rejection after a newer retry completes", async () => {
+    const user = userEvent.setup();
+    const firstRetry = createDeferred<OfferingCatalogResponse>();
+    const secondRetry = createDeferred<OfferingCatalogResponse>();
+    const loadOfferings = vi.fn()
+      .mockRejectedValueOnce(new Error("initial failure"))
+      .mockImplementationOnce(() => firstRetry.promise)
+      .mockImplementationOnce(() => secondRetry.promise);
+    renderPlanner({ analyze: vi.fn().mockResolvedValue(activeOfferingResult), loadOfferings });
+
+    await reachReview(user);
+    await user.click(screen.getByRole("button", { name: "继续" }));
+    const retry = await screen.findByRole("button", { name: "重试开课目录" });
+    act(() => {
+      retry.click();
+      retry.click();
+    });
+    await waitFor(() => expect(loadOfferings).toHaveBeenCalledTimes(3));
+
+    secondRetry.resolve(offeringResponse("Newest retry offering"));
+    await screen.findByText("Newest retry offering");
+    firstRetry.reject(new Error("old retry failure"));
+    await Promise.resolve();
+
+    expect(screen.getByText("Newest retry offering")).toBeInTheDocument();
+    expect(screen.queryByTestId("offering-error")).not.toBeInTheDocument();
   });
 
   test("keeps reviewed data and explains how to revise an invalid course mapping", async () => {

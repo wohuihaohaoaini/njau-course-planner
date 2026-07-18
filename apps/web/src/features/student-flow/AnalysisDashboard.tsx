@@ -1,12 +1,13 @@
 "use client";
 
 import { BookOpenCheck, CircleHelp, Lightbulb, RotateCcw } from "lucide-react";
+import { useEffect, useRef } from "react";
 
 import type { AnalysisResponse, OfferingCatalogResponse, ProgramSummary } from "@/lib/api/client";
 import type { components } from "@/lib/api/generated";
 
 import type { ReviewedCourse, StudentProfile } from "./contracts";
-import { OfferingSuggestions } from "./OfferingSuggestions";
+import { hasActiveOfferingGroups, OfferingSuggestions } from "./OfferingSuggestions";
 
 export type OfferingState =
   | { kind: "IDLE" | "LOADING" }
@@ -201,6 +202,20 @@ export function AnalysisDashboard({
   const requirementNames = new Map(
     result.progress.map((progress) => [progress.requirement_id, progress.name]),
   );
+  const readyStatusRef = useRef<HTMLParagraphElement>(null);
+  const retryFocusPendingRef = useRef(false);
+  const hasActiveOfferings = hasActiveOfferingGroups(result);
+
+  useEffect(() => {
+    if (offeringState.kind !== "READY" || !retryFocusPendingRef.current) return;
+    retryFocusPendingRef.current = false;
+    readyStatusRef.current?.focus();
+  }, [offeringState.kind]);
+
+  function retryOfferings(event: React.MouseEvent<HTMLButtonElement>) {
+    retryFocusPendingRef.current = event.currentTarget === document.activeElement;
+    onRetryOfferings();
+  }
 
   return (
     <section className="w-full text-[#242421]" aria-labelledby="analysis-dashboard-title">
@@ -272,25 +287,31 @@ export function AnalysisDashboard({
         )}
       </section>
 
-      <section className="border-b border-[#d8d6cf] py-7" aria-labelledby="offerings-title">
-        <h2 id="offerings-title" className="text-sm font-semibold text-[#343530]">本学期开课建议</h2>
-        {offeringState.kind === "LOADING" ? (
-          <p className="mt-3 text-sm text-[#74756f]" data-testid="offering-loading" role="status">正在加载本学期开课目录...</p>
-        ) : null}
-        {offeringState.kind === "ERROR" ? (
-          <div className="mt-3 flex flex-wrap items-center gap-3" data-testid="offering-error" role="alert">
-            <p className="text-sm text-[#843f34]">本学期开课目录加载失败，课程规划结果仍可继续查看。</p>
-            <button className="flex h-8 items-center gap-1.5 rounded-md border border-[#d9aaa0] bg-white px-2.5 text-sm hover:bg-[#fceae6]" type="button" onClick={onRetryOfferings}>
-              重试开课目录
-            </button>
-          </div>
-        ) : null}
-        {offeringState.kind === "READY" ? (
-          <div className="mt-4" data-testid={offeringState.response.status === "UNAVAILABLE" ? "offering-unavailable" : undefined}>
-            <OfferingSuggestions response={offeringState.response} result={result} />
-          </div>
-        ) : null}
-      </section>
+      {offeringState.kind === "READY" ? (
+        <>
+          <p ref={readyStatusRef} className="sr-only" data-testid="offering-ready-status" role="status" tabIndex={-1}>
+            {hasActiveOfferings ? "本学期开课建议已更新。" : "当前没有适用于未完成要求的本学期开课建议。"}
+          </p>
+          <OfferingSuggestions response={offeringState.response} result={result} />
+        </>
+      ) : null}
+      {offeringState.kind === "LOADING" || offeringState.kind === "ERROR" ? (
+        <section className="border-b border-[#d8d6cf] py-7" aria-label="本学期开课建议">
+          {offeringState.kind === "LOADING" ? (
+            <p className="text-sm text-[#74756f]" data-testid="offering-loading" role="status">正在加载本学期开课目录...</p>
+          ) : (
+            <p className="text-sm text-[#843f34]" data-testid="offering-error" role="alert">本学期开课目录加载失败，课程规划结果仍可继续查看。</p>
+          )}
+          <button
+            className="mt-3 flex h-8 items-center gap-1.5 rounded-md border border-[#d9aaa0] bg-white px-2.5 text-sm hover:bg-[#fceae6] disabled:cursor-wait disabled:opacity-70"
+            disabled={offeringState.kind === "LOADING"}
+            type="button"
+            onClick={retryOfferings}
+          >
+            {offeringState.kind === "LOADING" ? "正在加载开课目录" : "重试开课目录"}
+          </button>
+        </section>
+      ) : null}
 
       <section className="border-b border-[#d8d6cf] py-7" aria-labelledby="unresolved-title">
         <div className="mb-4 flex items-center gap-2 text-[#5c6e82]">
