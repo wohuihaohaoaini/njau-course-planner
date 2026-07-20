@@ -86,10 +86,10 @@ course-list XLS/XLSX, or freshman-handbook PDF. Uploads are parsed in bounded
 memory, are never written to disk or PostgreSQL, and are released when the
 request ends. The endpoint does not accept academic-system credentials.
 
-Phase 2A covers public documents only. Phase 2B will parse a student's own
+Phase 2A covers public documents only. Phase 2B parses a student's own
 course-selection history locally in the browser; personal records and images
-must not be sent to or retained by the API. Parsed results are advisory and do
-not replace the university's official selection or graduation review.
+are not sent to or retained by the API. Parsed results are advisory and do not
+replace the university's official selection or graduation review.
 
 See `docs/verification/phase-2a-document-parsing.md` for accepted reference
 counts, privacy checks, and repeatable verification commands.
@@ -105,13 +105,15 @@ rollback are deliberately deferred to Phase 5 governance work.
 
 ## 当前状态
 
-- 已完成生态学（2024 级）与环境科学（2024 级）需求分析。后续会补充全校学生的毕业分析。
-- 已确认南京农业大学通识教育六类、8 门、10 学分规则。
-- 已完成 V1 产品需求与阶段一实施计划。
-- 阶段一项目基础和课程规则引擎已完成。
+- 已发布农业资源与环境、生态学、环境工程、环境科学、生命科学实验班（环境生物学方向）五份 2024 级培养方案目录。
+- 已完成浏览器本地 XLS/XLSX 与图片课程记录导入、人工确认、课程状态复核和无状态培养方案分析流程。
+- 已导入 2025-2026 学年第一学期三类公开开课记录，共 1054 条；结果页只对仍有缺口的课程方向显示当前校区建议。
+- 已确认南京农业大学通识教育六类、8 门、10 学分规则，且分析合同拒绝成绩、绩点和排名字段。
+- 公共规则发布治理、浏览器 IndexedDB 持久化、端到端试用和正式部署仍未完成；当前版本属于内部验证版本。
 
 ## 文档
 
 - `docs/superpowers/specs/2026-07-11-njau-course-planner-design.md`
 - `docs/superpowers/plans/2026-07-11-njau-course-planner-v1-roadmap.md`
 - `docs/superpowers/plans/2026-07-11-njau-course-planner-foundation-rule-engine.md`
+- `docs/verification/phase-4-public-catalog.md`

@@ -561,4 +561,3 @@ git commit -m "docs: record phase 4 public catalog verification"
 Run: `git push origin codex/phase-4-public-catalog`
 
 Expected: remote branch advances to the final verified commit.
-
