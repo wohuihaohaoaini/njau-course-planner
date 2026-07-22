@@ -110,31 +110,24 @@ describe("browser OCR worker boundary", () => {
       engineWord("专业核心课", 880, 70),
       engineWord("SECRET_KIND", 1020, 70),
     ];
+    const shifted = (centerX: number) => centerX * 1.03 + 72;
     const secondWords = [
-      engineWord("序号", 40, 20),
-      engineWord("课程名称", 180, 20),
-      engineWord("成绩", 340, 20),
-      engineWord("学分", 430, 20),
-      engineWord("学年学期", 560, 20),
-      engineWord("课程属性", 720, 20),
-      engineWord("课程体系", 880, 20),
-      engineWord("考试性质", 1020, 20),
-      engineWord("1", 40, 70),
-      engineWord("普通生态学", 180, 70),
-      engineWord("SECRET_TWO", 340, 70),
-      engineWord("2", 430, 70),
-      engineWord("2025-2026-2", 560, 70),
-      engineWord("必修", 720, 70),
-      engineWord("专业核心课", 880, 70),
-      engineWord("SECRET_KIND", 1020, 70),
-      engineWord("2", 40, 120),
-      engineWord("环境规划", 180, 120),
-      engineWord("SECRET_THREE", 340, 120),
-      engineWord("1.5", 430, 120),
-      engineWord("2026-2027-1", 560, 120),
-      engineWord("选修", 720, 120),
-      engineWord("专业选修课", 880, 120),
-      engineWord("SECRET_KIND", 1020, 120),
+      engineWord("1", shifted(40), 20),
+      engineWord("普通生态学", shifted(180), 20),
+      engineWord("SECRET_TWO", shifted(340), 20),
+      engineWord("2", shifted(430), 20),
+      engineWord("2025-2026-2", shifted(560), 20),
+      engineWord("必修", shifted(720), 20),
+      engineWord("专业核心课", shifted(880), 20),
+      engineWord("SECRET_KIND", shifted(1020), 20),
+      engineWord("2", shifted(40), 70),
+      engineWord("环境规划", shifted(180), 70),
+      engineWord("SECRET_THREE", shifted(340), 70),
+      engineWord("1.5", shifted(430), 70),
+      engineWord("2026-2027-1", shifted(560), 70),
+      engineWord("选修", shifted(720), 70),
+      engineWord("专业选修课", shifted(880), 70),
+      engineWord("SECRET_KIND", shifted(1020), 70),
     ];
     const recognize = vi
       .fn()
@@ -182,5 +175,70 @@ describe("browser OCR worker boundary", () => {
     expect(JSON.stringify(result)).not.toContain("SECRET_ONE");
     expect(JSON.stringify(result)).not.toContain("SECRET_TWO");
     expect(JSON.stringify(result)).not.toContain("SECRET_THREE");
+  });
+
+  test("reuses a trusted layout across separate batch calls until termination", async () => {
+    const headedWords = [
+      engineWord("序号", 40, 20),
+      engineWord("课程名称", 180, 20),
+      engineWord("成绩", 340, 20),
+      engineWord("学分", 430, 20),
+      engineWord("学年学期", 560, 20),
+      engineWord("课程属性", 720, 20),
+      engineWord("课程体系", 880, 20),
+      engineWord("考试性质", 1020, 20),
+      engineWord("1", 40, 70),
+      engineWord("普通生态学", 180, 70),
+      engineWord("SECRET_ONE", 340, 70),
+      engineWord("2", 430, 70),
+      engineWord("2025-2026-2", 560, 70),
+    ];
+    const continuationWords = [
+      engineWord("2", 40, 20),
+      engineWord("环境规划", 180, 20),
+      engineWord("SECRET_TWO", 340, 20),
+      engineWord("1.5", 430, 20),
+      engineWord("2026-2027-1", 560, 20),
+      engineWord("3", 40, 70),
+      engineWord("动物生态学", 180, 70),
+      engineWord("SECRET_THREE", 340, 70),
+      engineWord("2", 430, 70),
+      engineWord("2026-2027-1", 560, 70),
+    ];
+    const recognize = vi
+      .fn()
+      .mockResolvedValueOnce(enginePage(headedWords))
+      .mockResolvedValueOnce(enginePage(continuationWords));
+    const terminate = vi.fn().mockResolvedValue(undefined);
+    const factory = vi.fn(async () => ({
+      recognize,
+      terminate,
+    })) as CourseOcrEngineFactory;
+    const session = await createCourseOcrSession(factory);
+
+    await session.recognizeBatch(
+      [{ image: "blob:headed", fileIndex: 0, imageIndex: 0 }],
+      "COMPLETED",
+    );
+    const secondBatch = await session.recognizeBatch(
+      [{ image: "blob:continuation", fileIndex: 1, imageIndex: 1 }],
+      "COMPLETED",
+    );
+
+    expect(secondBatch.candidates[0]).toEqual(
+      expect.objectContaining({
+        courseName: "环境规划",
+        credits: 1.5,
+        academicTerm: "2026-2027-1",
+        sourceReferences: [{ fileIndex: 1, imageIndex: 1, rowIndex: 1 }],
+      }),
+    );
+    expect(JSON.stringify(secondBatch)).not.toContain("SECRET_TWO");
+    expect(JSON.stringify(secondBatch)).not.toContain("SECRET_THREE");
+    expect(session.hasTrustedLayout()).toBe(true);
+
+    await session.terminate();
+    expect(terminate).toHaveBeenCalledOnce();
+    expect(session.hasTrustedLayout()).toBe(false);
   });
 });

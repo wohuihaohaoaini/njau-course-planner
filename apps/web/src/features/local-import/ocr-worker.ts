@@ -2,7 +2,12 @@ import { createWorker } from "tesseract.js";
 
 import type { CourseImportSource, LocalImportResult } from "./contracts";
 import { mergeLocalImportResults } from "./merge-results";
-import { projectOcrWords, type OcrWordBox } from "./ocr";
+import {
+  projectOcrWordBatch,
+  projectOcrWords,
+  type OcrWordBox,
+  type TrustedOcrLayout,
+} from "./ocr";
 
 
 interface EngineWord {
@@ -70,6 +75,7 @@ export interface CourseOcrSession {
     }[],
     source: CourseImportSource,
   ): Promise<Readonly<LocalImportResult>>;
+  hasTrustedLayout(): boolean;
   terminate(): Promise<void>;
 }
 
@@ -125,6 +131,7 @@ export async function createCourseOcrSession(
     cacheMethod: "none",
   });
   let termination: Promise<void> | undefined;
+  let trustedLayout: TrustedOcrLayout | undefined;
 
   return {
     async recognize(image, source, fileIndex = 0, imageIndex = 0) {
@@ -146,19 +153,26 @@ export async function createCourseOcrSession(
         try {
           const recognized = await engine.recognize(item.image, {}, structureOnlyOutput);
           words = collectWords(recognized.data);
-          results.push(projectOcrWords(
+          const projection = projectOcrWordBatch(
             words,
             source,
             item.fileIndex,
             item.imageIndex,
-          ));
+            trustedLayout,
+          );
+          trustedLayout = projection.nextLayout;
+          results.push(projection.result);
         } finally {
           words.length = 0;
         }
       }
       return mergeLocalImportResults(results);
     },
+    hasTrustedLayout() {
+      return trustedLayout !== undefined;
+    },
     async terminate() {
+      trustedLayout = undefined;
       termination ??= engine.terminate().then(() => undefined);
       await termination;
     },
