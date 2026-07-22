@@ -241,4 +241,109 @@ describe("browser OCR worker boundary", () => {
     expect(terminate).toHaveBeenCalledOnce();
     expect(session.hasTrustedLayout()).toBe(false);
   });
+
+  test("clears layout synchronously and blocks an in-flight batch after termination starts", async () => {
+    const headedWords = [
+      engineWord("序号", 40, 20),
+      engineWord("课程名称", 180, 20),
+      engineWord("成绩", 340, 20),
+      engineWord("学分", 430, 20),
+      engineWord("学年学期", 560, 20),
+      engineWord("课程属性", 720, 20),
+      engineWord("课程体系", 880, 20),
+      engineWord("考试性质", 1020, 20),
+      engineWord("1", 40, 70),
+      engineWord("普通生态学", 180, 70),
+      engineWord("SECRET_ONE", 340, 70),
+      engineWord("2", 430, 70),
+      engineWord("2025-2026-2", 560, 70),
+    ];
+    let resolveRecognition: ((value: ReturnType<typeof enginePage>) => void) | undefined;
+    const delayedRecognition = new Promise<ReturnType<typeof enginePage>>((resolve) => {
+      resolveRecognition = resolve;
+    });
+    let resolveTermination: (() => void) | undefined;
+    const delayedTermination = new Promise<void>((resolve) => {
+      resolveTermination = resolve;
+    });
+    const recognize = vi
+      .fn()
+      .mockResolvedValueOnce(enginePage(headedWords))
+      .mockReturnValueOnce(delayedRecognition);
+    const terminate = vi.fn(() => delayedTermination);
+    const factory = vi.fn(async () => ({ recognize, terminate })) as CourseOcrEngineFactory;
+    const session = await createCourseOcrSession(factory);
+
+    await session.recognizeBatch(
+      [{ image: "blob:headed", fileIndex: 0, imageIndex: 0 }],
+      "COMPLETED",
+    );
+    const inFlightBatch = session.recognizeBatch(
+      [{ image: "blob:continuation", fileIndex: 1, imageIndex: 1 }],
+      "COMPLETED",
+    );
+    const terminationPromise = session.terminate();
+
+    expect(session.hasTrustedLayout()).toBe(false);
+    expect(terminate).toHaveBeenCalledOnce();
+
+    resolveRecognition?.(enginePage([
+      engineWord("2", 40, 20),
+      engineWord("环境规划", 180, 20),
+      engineWord("SECRET_TWO", 340, 20),
+      engineWord("1.5", 430, 20),
+      engineWord("2026-2027-1", 560, 20),
+    ]));
+    resolveTermination?.();
+
+    await expect(inFlightBatch).rejects.toThrow("OCR_SESSION_TERMINATED");
+    await terminationPromise;
+    expect(session.hasTrustedLayout()).toBe(false);
+    await session.terminate();
+    expect(terminate).toHaveBeenCalledOnce();
+  });
+
+  test("preserves a trusted layout through empty and failed later batches", async () => {
+    const headedWords = [
+      engineWord("序号", 40, 20),
+      engineWord("课程名称", 180, 20),
+      engineWord("成绩", 340, 20),
+      engineWord("学分", 430, 20),
+      engineWord("学年学期", 560, 20),
+      engineWord("课程属性", 720, 20),
+      engineWord("课程体系", 880, 20),
+      engineWord("考试性质", 1020, 20),
+      engineWord("1", 40, 70),
+      engineWord("普通生态学", 180, 70),
+      engineWord("SECRET_ONE", 340, 70),
+      engineWord("2", 430, 70),
+      engineWord("2025-2026-2", 560, 70),
+    ];
+    const recognize = vi
+      .fn()
+      .mockResolvedValueOnce(enginePage(headedWords))
+      .mockRejectedValueOnce(new Error("OCR_FAILED"));
+    const terminate = vi.fn().mockResolvedValue(undefined);
+    const factory = vi.fn(async () => ({ recognize, terminate })) as CourseOcrEngineFactory;
+    const session = await createCourseOcrSession(factory);
+
+    await session.recognizeBatch(
+      [{ image: "blob:headed", fileIndex: 0, imageIndex: 0 }],
+      "COMPLETED",
+    );
+    expect(session.hasTrustedLayout()).toBe(true);
+
+    await session.recognizeBatch([], "COMPLETED");
+    expect(session.hasTrustedLayout()).toBe(true);
+
+    await expect(
+      session.recognizeBatch(
+        [{ image: "blob:failed", fileIndex: 1, imageIndex: 1 }],
+        "COMPLETED",
+      ),
+    ).rejects.toThrow("OCR_FAILED");
+    expect(session.hasTrustedLayout()).toBe(true);
+
+    await session.terminate();
+  });
 });

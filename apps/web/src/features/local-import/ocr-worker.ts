@@ -131,6 +131,7 @@ export async function createCourseOcrSession(
     cacheMethod: "none",
   });
   let termination: Promise<void> | undefined;
+  let terminationStarted = false;
   let trustedLayout: TrustedOcrLayout | undefined;
 
   return {
@@ -146,12 +147,13 @@ export async function createCourseOcrSession(
       }
     },
     async recognizeBatch(images, source) {
-      if (termination) throw new Error("OCR_SESSION_TERMINATED");
+      if (terminationStarted) throw new Error("OCR_SESSION_TERMINATED");
       const results: LocalImportResult[] = [];
       for (const item of images) {
         let words: OcrWordBox[] = [];
         try {
           const recognized = await engine.recognize(item.image, {}, structureOnlyOutput);
+          if (terminationStarted) throw new Error("OCR_SESSION_TERMINATED");
           words = collectWords(recognized.data);
           const projection = projectOcrWordBatch(
             words,
@@ -172,6 +174,7 @@ export async function createCourseOcrSession(
       return trustedLayout !== undefined;
     },
     async terminate() {
+      terminationStarted = true;
       trustedLayout = undefined;
       termination ??= engine.terminate().then(() => undefined);
       await termination;
