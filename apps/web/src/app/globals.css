@@ -69,7 +69,8 @@ body {
 .workspace-secondary-action {
   border: 1px solid var(--divider);
   border-radius: 6px;
-  min-height: 40px;
+  height: 40px;
+  white-space: nowrap;
 }
 
 .workspace-primary-action {

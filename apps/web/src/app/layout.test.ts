@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/font/google", () => ({
@@ -32,5 +34,15 @@ describe("root layout", () => {
 
     expect(JSON.stringify(layout)).not.toMatch(/theme|light-mode|data-theme/i);
     expect(body.props.className).not.toMatch(/light|theme/i);
+  });
+
+  it("keeps workspace actions at a fixed non-wrapping height", () => {
+    const stylesheet = readFileSync("src/app/globals.css", "utf8");
+    const actionBlock = stylesheet.match(
+      /\.workspace-primary-action,\s*\.workspace-secondary-action\s*\{([\s\S]*?)\}/,
+    )?.[1];
+
+    expect(actionBlock).toContain("height: 40px;");
+    expect(actionBlock).toContain("white-space: nowrap;");
   });
 });
