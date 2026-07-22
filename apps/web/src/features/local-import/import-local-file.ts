@@ -301,6 +301,10 @@ function createLocalCourseImportSessionForSource(
         });
       }
 
+      const images = verified.filter((entry) => !isSpreadsheet(entry.kind));
+      nextFileIndex += files.length;
+      nextImageIndex += images.length;
+
       const results: Readonly<LocalImportResult>[] = [];
       for (const entry of verified) {
         if (!isSpreadsheet(entry.kind)) continue;
@@ -311,7 +315,6 @@ function createLocalCourseImportSessionForSource(
         }, dependencies));
       }
 
-      const images = verified.filter((entry) => !isSpreadsheet(entry.kind));
       if (images.length > 0) {
         const session = await getOcrSession();
         const objectUrls: string[] = [];
@@ -341,8 +344,6 @@ function createLocalCourseImportSessionForSource(
         }
       }
 
-      nextFileIndex += files.length;
-      nextImageIndex += images.length;
       return mergeLocalImportResults(results);
     },
     hasTrustedHeader() {
@@ -369,6 +370,6 @@ export async function importLocalCourseFiles(
   try {
     return await session.append(files, { signal: options.signal });
   } finally {
-    await session.terminate();
+    await session.terminate().catch(() => undefined);
   }
 }

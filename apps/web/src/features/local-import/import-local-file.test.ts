@@ -127,6 +127,58 @@ describe("local personal file orchestration", () => {
     expect(terminate).toHaveBeenCalledOnce();
   });
 
+  test("keeps a successful batch result when termination cleanup rejects", async () => {
+    const terminate = vi.fn().mockRejectedValue(new Error("TERMINATE_FAILED"));
+
+    await expect(
+      importLocalCourseFiles(
+        [file(pngBytes, "selection.png", "image/png")],
+        { source: "CURRENT_SELECTION" },
+        {
+          createOcrSession: vi.fn().mockResolvedValue({
+            recognizeBatch: vi.fn().mockResolvedValue(emptyResult),
+            hasTrustedLayout: vi.fn(() => true),
+            terminate,
+          }),
+          createObjectUrl: vi.fn().mockReturnValue("blob:successful-image"),
+          revokeObjectUrl: vi.fn(),
+        },
+      ),
+    ).resolves.toEqual(emptyResult);
+    expect(terminate).toHaveBeenCalledOnce();
+  });
+
+  test("keeps the abort error when termination cleanup rejects", async () => {
+    let started!: () => void;
+    const recognitionStarted = new Promise<void>((resolve) => {
+      started = resolve;
+    });
+    const terminate = vi.fn().mockRejectedValue(new Error("TERMINATE_FAILED"));
+    const controller = new AbortController();
+    const pending = importLocalCourseFiles(
+      [file(pngBytes, "selection.png", "image/png")],
+      { source: "CURRENT_SELECTION", signal: controller.signal },
+      {
+        createOcrSession: vi.fn().mockResolvedValue({
+          recognizeBatch: vi.fn(() => {
+            started();
+            return new Promise<Readonly<LocalImportResult>>(() => undefined);
+          }),
+          hasTrustedLayout: vi.fn(() => true),
+          terminate,
+        }),
+        createObjectUrl: vi.fn().mockReturnValue("blob:aborted-image"),
+        revokeObjectUrl: vi.fn(),
+      },
+    );
+
+    await recognitionStarted;
+    controller.abort();
+
+    await expect(pending).rejects.toMatchObject({ code: "IMPORT_ABORTED" });
+    expect(terminate).toHaveBeenCalledOnce();
+  });
+
   test("keeps OCR alive across appends and advances file and image indexes", async () => {
     const recognizeBatch = vi.fn()
       .mockResolvedValueOnce(emptyResult)
@@ -196,12 +248,18 @@ describe("local personal file orchestration", () => {
       session.append([file(pngBytes, "missing-header.png", "image/png")]),
     ).rejects.toMatchObject({ code: "OCR_HEADER_REQUIRED" });
     expect(session.hasTrustedHeader()).toBe(false);
+    expect(recognizeBatch).toHaveBeenLastCalledWith([
+      { image: "blob:missing-header", fileIndex: 0, imageIndex: 0 },
+    ], "COMPLETED");
 
     hasTrustedLayout.mockReturnValue(true);
     await expect(
       session.append([file(pngBytes, "valid-header.png", "image/png")]),
     ).resolves.toEqual(recognizedCourseResult);
     expect(recognizeBatch).toHaveBeenCalledTimes(2);
+    expect(recognizeBatch).toHaveBeenLastCalledWith([
+      { image: "blob:valid-header", fileIndex: 1, imageIndex: 1 },
+    ], "COMPLETED");
     expect(session.hasTrustedHeader()).toBe(true);
 
     await session.terminate();
