@@ -1,34 +1,53 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import type { LocalImportResult } from "./contracts";
+import type { ImportedCourseCandidate, LocalImportResult } from "./contracts";
+import {
+  LocalFileImportError,
+  type LocalCourseImportSession,
+} from "./import-local-file";
 import { LocalCourseImportPanel } from "./LocalCourseImportPanel";
 
 
-const importedSelection: LocalImportResult = {
-  candidates: [
-    {
-      source: "CURRENT_SELECTION",
-      courseName: "植物生态学",
-      credits: 2,
-      academicTerm: "2026-2027-1",
-      courseAttribute: "选修",
-      courseSystem: "学术研究类课程组",
-      confidence: "MEDIUM",
-      needsConfirmation: true,
-      sourceReferences: [{ fileIndex: 0, imageIndex: 0, rowIndex: 2 }],
-    },
-  ],
-  warnings: [
-    {
-      code: "OCR_CONFIRMATION_REQUIRED",
-      message: "截图识别内容需要逐项确认",
-      sourceReference: { fileIndex: 0, imageIndex: 0, rowIndex: 2 },
-    },
-  ],
-  sourceCount: 1,
-};
+function candidate(
+  courseName: string,
+  fileIndex: number,
+): ImportedCourseCandidate {
+  return {
+    source: "COMPLETED",
+    courseName,
+    credits: 2,
+    confidence: "MEDIUM",
+    needsConfirmation: true,
+    sourceReferences: [{ fileIndex, imageIndex: fileIndex, rowIndex: 2 }],
+  };
+}
+
+
+function result(
+  courseName: string,
+  fileIndex: number,
+  warningMessage?: string,
+): LocalImportResult {
+  return {
+    candidates: [candidate(courseName, fileIndex)],
+    warnings: warningMessage ? [{ code: "OCR_CONFIRMATION_REQUIRED", message: warningMessage }] : [],
+    sourceCount: 1,
+  };
+}
+
+
+function session(
+  append: LocalCourseImportSession["append"] = vi.fn(),
+  hasTrustedHeader: LocalCourseImportSession["hasTrustedHeader"] = vi.fn(() => true),
+): LocalCourseImportSession {
+  return {
+    append: vi.fn(append),
+    hasTrustedHeader: vi.fn(hasTrustedHeader),
+    terminate: vi.fn().mockResolvedValue(undefined),
+  };
+}
 
 
 afterEach(() => {
@@ -38,16 +57,16 @@ afterEach(() => {
 });
 
 
-describe("local course confirmation workspace", () => {
-  test("renders embedded import without a nested main, retains privacy, and supports going back", async () => {
-    const user = userEvent.setup();
-    const onBack = vi.fn();
+describe("local course import panel", () => {
+  test("renders the aggregate workspace without source controls or per-course editors", () => {
+    const initialResult: LocalImportResult = {
+      candidates: [candidate("植物生态学", 0)],
+      warnings: [{ code: "OCR_CONFIRMATION_REQUIRED", message: "截图识别内容需要逐项确认" }],
+      sourceCount: 1,
+    };
+
     const { container } = render(
-      <LocalCourseImportPanel
-        initialResult={importedSelection}
-        variant="embedded"
-        onBack={onBack}
-      />,
+      <LocalCourseImportPanel initialResult={initialResult} variant="embedded" />,
     );
 
     expect(container.querySelector("main")).not.toBeInTheDocument();
@@ -55,86 +74,187 @@ describe("local course confirmation workspace", () => {
     expect(
       screen.getByText("仅在当前浏览器标签页处理，不保存个人文件，不读取或分析成绩"),
     ).toBeInTheDocument();
+    expect(screen.queryByText("本学期已选")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("记录类型 1")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("课程名称 1")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("课程代码 1")).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "返回上一步" }));
-
-    expect(onBack).toHaveBeenCalledOnce();
+    expect(screen.queryByText(/待处理提醒/)).not.toBeInTheDocument();
+    expect(screen.queryByText("截图识别内容需要逐项确认")).not.toBeInTheDocument();
+    expect(screen.getByText("截图/来源 1 个")).toBeInTheDocument();
+    expect(screen.getByText("已识别课程 1 门")).toBeInTheDocument();
   });
 
-  test("uploads, edits and confirms entirely in memory", async () => {
+  test("disables final confirmation before any courses are imported", () => {
+    render(<LocalCourseImportPanel />);
+
+    expect(
+      screen.getByRole("button", { name: "完成导入，统一检查" }),
+    ).toBeDisabled();
+  });
+
+  test("accumulates separate selections in one session and confirms them once", async () => {
     const user = userEvent.setup();
+    const append = vi
+      .fn<LocalCourseImportSession["append"]>()
+      .mockResolvedValueOnce(result("植物生态学", 0, "需要核对第一张截图"))
+      .mockResolvedValueOnce(result("线性代数", 1));
+    const importSession = session(append);
+    const createSession = vi.fn(() => importSession);
+    const onConfirm = vi.fn();
     const request = vi.fn();
     vi.stubGlobal("fetch", request);
     const storageWrite = vi.spyOn(Storage.prototype, "setItem");
-    const importFiles = vi.fn().mockResolvedValue(importedSelection);
-    const onConfirm = vi.fn();
-
-    const { container } = render(
-      <LocalCourseImportPanel importFiles={importFiles} onConfirm={onConfirm} />,
+    const view = render(
+      <LocalCourseImportPanel createSession={createSession} onConfirm={onConfirm} />,
     );
+    const input = screen.getByLabelText("选择课程文件");
 
-    expect(container.querySelector("main")).toBeInTheDocument();
+    expect(
+      screen.getByText("可一次选择同一成绩表的多张连续截图；首张需包含完整表头"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("添加成绩截图")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "本学期已选" }));
-    await user.upload(
-      screen.getByLabelText("选择课程文件"),
-      [
-        new File(["first"], "selection-1.png", { type: "image/png" }),
-        new File(["second"], "selection-2.png", { type: "image/png" }),
-      ],
+    await user.upload(input, new File(["first"], "selection.png", { type: "image/png" }));
+    await waitFor(() => expect(importSession.append).toHaveBeenCalledTimes(1));
+    expect(input).toHaveValue("");
+    expect(screen.getByText("继续添加成绩截图")).toBeInTheDocument();
+
+    await user.upload(input, new File(["second"], "selection.png", { type: "image/png" }));
+
+    await waitFor(() => expect(importSession.append).toHaveBeenCalledTimes(2));
+    expect(createSession).toHaveBeenCalledOnce();
+    expect(importSession.append).toHaveBeenNthCalledWith(
+      1,
+      [expect.any(File)],
+      { signal: expect.any(AbortSignal) },
     );
-
-    const name = await screen.findByLabelText("课程名称 1");
-    expect(importFiles).toHaveBeenCalledWith(
-      [expect.any(File), expect.any(File)],
-      expect.objectContaining({ source: "CURRENT_SELECTION" }),
+    expect(importSession.append).toHaveBeenNthCalledWith(
+      2,
+      [expect.any(File)],
+      { signal: expect.any(AbortSignal) },
     );
-    await user.clear(name);
-    await user.type(name, "植物生态学（已核对）");
-    await user.selectOptions(screen.getByLabelText("记录类型 1"), "COMPLETED");
-    await user.click(screen.getByRole("button", { name: "处理提醒 1" }));
-    await user.click(screen.getByRole("button", { name: "确认课程记录" }));
+    expect(screen.getByText("截图/来源 2 个")).toBeInTheDocument();
+    expect(screen.getByText("已识别课程 2 门")).toBeInTheDocument();
+    expect(screen.getByText("表头已建立")).toBeInTheDocument();
+    expect(screen.queryByText("需要核对第一张截图")).not.toBeInTheDocument();
 
+    await user.click(screen.getByRole("button", { name: "完成导入，统一检查" }));
+
+    expect(onConfirm).toHaveBeenCalledOnce();
     expect(onConfirm).toHaveBeenCalledWith([
-      expect.objectContaining({
-        source: "COMPLETED",
-        courseName: "植物生态学（已核对）",
-        needsConfirmation: false,
-      }),
+      expect.objectContaining({ courseName: "植物生态学" }),
+      expect.objectContaining({ courseName: "线性代数" }),
     ]);
-    expect(await screen.findByText("已确认 1 门课程")).toBeInTheDocument();
+    expect(importSession.terminate).toHaveBeenCalledOnce();
+    view.unmount();
+    expect(importSession.terminate).toHaveBeenCalledOnce();
     expect(request).not.toHaveBeenCalled();
     expect(storageWrite).not.toHaveBeenCalled();
   });
 
-  test("clears imported records from the current page memory", async () => {
+  test("clears the current session and creates a fresh one for the next selection", async () => {
     const user = userEvent.setup();
-    render(<LocalCourseImportPanel initialResult={importedSelection} />);
+    const firstSession = session(vi.fn().mockResolvedValue(result("植物生态学", 0)));
+    const secondSession = session(vi.fn().mockResolvedValue(result("线性代数", 0)));
+    const createSession = vi
+      .fn<() => LocalCourseImportSession>()
+      .mockReturnValueOnce(firstSession)
+      .mockReturnValueOnce(secondSession);
+    render(<LocalCourseImportPanel createSession={createSession} />);
+    const input = screen.getByLabelText("选择课程文件");
 
-    expect(screen.getByDisplayValue("植物生态学")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "清空" }));
+    await user.upload(input, new File(["first"], "selection.png", { type: "image/png" }));
+    await screen.findByText("已识别课程 1 门");
+    await user.click(screen.getByRole("button", { name: "清空重新导入" }));
 
-    expect(screen.queryByDisplayValue("植物生态学")).not.toBeInTheDocument();
-    expect(screen.getByText("尚未导入课程记录")).toBeInTheDocument();
+    expect(firstSession.terminate).toHaveBeenCalledOnce();
+    expect(screen.getByText("截图/来源 0 个")).toBeInTheDocument();
+    expect(screen.getByText("已识别课程 0 门")).toBeInTheDocument();
+    expect(screen.getByText("添加成绩截图")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "完成导入，统一检查" })).toBeDisabled();
+
+    await user.upload(input, new File(["second"], "selection.png", { type: "image/png" }));
+
+    await waitFor(() => expect(secondSession.append).toHaveBeenCalledOnce());
+    expect(createSession).toHaveBeenCalledTimes(2);
+    expect(screen.getByText("线性代数")).toBeInTheDocument();
   });
 
-  test("cancels an active local import when the workspace unmounts", async () => {
+  test("ends the active session before going back", async () => {
     const user = userEvent.setup();
-    let activeSignal: AbortSignal | undefined;
-    const importFiles = vi.fn((_: readonly File[], options: { signal?: AbortSignal }) => {
-      activeSignal = options.signal;
-      return new Promise<Readonly<LocalImportResult>>(() => undefined);
+    const order: string[] = [];
+    const importSession = session(vi.fn().mockResolvedValue(result("植物生态学", 0)));
+    vi.mocked(importSession.terminate).mockImplementation(async () => {
+      order.push("terminate");
     });
-    const view = render(<LocalCourseImportPanel importFiles={importFiles} />);
+    const onBack = vi.fn(() => order.push("back"));
+    render(
+      <LocalCourseImportPanel createSession={() => importSession} onBack={onBack} />,
+    );
 
     await user.upload(
       screen.getByLabelText("选择课程文件"),
       new File(["content"], "selection.png", { type: "image/png" }),
     );
-    await waitFor(() => expect(importFiles).toHaveBeenCalledOnce());
+    await screen.findByText("已识别课程 1 门");
+    await user.click(screen.getByRole("button", { name: "返回上一步" }));
+
+    await waitFor(() => expect(onBack).toHaveBeenCalledOnce());
+    expect(order).toEqual(["terminate", "back"]);
+  });
+
+  test("aborts and terminates without updating state after an in-flight unmount", async () => {
+    const user = userEvent.setup();
+    let activeSignal: AbortSignal | undefined;
+    let resolveAppend: ((value: Readonly<LocalImportResult>) => void) | undefined;
+    const append = vi.fn<LocalCourseImportSession["append"]>((_, options) => {
+      activeSignal = options?.signal;
+      return new Promise((resolve) => {
+        resolveAppend = resolve;
+      });
+    });
+    const importSession = session(append);
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const view = render(<LocalCourseImportPanel createSession={() => importSession} />);
+
+    await user.upload(
+      screen.getByLabelText("选择课程文件"),
+      new File(["content"], "selection.png", { type: "image/png" }),
+    );
+    await waitFor(() => expect(importSession.append).toHaveBeenCalledOnce());
     view.unmount();
 
     expect(activeSignal?.aborted).toBe(true);
+    expect(importSession.terminate).toHaveBeenCalledOnce();
+    await act(async () => resolveAppend?.(result("植物生态学", 0)));
+    expect(consoleError).not.toHaveBeenCalled();
+    expect(importSession.terminate).toHaveBeenCalledOnce();
+  });
+
+  test("keeps the coordinator after a missing-header error and accepts a later selection", async () => {
+    const user = userEvent.setup();
+    const append = vi
+      .fn<LocalCourseImportSession["append"]>()
+      .mockRejectedValueOnce(new LocalFileImportError("OCR_HEADER_REQUIRED"))
+      .mockResolvedValueOnce(result("植物生态学", 0));
+    const importSession = session(append, vi.fn(() => append.mock.calls.length > 1));
+    const createSession = vi.fn(() => importSession);
+    render(<LocalCourseImportPanel createSession={createSession} />);
+    const input = screen.getByLabelText("选择课程文件");
+    const file = new File(["content"], "selection.png", { type: "image/png" });
+
+    await user.upload(input, file);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "请先上传包含完整表头的成绩截图",
+    );
+    expect(input).toHaveValue("");
+
+    await user.upload(input, file);
+
+    await screen.findByText("植物生态学");
+    expect(importSession.append).toHaveBeenCalledTimes(2);
+    expect(createSession).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });
