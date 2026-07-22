@@ -1,8 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f7f6f1;
-  --foreground: #242421;
+  --surface-page: #171715;
+  --surface-raised: #1c1c1a;
+  --surface-menu: #222220;
+  --text-primary: #f1f0eb;
+  --text-secondary: #a09e97;
+  --text-muted: #79776f;
+  --divider: #393833;
+  --action-bg: #e8e4dc;
+  --action-text: #1b1b19;
+  --background: var(--surface-page);
+  --foreground: var(--text-primary);
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -12,10 +22,71 @@
   --font-mono: var(--font-geist-mono);
 }
 
+html {
+  letter-spacing: 0;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.workspace-app {
+  background: var(--surface-page);
+  color: var(--text-primary);
+}
+
+.workspace-surface {
+  background: var(--surface-page);
+}
+
+.workspace-raised {
+  background: var(--surface-raised);
+}
+
+.workspace-divider {
+  border-color: var(--divider);
+}
+
+.workspace-secondary-text {
+  color: var(--text-secondary);
+}
+
+.workspace-muted-text {
+  color: var(--text-muted);
+}
+
+.workspace-input {
+  background: var(--surface-raised);
+  border: 1px solid var(--divider);
+  border-radius: 6px;
+  color: var(--text-primary);
+  min-height: 40px;
+}
+
+.workspace-primary-action,
+.workspace-secondary-action {
+  border: 1px solid var(--divider);
+  border-radius: 6px;
+  min-height: 40px;
+}
+
+.workspace-primary-action {
+  background: var(--action-bg);
+  color: var(--action-text);
+}
+
+.workspace-secondary-action {
+  background: var(--surface-raised);
+  color: var(--text-primary);
+}
+
+.workspace-input:focus-visible,
+.workspace-primary-action:focus-visible,
+.workspace-secondary-action:focus-visible {
+  outline: 2px solid var(--action-bg);
+  outline-offset: 2px;
 }
 
 .editorial-heading {
