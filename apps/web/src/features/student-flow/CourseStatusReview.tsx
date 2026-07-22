@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, CheckCircle2, ListChecks } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
 import { useState } from "react";
 
-import type { CourseStatus, ReviewedCourse, SelectionMode } from "./contracts";
+import type { ReviewedCourse } from "./contracts";
 
 
 type Props = {
@@ -12,53 +12,39 @@ type Props = {
   onBack: () => void;
 };
 
-type StatusChoice = {
-  label: string;
-  status: CourseStatus;
-  selectionMode: SelectionMode;
-};
+type CandidateChanges = Partial<ReviewedCourse["candidate"]>;
 
-const statusChoices: readonly StatusChoice[] = [
-  { label: "本轮稳定选中", status: "SELECTED_STABLE", selectionMode: "SELF_SELECT" },
-  { label: "待抽签", status: "LOTTERY_PENDING", selectionMode: "LOTTERY" },
-  { label: "学校自动置入", status: "AUTO_PRELOADED", selectionMode: "AUTO_PRELOADED" },
-  { label: "正在修读", status: "IN_PROGRESS", selectionMode: "SELF_SELECT" },
-];
+const inputClass =
+  "mt-1 h-9 w-full rounded-md border border-[#c9c9c4] bg-white px-2 text-sm text-[#30312d] outline-none transition focus:border-[#447264] focus:ring-2 focus:ring-[#447264]/20";
 
-const choiceClass =
-  "flex min-h-9 items-center justify-center rounded-[4px] px-2 text-center text-sm text-[#545650] transition hover:bg-white has-[:checked]:bg-white has-[:checked]:font-medium has-[:checked]:text-[#203f36] has-[:checked]:shadow-sm focus-within:ring-2 focus-within:ring-[#447264]/30";
+function asCompleted(course: ReviewedCourse): ReviewedCourse {
+  return {
+    ...course,
+    candidate: { ...course.candidate, source: "COMPLETED" },
+    status: "COMPLETED",
+    selectionMode: "UNKNOWN",
+  };
+}
 
-
-function CourseProvenance({ course }: { course: ReviewedCourse }) {
-  return (
-    <dl className="grid gap-3 text-sm sm:grid-cols-2">
-      <div>
-        <dt className="text-xs text-[#74756f]">课程属性</dt>
-        <dd className="mt-1 text-[#353630]">{course.candidate.courseAttribute ?? "未提供"}</dd>
-      </div>
-      <div>
-        <dt className="text-xs text-[#74756f]">课程体系</dt>
-        <dd className="mt-1 text-[#353630]">{course.candidate.courseSystem ?? "未提供"}</dd>
-      </div>
-    </dl>
-  );
+function needsAttention(course: ReviewedCourse): boolean {
+  return course.candidate.needsConfirmation || course.candidate.confidence !== "HIGH";
 }
 
 
 export function CourseStatusReview({ courses, onContinue, onBack }: Props) {
-  const [reviewedCourses, setReviewedCourses] = useState<readonly ReviewedCourse[]>(courses);
-  const completedCourses = reviewedCourses
+  const [reviewedCourses, setReviewedCourses] = useState<readonly ReviewedCourse[]>(() => courses.map(asCompleted));
+  const displayedCourses = reviewedCourses
     .map((course, index) => ({ course, index }))
-    .filter(({ course }) => course.candidate.source === "COMPLETED");
-  const currentCourses = reviewedCourses
-    .map((course, index) => ({ course, index }))
-    .filter(({ course }) => course.candidate.source === "CURRENT_SELECTION");
+    .sort((left, right) => {
+      const priority = Number(needsAttention(right.course)) - Number(needsAttention(left.course));
+      return priority === 0 ? left.index - right.index : priority;
+    });
 
-  function updateCurrentCourse(index: number, choice: StatusChoice) {
+  function updateCourse(index: number, changes: CandidateChanges) {
     setReviewedCourses((current) =>
       current.map((course, courseIndex) =>
         courseIndex === index
-          ? { ...course, status: choice.status, selectionMode: choice.selectionMode }
+          ? asCompleted({ ...course, candidate: { ...course.candidate, ...changes } })
           : course,
       ),
     );
@@ -80,66 +66,68 @@ export function CourseStatusReview({ courses, onContinue, onBack }: Props) {
           确认课程状态
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-[#676862]">
-          请核对已完成课程与本学期课程的状态，再继续课程规划检查。
+          请核对导入课程信息，确认后将按已完成课程进行课程规划检查。
         </p>
       </header>
 
-      <section className="border-b border-[#d8d8d4] py-7" aria-labelledby="completed-courses-title">
+      <section className="py-7" aria-labelledby="completed-courses-title">
         <div className="mb-4 flex items-center gap-2 text-[#42675a]">
           <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
           <h2 id="completed-courses-title" className="text-sm font-semibold text-[#343530]">已完成课程</h2>
         </div>
-        {completedCourses.length === 0 ? (
+        {displayedCourses.length === 0 ? (
           <p className="text-sm text-[#74756f]">暂无已完成课程记录</p>
         ) : (
           <div className="divide-y divide-[#deded9] border-y border-[#deded9]">
-            {completedCourses.map(({ course, index }) => (
-              <article key={`completed-course-${index}`} className="grid gap-4 px-3 py-4 sm:grid-cols-[minmax(12rem,1fr)_minmax(18rem,2fr)] sm:px-4">
-                <div>
-                  <h3 className="font-medium text-[#30312d]">{course.candidate.courseName}</h3>
-                  <p className="mt-1 text-sm text-[#42675a]">已确认完成</p>
+            {displayedCourses.map(({ course, index }) => (
+              <article key={`completed-course-${index}`} className="px-3 py-5 sm:px-4">
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                  <label>
+                    <span className="text-xs text-[#74756f]">课程名称</span>
+                    <input
+                      className={inputClass}
+                      value={course.candidate.courseName}
+                      onChange={(event) => updateCourse(index, { courseName: event.target.value })}
+                    />
+                  </label>
+                  <label>
+                    <span className="text-xs text-[#74756f]">学分</span>
+                    <input
+                      className={inputClass}
+                      min="0"
+                      step="0.5"
+                      type="number"
+                      value={course.candidate.credits ?? ""}
+                      onChange={(event) => updateCourse(index, {
+                        credits: event.target.value === "" ? undefined : Number(event.target.value),
+                      })}
+                    />
+                  </label>
+                  <label>
+                    <span className="text-xs text-[#74756f]">学期</span>
+                    <input
+                      className={inputClass}
+                      value={course.candidate.academicTerm ?? ""}
+                      onChange={(event) => updateCourse(index, { academicTerm: event.target.value })}
+                    />
+                  </label>
+                  <label>
+                    <span className="text-xs text-[#74756f]">课程属性</span>
+                    <input
+                      className={inputClass}
+                      value={course.candidate.courseAttribute ?? ""}
+                      onChange={(event) => updateCourse(index, { courseAttribute: event.target.value })}
+                    />
+                  </label>
+                  <label>
+                    <span className="text-xs text-[#74756f]">课程体系</span>
+                    <input
+                      className={inputClass}
+                      value={course.candidate.courseSystem ?? ""}
+                      onChange={(event) => updateCourse(index, { courseSystem: event.target.value })}
+                    />
+                  </label>
                 </div>
-                <CourseProvenance course={course} />
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
-
-      <section className="py-7" aria-labelledby="current-courses-title">
-        <div className="mb-4 flex items-center gap-2 text-[#42675a]">
-          <ListChecks aria-hidden="true" className="h-4 w-4" />
-          <h2 id="current-courses-title" className="text-sm font-semibold text-[#343530]">本学期课程</h2>
-        </div>
-        {currentCourses.length === 0 ? (
-          <p className="text-sm text-[#74756f]">暂无本学期课程记录</p>
-        ) : (
-          <div className="divide-y divide-[#deded9] border-y border-[#deded9]">
-            {currentCourses.map(({ course, index }) => (
-              <article key={`${course.candidate.courseName}-${index}`} className="px-3 py-5 sm:px-4">
-                <div className="grid gap-4 lg:grid-cols-[minmax(12rem,1fr)_minmax(18rem,2fr)]">
-                  <h3 className="font-medium text-[#30312d]">{course.candidate.courseName}</h3>
-                  <CourseProvenance course={course} />
-                </div>
-                <fieldset className="mt-5">
-                  <legend className="mb-2 text-xs text-[#74756f]">课程状态</legend>
-                  <div className="grid grid-cols-1 rounded-md border border-[#d8d6cf] bg-[#eeeee9] p-0.5 sm:grid-cols-2 lg:grid-cols-4">
-                    {statusChoices.map((choice) => (
-                      <label key={choice.status} className={choiceClass}>
-                        <input
-                          aria-label={`${choice.label} ${course.candidate.courseName}`}
-                          checked={course.status === choice.status && course.selectionMode === choice.selectionMode}
-                          className="sr-only"
-                          name={`course-status-${index}`}
-                          type="radio"
-                          value={choice.status}
-                          onChange={() => updateCurrentCourse(index, choice)}
-                        />
-                        {choice.label}
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
               </article>
             ))}
           </div>

@@ -202,15 +202,14 @@ describe("student course planner", () => {
     expect(document.activeElement).toHaveAttribute("id", "fake-import-title");
   });
 
-  test("uses confirmed candidates only and defaults completed and lottery status before review", async () => {
+  test("uses confirmed candidates only and presents them as editable completed courses", async () => {
     const user = userEvent.setup();
     renderPlanner();
 
     await reachReview(user);
 
-    expect(screen.getByText("植物学")).toBeInTheDocument();
-    expect(screen.getByText("已确认完成")).toBeInTheDocument();
-    expect(screen.getByLabelText("待抽签 艺术鉴赏")).toBeChecked();
+    expect(screen.getAllByLabelText("课程名称")[0]).toHaveValue("艺术鉴赏");
+    expect(screen.getAllByLabelText("课程名称")[1]).toHaveValue("植物学");
     expect(document.activeElement).toHaveAttribute("id", "course-status-review-title");
   });
 
@@ -247,8 +246,8 @@ describe("student course planner", () => {
           credits: 2,
           academic_year: "2026-2027",
           term: 1,
-          status: "LOTTERY_PENDING",
-          selection_mode: "LOTTERY",
+          status: "COMPLETED",
+          selection_mode: "UNKNOWN",
           source_attribute: "通识教育核心课",
           source_system: "文学艺术",
         },
@@ -427,7 +426,7 @@ describe("student course planner", () => {
     expect(screen.getByText("可返回导入步骤修改课程信息后再分析。")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "重试分析" })).not.toBeInTheDocument();
     expect(document.activeElement).toHaveAttribute("role", "alert");
-    expect(screen.getByText("植物学")).toBeInTheDocument();
+    expect(screen.getAllByLabelText("课程名称").map((input) => (input as HTMLInputElement).value)).toContain("植物学");
     expect(analyze).not.toHaveBeenCalled();
   });
 
@@ -458,7 +457,7 @@ describe("student course planner", () => {
     await reachReview(user);
     await user.click(screen.getByRole("button", { name: "继续" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("课程规则分析失败");
-    expect(screen.getByText("艺术鉴赏")).toBeInTheDocument();
+    expect(screen.getAllByLabelText("课程名称").map((input) => (input as HTMLInputElement).value)).toContain("艺术鉴赏");
     expect(screen.getByRole("button", { name: "重试分析" })).toBeInTheDocument();
     expect(document.activeElement).toHaveAttribute("role", "alert");
 
