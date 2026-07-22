@@ -2,6 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 
 import type { LocalImportResult } from "./contracts";
 import {
+  createLocalCourseImportSession,
   importLocalCourseFile,
   importLocalCourseFiles,
   type LocalFileImportDependencies,
@@ -16,6 +17,27 @@ const emptyResult: Readonly<LocalImportResult> = Object.freeze({
 
 const xlsxBytes = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 1, 2, 3, 4]);
 const pngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+const headerWarningResult: Readonly<LocalImportResult> = Object.freeze({
+  candidates: Object.freeze([]),
+  warnings: Object.freeze([{
+    code: "OCR_COURSE_HEADERS_NOT_FOUND",
+    message: "Course headers were not found.",
+  }]),
+  sourceCount: 1,
+});
+
+const recognizedCourseResult: Readonly<LocalImportResult> = Object.freeze({
+  candidates: Object.freeze([{
+    source: "COMPLETED" as const,
+    courseName: "World History",
+    confidence: "HIGH" as const,
+    needsConfirmation: false,
+    sourceReferences: Object.freeze([{ fileIndex: 0, imageIndex: 0 }]),
+  }]),
+  warnings: Object.freeze([]),
+  sourceCount: 1,
+});
 
 
 function file(bytes: Uint8Array, name: string, type: string): File {
@@ -103,6 +125,96 @@ describe("local personal file orchestration", () => {
     );
     expect(revokeObjectUrl).toHaveBeenCalledTimes(2);
     expect(terminate).toHaveBeenCalledOnce();
+  });
+
+  test("keeps OCR alive across appends and advances file and image indexes", async () => {
+    const recognizeBatch = vi.fn()
+      .mockResolvedValueOnce(emptyResult)
+      .mockResolvedValueOnce(emptyResult);
+    const terminate = vi.fn().mockResolvedValue(undefined);
+    const ocr = {
+      recognize: vi.fn(),
+      recognizeBatch,
+      hasTrustedLayout: vi.fn(() => true),
+      terminate,
+    };
+    const createOcrSession = vi.fn().mockResolvedValue(ocr);
+    const createObjectUrl = vi
+      .fn()
+      .mockReturnValueOnce("blob:first-image")
+      .mockReturnValueOnce("blob:second-image");
+    const revokeObjectUrl = vi.fn();
+    const session = createLocalCourseImportSession({
+      parseWorkbook: vi.fn(() => emptyResult),
+      createOcrSession,
+      createObjectUrl,
+      revokeObjectUrl,
+    });
+
+    await session.append([
+      file(xlsxBytes, "history.xlsx", "application/octet-stream"),
+      file(pngBytes, "selection-1.png", "image/png"),
+    ]);
+    await session.append([file(pngBytes, "selection-2.png", "image/png")]);
+
+    expect(createOcrSession).toHaveBeenCalledOnce();
+    expect(recognizeBatch).toHaveBeenNthCalledWith(1, [
+      { image: "blob:first-image", fileIndex: 1, imageIndex: 0 },
+    ], "COMPLETED");
+    expect(recognizeBatch).toHaveBeenNthCalledWith(2, [
+      { image: "blob:second-image", fileIndex: 2, imageIndex: 1 },
+    ], "COMPLETED");
+    expect(revokeObjectUrl).toHaveBeenCalledTimes(2);
+    expect(terminate).not.toHaveBeenCalled();
+
+    await session.terminate();
+    await session.terminate();
+    expect(terminate).toHaveBeenCalledOnce();
+  });
+
+  test("requires headers for the first image page but recovers with a later valid page", async () => {
+    const recognizeBatch = vi.fn()
+      .mockResolvedValueOnce(headerWarningResult)
+      .mockResolvedValueOnce(recognizedCourseResult);
+    const hasTrustedLayout = vi.fn(() => false);
+    const ocr = {
+      recognize: vi.fn(),
+      recognizeBatch,
+      hasTrustedLayout,
+      terminate: vi.fn().mockResolvedValue(undefined),
+    };
+    const session = createLocalCourseImportSession({
+      createOcrSession: vi.fn().mockResolvedValue(ocr),
+      createObjectUrl: vi
+        .fn()
+        .mockReturnValueOnce("blob:missing-header")
+        .mockReturnValueOnce("blob:valid-header"),
+      revokeObjectUrl: vi.fn(),
+    });
+
+    await expect(
+      session.append([file(pngBytes, "missing-header.png", "image/png")]),
+    ).rejects.toMatchObject({ code: "OCR_HEADER_REQUIRED" });
+    expect(session.hasTrustedHeader()).toBe(false);
+
+    hasTrustedLayout.mockReturnValue(true);
+    await expect(
+      session.append([file(pngBytes, "valid-header.png", "image/png")]),
+    ).resolves.toEqual(recognizedCourseResult);
+    expect(recognizeBatch).toHaveBeenCalledTimes(2);
+    expect(session.hasTrustedHeader()).toBe(true);
+
+    await session.terminate();
+  });
+
+  test("rejects later appends after the coordinator terminates", async () => {
+    const session = createLocalCourseImportSession();
+
+    await session.terminate();
+
+    await expect(
+      session.append([file(pngBytes, "selection.png", "image/png")]),
+    ).rejects.toMatchObject({ code: "IMPORT_ABORTED" });
   });
 
   test("rejects a disguised file before invoking either parser", async () => {
