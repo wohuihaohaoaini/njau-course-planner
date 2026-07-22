@@ -70,6 +70,11 @@ export function LocalCourseImportPanel({
   const abortRef = useRef<AbortController | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const sessionRef = useRef<LocalCourseImportSession | null>(null);
+  const terminationRef = useRef<{
+    session: LocalCourseImportSession;
+    promise: Promise<void>;
+  } | null>(null);
+  const backTransitionRef = useRef<Promise<void> | null>(null);
   const mountedRef = useRef(false);
   const confirmedRef = useRef(false);
 
@@ -82,8 +87,24 @@ export function LocalCourseImportPanel({
   function terminateSession(): Promise<void> {
     const session = sessionRef.current;
     sessionRef.current = null;
-    if (!session) return Promise.resolve();
-    return session.terminate().catch(() => undefined);
+    if (!session) return terminationRef.current?.promise ?? Promise.resolve();
+    if (terminationRef.current?.session === session) {
+      return terminationRef.current.promise;
+    }
+
+    let termination: Promise<void>;
+    try {
+      termination = session.terminate().catch(() => undefined);
+    } catch {
+      termination = Promise.resolve();
+    }
+    const tracked = termination.finally(() => {
+      if (terminationRef.current?.session === session) {
+        terminationRef.current = null;
+      }
+    });
+    terminationRef.current = { session, promise: tracked };
+    return tracked;
   }
 
   useEffect(() => {
@@ -133,6 +154,8 @@ export function LocalCourseImportPanel({
 
   function cancelImport() {
     abortActiveImport();
+    void terminateSession();
+    setHeaderEstablished(null);
     setImporting(false);
   }
 
@@ -157,10 +180,14 @@ export function LocalCourseImportPanel({
     }
   }
 
-  async function goBack() {
+  function goBack(): Promise<void> {
+    if (backTransitionRef.current) return backTransitionRef.current;
     abortActiveImport();
-    await terminateSession();
-    onBack?.();
+    const transition = terminateSession().then(() => {
+      onBack?.();
+    });
+    backTransitionRef.current = transition;
+    return transition;
   }
 
   const embedded = variant === "embedded";

@@ -180,14 +180,62 @@ describe("local course import panel", () => {
     expect(screen.getByText("线性代数")).toBeInTheDocument();
   });
 
-  test("ends the active session before going back", async () => {
+  test("ends a cancelled session and retries with a fresh coordinator", async () => {
     const user = userEvent.setup();
-    const order: string[] = [];
+    let activeSignal: AbortSignal | undefined;
+    const firstAppend = vi
+      .fn<LocalCourseImportSession["append"]>()
+      .mockResolvedValueOnce(result("植物生态学", 0))
+      .mockImplementationOnce((_, options) => {
+        activeSignal = options?.signal;
+        return new Promise((_, reject) => {
+          options?.signal?.addEventListener(
+            "abort",
+            () => reject(new LocalFileImportError("IMPORT_ABORTED")),
+            { once: true },
+          );
+        });
+      });
+    const firstSession = session(firstAppend);
+    const secondSession = session(vi.fn().mockResolvedValue(result("线性代数", 0)));
+    const createSession = vi
+      .fn<() => LocalCourseImportSession>()
+      .mockReturnValueOnce(firstSession)
+      .mockReturnValueOnce(secondSession);
+    render(<LocalCourseImportPanel createSession={createSession} />);
+    const input = screen.getByLabelText("选择课程文件");
+
+    await user.upload(input, new File(["first"], "selection-1.png", { type: "image/png" }));
+    await screen.findByText("植物生态学");
+    await user.upload(input, new File(["second"], "selection-2.png", { type: "image/png" }));
+    await waitFor(() => expect(activeSignal).toBeDefined());
+    await user.click(screen.getByRole("button", { name: "取消" }));
+
+    expect(activeSignal?.aborted).toBe(true);
+    await waitFor(() => expect(firstSession.terminate).toHaveBeenCalledOnce());
+    expect(screen.getByText("植物生态学")).toBeInTheDocument();
+    expect(screen.getByText("已识别课程 1 门")).toBeInTheDocument();
+    expect(screen.getByText("继续添加成绩截图")).toBeInTheDocument();
+
+    await user.upload(input, new File(["retry"], "selection-2.png", { type: "image/png" }));
+
+    await screen.findByText("线性代数");
+    expect(createSession).toHaveBeenCalledTimes(2);
+    expect(firstSession.append).toHaveBeenCalledTimes(2);
+    expect(secondSession.append).toHaveBeenCalledOnce();
+    expect(screen.getByText("已识别课程 2 门")).toBeInTheDocument();
+  });
+
+  test("waits for one shared termination before handling repeated back requests", async () => {
+    const user = userEvent.setup();
+    let resolveTermination: (() => void) | undefined;
     const importSession = session(vi.fn().mockResolvedValue(result("植物生态学", 0)));
-    vi.mocked(importSession.terminate).mockImplementation(async () => {
-      order.push("terminate");
+    vi.mocked(importSession.terminate).mockImplementation(() => {
+      return new Promise((resolve) => {
+        resolveTermination = resolve;
+      });
     });
-    const onBack = vi.fn(() => order.push("back"));
+    const onBack = vi.fn();
     render(
       <LocalCourseImportPanel createSession={() => importSession} onBack={onBack} />,
     );
@@ -197,10 +245,15 @@ describe("local course import panel", () => {
       new File(["content"], "selection.png", { type: "image/png" }),
     );
     await screen.findByText("已识别课程 1 门");
-    await user.click(screen.getByRole("button", { name: "返回上一步" }));
+    const back = screen.getByRole("button", { name: "返回上一步" });
+    await user.click(back);
+    await user.click(back);
 
+    expect(importSession.terminate).toHaveBeenCalledOnce();
+    expect(onBack).not.toHaveBeenCalled();
+    await act(async () => resolveTermination?.());
     await waitFor(() => expect(onBack).toHaveBeenCalledOnce());
-    expect(order).toEqual(["terminate", "back"]);
+    expect(importSession.terminate).toHaveBeenCalledOnce();
   });
 
   test("aborts and terminates without updating state after an in-flight unmount", async () => {
