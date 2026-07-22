@@ -10,10 +10,11 @@ import { analyzeCoursePlan, listOfferings, listPrograms, type AnalysisResponse, 
 import { AnalysisDashboard, type OfferingState } from "./AnalysisDashboard";
 import { CourseStatusReview } from "./CourseStatusReview";
 import type { ReviewedCourse, StudentProfile } from "./contracts";
+import { PlannerNavigation, type StudentFlowStep } from "./PlannerNavigation";
 import { AnalysisInputError, buildAnalysisRequest, defaultReviewedCourses } from "./to-analysis-request";
 import { StudentSetupPanel } from "./StudentSetupPanel";
 
-export type StudentFlowStep = "SETUP" | "IMPORT" | "REVIEW" | "ANALYZING" | "RESULT";
+export type { StudentFlowStep } from "./PlannerNavigation";
 
 export type StudentCoursePlannerImportProps = {
   initialResult?: LocalImportResult;
@@ -41,14 +42,6 @@ type Props = {
   ReviewComponent?: ComponentType<StudentCoursePlannerReviewProps>;
 };
 
-const stepLabels: readonly [StudentFlowStep, string][] = [
-  ["SETUP", "设置"],
-  ["IMPORT", "导入"],
-  ["REVIEW", "确认状态"],
-  ["ANALYZING", "课程规划检查"],
-  ["RESULT", "结果"],
-];
-
 function keepConfirmedCourse(candidate: Readonly<ImportedCourseCandidate>): Readonly<ImportedCourseCandidate> {
   return {
     source: candidate.source,
@@ -65,26 +58,6 @@ function keepConfirmedCourse(candidate: Readonly<ImportedCourseCandidate>): Read
       ...(reference.imageIndex === undefined ? {} : { imageIndex: reference.imageIndex }),
     })),
   };
-}
-
-function PlannerNavigation({ step }: { step: StudentFlowStep }) {
-  return (
-    <nav aria-label="课程规划步骤" className="border-b border-[#d8d6cf] bg-[#fcfbf7]">
-      <ol className="mx-auto flex max-w-[1180px] overflow-x-auto px-5 sm:px-8">
-        {stepLabels.map(([value, label], index) => (
-          <li key={value} className="flex shrink-0 items-center text-sm">
-            {index > 0 ? <span aria-hidden="true" className="mx-2 text-[#acaea7]">/</span> : null}
-            <span
-              aria-current={step === value ? "step" : undefined}
-              className={step === value ? "block py-3 font-semibold text-[#24483e]" : "block py-3 text-[#73746e]"}
-            >
-              {label}
-            </span>
-          </li>
-        ))}
-      </ol>
-    </nav>
-  );
 }
 
 function FlowFrame({ children }: { children: React.ReactNode }) {

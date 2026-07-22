@@ -1,0 +1,114 @@
+import { act, cleanup, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, test, vi } from "vitest";
+
+import { PlannerNavigation } from "./PlannerNavigation";
+import { StudentCoursePlanner } from "./StudentCoursePlanner";
+
+
+afterEach(() => {
+  cleanup();
+});
+
+describe("PlannerNavigation", () => {
+  test("labels the navigation and keeps the brand and current step visible", () => {
+    render(
+      <StudentCoursePlanner
+        loadPrograms={vi.fn(() => new Promise(() => undefined))}
+      />,
+    );
+
+    expect(screen.getByRole("navigation")).toHaveAccessibleName();
+    expect(screen.getByText("南农课程指南")).toBeVisible();
+    expect(screen.getByText("NJAU COURSE PLANNER")).toBeVisible();
+    expect(screen.getByText("设置")).toHaveAttribute("aria-current", "step");
+  });
+
+  test("opens the training-plan menu by click with stable controls and non-submitting items", async () => {
+    const user = userEvent.setup();
+    render(
+      <form>
+        <PlannerNavigation step="IMPORT" />
+      </form>,
+    );
+    const trigger = screen.getByRole("button", { name: "培养方案" });
+
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(trigger).toHaveAttribute("aria-controls", "planner-navigation-training-menu");
+    await user.click(trigger);
+
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const panel = document.getElementById("planner-navigation-training-menu");
+    expect(panel).toBeVisible();
+    for (const label of ["方案导入", "课程体系", "毕业要求", "通识教育要求", "培养方案建议修读"]) {
+      expect(within(panel as HTMLElement).getByRole("button", { name: label })).toBeVisible();
+    }
+    for (const button of screen.getAllByRole("button")) {
+      expect(button).toHaveAttribute("type", "button");
+    }
+  });
+
+  test("opens on focus and Escape from an item closes the menu and restores trigger focus", async () => {
+    const user = userEvent.setup();
+    render(<PlannerNavigation step="REVIEW" />);
+    const trigger = screen.getByRole("button", { name: "培养方案" });
+
+    await user.tab();
+    expect(trigger).toHaveFocus();
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const item = screen.getByRole("button", { name: "课程体系" });
+    item.focus();
+    await user.keyboard("{Escape}");
+
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(trigger).toHaveFocus();
+  });
+
+  test("keeps only one dropdown open", async () => {
+    const user = userEvent.setup();
+    render(<PlannerNavigation step="ANALYZING" />);
+    const trainingTrigger = screen.getByRole("button", { name: "培养方案" });
+    const analysisTrigger = screen.getByRole("button", { name: "课程分析" });
+
+    await user.click(trainingTrigger);
+    await user.click(analysisTrigger);
+
+    expect(trainingTrigger).toHaveAttribute("aria-expanded", "false");
+    expect(analysisTrigger).toHaveAttribute("aria-expanded", "true");
+    expect(screen.queryByRole("button", { name: "方案导入" })).not.toBeInTheDocument();
+    for (const label of ["导入成绩截图", "统一检查课程", "生成选课建议", "公共课程目录", "专业选修课", "规则说明"]) {
+      expect(screen.getByRole("button", { name: label })).toBeVisible();
+    }
+  });
+
+  test("closes an open menu when focus or a click moves outside", async () => {
+    const user = userEvent.setup();
+    render(
+      <div>
+        <PlannerNavigation step="RESULT" />
+        <button type="button">导航外操作</button>
+      </div>,
+    );
+    const trigger = screen.getByRole("button", { name: "课程分析" });
+    const simpleItem = screen.getByRole("button", { name: "使用说明" });
+    const outside = screen.getByRole("button", { name: "导航外操作" });
+
+    await user.click(trigger);
+    act(() => simpleItem.focus());
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(trigger);
+    act(() => outside.focus());
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(trigger);
+    await user.click(outside);
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+  });
+
+  test("exposes the browser-local processing affordance", () => {
+    render(<PlannerNavigation step="SETUP" />);
+
+    expect(screen.getByLabelText("课程数据仅在当前浏览器中处理")).toBeVisible();
+  });
+});
