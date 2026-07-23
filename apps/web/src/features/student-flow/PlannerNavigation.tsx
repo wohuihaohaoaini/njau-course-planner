@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown, LockKeyhole } from "lucide-react";
-import { useEffect, useRef, useState, type FocusEvent, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type FocusEvent } from "react";
 
 
 export type StudentFlowStep = "SETUP" | "IMPORT" | "REVIEW" | "ANALYZING" | "RESULT";
@@ -54,16 +54,20 @@ function MenuColumn({ items }: { items: readonly string[] }) {
 }
 
 export function PlannerNavigation({ step }: { step: StudentFlowStep }) {
-  const [openMenu, setOpenMenu] = useState<MenuKey | null>(null);
+  const [persistentMenu, setPersistentMenu] = useState<MenuKey | null>(null);
+  const [hoveredMenu, setHoveredMenu] = useState<MenuKey | null>(null);
+  const openMenu = hoveredMenu ?? persistentMenu;
   const navigationRef = useRef<HTMLElement>(null);
   const trainingTriggerRef = useRef<HTMLButtonElement>(null);
   const analysisTriggerRef = useRef<HTMLButtonElement>(null);
   const suppressFocusOpenRef = useRef(false);
+  const pointerActivationRef = useRef<{ menu: MenuKey; wasPersistent: boolean } | null>(null);
 
   useEffect(() => {
     function closeWhenOutside(event: Event) {
       if (event.target instanceof Node && !navigationRef.current?.contains(event.target)) {
-        setOpenMenu(null);
+        setPersistentMenu(null);
+        setHoveredMenu(null);
       }
     }
 
@@ -81,17 +85,23 @@ export function PlannerNavigation({ step }: { step: StudentFlowStep }) {
 
   function handleFocus(event: FocusEvent<HTMLLIElement>, menu: MenuKey) {
     if (suppressFocusOpenRef.current) return;
-    if (event.currentTarget.contains(event.target)) setOpenMenu(menu);
+    if (event.currentTarget.contains(event.target)) setPersistentMenu(menu);
   }
 
   function handleBlur(event: FocusEvent<HTMLLIElement>, menu: MenuKey) {
     if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return;
-    setOpenMenu((current) => current === menu ? null : current);
+    setPersistentMenu((current) => current === menu ? null : current);
+    setHoveredMenu((current) => current === menu ? null : current);
   }
 
-  function handleMouseLeave(event: MouseEvent<HTMLLIElement>, menu: MenuKey) {
-    if (event.currentTarget.contains(document.activeElement)) return;
-    setOpenMenu((current) => current === menu ? null : current);
+  function handleTriggerClick(event: React.MouseEvent<HTMLButtonElement>, menu: MenuKey) {
+    const pointerActivation = event.detail > 0 && pointerActivationRef.current?.menu === menu
+      ? pointerActivationRef.current
+      : null;
+    const wasPersistent = pointerActivation?.wasPersistent ?? persistentMenu === menu;
+    pointerActivationRef.current = null;
+    setHoveredMenu(null);
+    setPersistentMenu(wasPersistent ? null : menu);
   }
 
   function handleEscape(event: React.KeyboardEvent<HTMLElement>) {
@@ -100,7 +110,8 @@ export function PlannerNavigation({ step }: { step: StudentFlowStep }) {
     event.stopPropagation();
     const trigger = triggerRef(openMenu).current;
     suppressFocusOpenRef.current = true;
-    setOpenMenu(null);
+    setPersistentMenu(null);
+    setHoveredMenu(null);
     trigger?.focus({ preventScroll: true });
     suppressFocusOpenRef.current = false;
   }
@@ -128,8 +139,8 @@ export function PlannerNavigation({ step }: { step: StudentFlowStep }) {
                 key={menu.key}
                 onBlurCapture={(event) => handleBlur(event, menu.key)}
                 onFocusCapture={(event) => handleFocus(event, menu.key)}
-                onMouseEnter={() => setOpenMenu(menu.key)}
-                onMouseLeave={(event) => handleMouseLeave(event, menu.key)}
+                onMouseEnter={() => setHoveredMenu(menu.key)}
+                onMouseLeave={() => setHoveredMenu((current) => current === menu.key ? null : current)}
               >
                 <button
                   aria-controls={menu.menuId}
@@ -137,7 +148,13 @@ export function PlannerNavigation({ step }: { step: StudentFlowStep }) {
                   className="planner-navigation-trigger"
                   ref={triggerRef(menu.key)}
                   type="button"
-                  onClick={() => setOpenMenu(menu.key)}
+                  onClick={(event) => handleTriggerClick(event, menu.key)}
+                  onPointerDown={() => {
+                    pointerActivationRef.current = {
+                      menu: menu.key,
+                      wasPersistent: persistentMenu === menu.key,
+                    };
+                  }}
                 >
                   <span>{menu.label}</span>
                   <ChevronDown aria-hidden="true" className="planner-navigation-chevron" data-open={isOpen} />

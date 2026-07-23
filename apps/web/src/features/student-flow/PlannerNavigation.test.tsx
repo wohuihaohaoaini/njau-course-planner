@@ -48,6 +48,41 @@ describe("PlannerNavigation", () => {
     }
   });
 
+  test.each([
+    ["click", async (user: ReturnType<typeof userEvent.setup>, trigger: HTMLElement) => {
+      await user.click(trigger);
+    }],
+    ["touch", async (user: ReturnType<typeof userEvent.setup>, trigger: HTMLElement) => {
+      await user.pointer({ keys: "[TouchA]", target: trigger });
+    }],
+  ])("toggles an open menu closed with repeated %s activation", async (_method, activate) => {
+    const user = userEvent.setup();
+    render(<PlannerNavigation step="IMPORT" />);
+    const trigger = screen.getByRole("button", { name: "培养方案" });
+
+    await activate(user, trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+
+    await activate(user, trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(document.getElementById("planner-navigation-training-menu")).not.toBeInTheDocument();
+  });
+
+  test.each(["{Enter}", " "])("toggles an open focused menu with repeated %s activation", async (key) => {
+    const user = userEvent.setup();
+    render(<PlannerNavigation step="IMPORT" />);
+    const trigger = screen.getByRole("button", { name: "培养方案" });
+
+    act(() => trigger.focus());
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+
+    await user.keyboard(key);
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+
+    await user.keyboard(key);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+  });
+
   test("opens on focus and Escape from an item closes the menu and restores trigger focus", async () => {
     const user = userEvent.setup();
     render(<PlannerNavigation step="REVIEW" />);
@@ -79,6 +114,24 @@ describe("PlannerNavigation", () => {
     for (const label of ["导入成绩截图", "统一检查课程", "生成选课建议", "公共课程目录", "专业选修课", "规则说明"]) {
       expect(screen.getByRole("button", { name: label })).toBeVisible();
     }
+  });
+
+  test("restores the focused menu after a different hovered menu is left", async () => {
+    const user = userEvent.setup();
+    render(<PlannerNavigation step="ANALYZING" />);
+    const trainingTrigger = screen.getByRole("button", { name: "培养方案" });
+    const analysisTrigger = screen.getByRole("button", { name: "课程分析" });
+
+    act(() => trainingTrigger.focus());
+    expect(trainingTrigger).toHaveAttribute("aria-expanded", "true");
+
+    await user.hover(analysisTrigger);
+    expect(trainingTrigger).toHaveAttribute("aria-expanded", "false");
+    expect(analysisTrigger).toHaveAttribute("aria-expanded", "true");
+
+    await user.unhover(analysisTrigger);
+    expect(trainingTrigger).toHaveAttribute("aria-expanded", "true");
+    expect(analysisTrigger).toHaveAttribute("aria-expanded", "false");
   });
 
   test("closes an open menu when focus or a click moves outside", async () => {
