@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowRight, GraduationCap, LoaderCircle, Network, RotateCw, ShieldCheck } from "lucide-react";
+import { ArrowRight, GraduationCap, LoaderCircle, Network, RotateCw } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 
 import type { ProgramSummary } from "@/lib/api/client";
 
 import type { StudentProfile } from "./contracts";
+import { MotionGlyph, PlannerLineArt } from "./PlannerVisuals";
 
 
 type Props = {
@@ -119,7 +120,7 @@ export function StudentSetupPanel({
     <main className="workspace-app min-h-screen">
       <div className="workspace-raised workspace-divider border-b">
         <div className="workspace-secondary-text mx-auto flex max-w-[1180px] items-start gap-2 px-5 py-3 text-sm sm:items-center sm:px-8">
-          <ShieldCheck aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 sm:mt-0" />
+          <MotionGlyph variant="notice" />
           <div className="flex flex-1 flex-wrap gap-x-2 gap-y-1 sm:flex-nowrap">
             <span className="w-full sm:w-auto">无需提供账号或密码</span>
             <span aria-hidden="true" className="hidden sm:inline">·</span>
@@ -351,6 +352,7 @@ export function StudentSetupPanel({
             课程记录会在后续步骤由你导入并确认。
           </div>
           <p className="workspace-muted-text mt-3 text-xs leading-5">仅供课程规划参考，不替代学校正式毕业审核</p>
+          <PlannerLineArt variant="path" />
         </aside>
       </div>
     </main>

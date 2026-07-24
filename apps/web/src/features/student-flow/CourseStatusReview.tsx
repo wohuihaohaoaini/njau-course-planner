@@ -1,9 +1,10 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useState } from "react";
 
 import type { ReviewedCourse } from "./contracts";
+import { MotionGlyph } from "./PlannerVisuals";
 
 
 type Props = {
@@ -72,7 +73,7 @@ export function CourseStatusReview({ courses, onContinue, onBack }: Props) {
 
       <section className="py-7" aria-labelledby="completed-courses-title">
         <div className="mb-4 flex items-center gap-2 text-[#f1f0eb]">
-          <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
+          <MotionGlyph variant="complete" />
           <h2 id="completed-courses-title" className="text-sm font-semibold">已完成课程</h2>
         </div>
         {displayedCourses.length === 0 ? (

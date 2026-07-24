@@ -8,6 +8,7 @@ import type { components } from "@/lib/api/generated";
 
 import type { ReviewedCourse, StudentProfile } from "./contracts";
 import { hasActiveOfferingGroups, OfferingSuggestions } from "./OfferingSuggestions";
+import { PlannerLineArt } from "./PlannerVisuals";
 
 export type OfferingState =
   | { kind: "IDLE" | "LOADING" }
@@ -273,7 +274,10 @@ export function AnalysisDashboard({
           <h2 id="recommendations-title" className="text-sm font-semibold">下一步建议</h2>
         </div>
         {result.recommendations.length === 0 ? (
-          <p className="workspace-muted-text text-sm">当前没有需要新增处理的课程建议。</p>
+          <div className="workspace-muted-text flex min-h-28 items-center gap-4 text-sm">
+            <PlannerLineArt variant="general" />
+            <p>当前没有需要新增处理的课程建议。</p>
+          </div>
         ) : (
           <div className="border-y border-[#393833]">
             {result.recommendations.map((recommendation, index) => (

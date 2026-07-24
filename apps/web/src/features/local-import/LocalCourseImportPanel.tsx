@@ -7,7 +7,6 @@ import {
   LoaderCircle,
   RotateCcw,
   ShieldCheck,
-  Upload,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
@@ -19,6 +18,7 @@ import {
   type LocalCourseImportSession,
 } from "./import-local-file";
 import { mergeLocalImportResults } from "./merge-results";
+import { MotionGlyph, PlannerLineArt } from "../student-flow/PlannerVisuals";
 
 
 type Props = {
@@ -245,7 +245,7 @@ export function LocalCourseImportPanel({
                 className="workspace-primary-action flex h-9 cursor-pointer items-center justify-center gap-2 px-4 text-sm font-medium transition hover:bg-white"
                 htmlFor="local-course-file"
               >
-                <Upload aria-hidden="true" className="h-4 w-4" />
+                <MotionGlyph variant="upload" />
                 {uploadLabel}
               </label>
             )}
@@ -309,8 +309,9 @@ export function LocalCourseImportPanel({
           </div>
 
           {aggregate.candidates.length === 0 ? (
-            <div className="workspace-muted-text flex min-h-32 items-center justify-center border-b border-dashed border-[#393833] text-sm">
-              尚未导入课程记录
+            <div className="workspace-muted-text flex min-h-40 flex-col items-center justify-center gap-3 border-b border-dashed border-[#393833] text-sm">
+              <PlannerLineArt variant="transcript" />
+              <span>尚未导入课程记录</span>
             </div>
           ) : (
             <ul className="divide-y divide-[#393833] border-b border-[#393833]" aria-label="已识别课程">
