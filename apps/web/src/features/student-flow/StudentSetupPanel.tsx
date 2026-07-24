@@ -39,10 +39,10 @@ function RadioChoice({
 }) {
   return (
     <label
-      className={`flex h-10 cursor-pointer items-center justify-center rounded-[4px] border px-3 text-sm transition focus-within:ring-2 focus-within:ring-[#e8e4dc]/40 ${
+      className={`flex h-10 cursor-pointer items-center justify-center rounded-[4px] border px-3 text-sm transition focus-within:ring-2 focus-within:ring-[var(--action-bg)]/40 ${
         checked
-          ? "border-[#79776f] bg-[#393833] text-[#f1f0eb]"
-          : "border-transparent text-[#a09e97] hover:bg-[#222220]"
+          ? "border-[var(--text-muted)] bg-[var(--divider)] text-[var(--text-primary)]"
+          : "border-transparent text-[var(--text-secondary)] hover:bg-[var(--surface-menu)]"
       }`}
     >
       <input
@@ -135,7 +135,7 @@ export function StudentSetupPanel({
         <section aria-labelledby="setup-title">
           <header className="workspace-divider border-b pb-6">
             <p className="workspace-muted-text mb-2 text-xs font-semibold uppercase">个人设置</p>
-            <h1 id="setup-title" className="editorial-heading text-3xl font-normal text-[#f1f0eb] sm:text-4xl">
+            <h1 id="setup-title" className="editorial-heading text-3xl font-normal text-[var(--text-primary)] sm:text-4xl">
               设置本次选课分析
             </h1>
             <p className="workspace-secondary-text mt-3 max-w-2xl text-sm leading-6">
@@ -144,7 +144,7 @@ export function StudentSetupPanel({
           </header>
 
           <form noValidate className="mt-7 grid gap-6" onSubmit={handleSubmit}>
-            <label className="grid gap-2 text-sm font-medium text-[#f1f0eb]">
+            <label className="grid gap-2 text-sm font-medium text-[var(--text-primary)]">
               培养方案
               <select
                 required
@@ -171,7 +171,7 @@ export function StudentSetupPanel({
                 入学年份会随所选培养方案自动确定。
               </span>
               {invalidField === "program" ? (
-                <span id="program-error" className="text-xs font-normal text-[#f0a497]" role="alert">
+                <span id="program-error" className="text-xs font-normal text-[var(--status-error-text)]" role="alert">
                   请选择培养方案
                 </span>
               ) : null}
@@ -185,11 +185,11 @@ export function StudentSetupPanel({
             ) : null}
 
             {!loading && loadError ? (
-              <div className="flex items-center justify-between gap-4 border-y border-[#6b3d37] bg-[#2a1d1b] px-3 py-3 text-sm text-[#f0a497]" role="alert">
+              <div className="flex items-center justify-between gap-4 border-y border-[var(--status-error-border)] bg-[var(--status-error-bg)] px-3 py-3 text-sm text-[var(--status-error-text)]" role="alert">
                 <span>培养方案加载失败，请重试</span>
                 <button
                   type="button"
-                  className="flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-[#6b3d37] px-2.5 text-sm hover:bg-[#3a2421]"
+                  className="flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-[var(--status-error-border)] px-2.5 text-sm hover:opacity-80"
                   onClick={onRetryPrograms}
                 >
                   <RotateCw aria-hidden="true" className="h-3.5 w-3.5" />
@@ -198,7 +198,7 @@ export function StudentSetupPanel({
               </div>
             ) : null}
 
-            <label className="grid gap-2 text-sm font-medium text-[#f1f0eb]">
+            <label className="grid gap-2 text-sm font-medium text-[var(--text-primary)]">
               当前学年
               <input
                 required
@@ -216,15 +216,15 @@ export function StudentSetupPanel({
                 }}
               />
               {invalidField === "academicYear" ? (
-                <span id="academic-year-error" className="text-xs font-normal text-[#f0a497]" role="alert">
+                <span id="academic-year-error" className="text-xs font-normal text-[var(--status-error-text)]" role="alert">
                   请按 YYYY-YYYY 格式填写当前学年
                 </span>
               ) : null}
             </label>
 
             <fieldset className="grid gap-2">
-              <legend className="text-sm font-medium text-[#f1f0eb]">当前学期</legend>
-              <div className="grid grid-cols-2 rounded-md border border-[#393833] bg-[#1c1c1a] p-0.5">
+              <legend className="text-sm font-medium text-[var(--text-primary)]">当前学期</legend>
+              <div className="grid grid-cols-2 rounded-md border border-[var(--divider)] bg-[var(--surface-raised)] p-0.5">
                 <RadioChoice
                   checked={currentTerm === 1}
                   label="第一学期"
@@ -242,7 +242,7 @@ export function StudentSetupPanel({
               </div>
             </fieldset>
 
-            <label className="grid gap-2 text-sm font-medium text-[#f1f0eb]">
+            <label className="grid gap-2 text-sm font-medium text-[var(--text-primary)]">
               校区
               <select
                 required
@@ -257,8 +257,8 @@ export function StudentSetupPanel({
             </label>
 
             <fieldset className="grid gap-2">
-              <legend className="text-sm font-medium text-[#f1f0eb]">本次目标</legend>
-              <div className="grid grid-cols-1 rounded-md border border-[#393833] bg-[#1c1c1a] p-0.5 sm:grid-cols-3">
+              <legend className="text-sm font-medium text-[var(--text-primary)]">本次目标</legend>
+              <div className="grid grid-cols-1 rounded-md border border-[var(--divider)] bg-[var(--surface-raised)] p-0.5 sm:grid-cols-3">
                 <RadioChoice
                   checked={goal === "NORMAL"}
                   label="常规选课"
@@ -291,7 +291,7 @@ export function StudentSetupPanel({
                   aria-invalid={invalidField === "transfer"}
                   aria-label="未发生转专业"
                   checked={hasNotTransferred}
-                  className="mt-1 h-4 w-4 rounded border-[#79776f] bg-[#1c1c1a] text-[#e8e4dc] focus:ring-[#e8e4dc]"
+                  className="mt-1 h-4 w-4 rounded border-[var(--text-muted)] bg-[var(--surface-raised)] text-[var(--action-bg)] focus:ring-[var(--action-bg)]"
                   ref={transferRef}
                   type="checkbox"
                   onChange={(event) => {
@@ -302,7 +302,7 @@ export function StudentSetupPanel({
                 <span>我确认未发生转专业。当前版本暂不支持转专业后的方案匹配。</span>
               </label>
               {invalidField === "transfer" ? (
-                <span id="transfer-error" className="mt-2 block text-xs text-[#f0a497]" role="alert">
+                <span id="transfer-error" className="mt-2 block text-xs text-[var(--status-error-text)]" role="alert">
                   当前版本暂不支持转专业后的方案匹配
                 </span>
               ) : null}
@@ -311,7 +311,7 @@ export function StudentSetupPanel({
             <div className="workspace-divider flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-h-5 text-sm" />
               <button
-                className="workspace-primary-action flex items-center justify-center gap-2 px-4 text-sm font-medium transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-45"
+                className="workspace-primary-action flex items-center justify-center gap-2 px-4 text-sm font-medium transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
                 disabled={loading || programs.length === 0}
                 type="submit"
               >
@@ -323,7 +323,7 @@ export function StudentSetupPanel({
         </section>
 
         <aside className="workspace-divider border-y py-6 lg:border-y-0 lg:border-l lg:pl-8" aria-labelledby="relationship-title">
-          <div className="flex items-center gap-2 text-[#f1f0eb]">
+          <div className="flex items-center gap-2 text-[var(--text-primary)]">
             <Network aria-hidden="true" className="h-4 w-4" />
             <h2 id="relationship-title" className="text-sm font-semibold">课程关系</h2>
           </div>
@@ -336,19 +336,19 @@ export function StudentSetupPanel({
               ["课程建议", "生成可执行的选课建议"],
             ].map(([label, detail], index) => (
               <div key={label} className="relative grid grid-cols-[1.75rem_1fr] gap-3 pb-5 last:pb-0">
-                {index < 3 ? <span aria-hidden="true" className="absolute left-[0.84rem] top-7 h-[calc(100%-0.25rem)] border-l border-dashed border-[#79776f]" /> : null}
-                <span className="relative z-10 flex h-7 w-7 items-center justify-center rounded-full border border-[#79776f] bg-[#171715] text-[#f1f0eb]">
+                {index < 3 ? <span aria-hidden="true" className="absolute left-[0.84rem] top-7 h-[calc(100%-0.25rem)] border-l border-dashed border-[var(--text-muted)]" /> : null}
+                <span className="relative z-10 flex h-7 w-7 items-center justify-center rounded-full border border-[var(--text-muted)] bg-[var(--surface-page)] text-[var(--text-primary)]">
                   {index + 1}
                 </span>
                 <div className="pt-0.5">
-                  <p className="font-medium text-[#f1f0eb]">{label}</p>
+                  <p className="font-medium text-[var(--text-primary)]">{label}</p>
                   <p className="workspace-muted-text mt-1 text-xs leading-5">{detail}</p>
                 </div>
               </div>
             ))}
           </div>
           <div className="workspace-divider workspace-secondary-text mt-6 flex items-center gap-2 border-t pt-4 text-xs leading-5">
-            <GraduationCap aria-hidden="true" className="h-4 w-4 shrink-0 text-[#a09e97]" />
+            <GraduationCap aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--text-secondary)]" />
             课程记录会在后续步骤由你导入并确认。
           </div>
           <p className="workspace-muted-text mt-3 text-xs leading-5">仅供课程规划参考，不替代学校正式毕业审核</p>

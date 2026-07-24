@@ -18,22 +18,25 @@ describe("root metadata", () => {
 });
 
 describe("root layout", () => {
-  it("renders a Chinese dark workspace root", () => {
+  it("renders a Chinese themed workspace root", () => {
     const layout = RootLayout({ children: "content" });
-    const body = layout.props.children;
+    const [, body] = layout.props.children;
 
     expect(layout.type).toBe("html");
     expect(layout.props.lang).toBe("zh-CN");
+    expect(layout.props["data-theme"]).toBe("dark");
+    expect(layout.props.suppressHydrationWarning).toBe(true);
     expect(body.type).toBe("body");
     expect(body.props.className).toContain("workspace-app");
   });
 
-  it("does not include a theme toggle or light-mode branch", () => {
+  it("initializes the saved theme before the workspace body", () => {
     const layout = RootLayout({ children: "content" });
-    const body = layout.props.children;
+    const [head] = layout.props.children;
+    const script = head.props.children;
 
-    expect(JSON.stringify(layout)).not.toMatch(/theme|light-mode|data-theme/i);
-    expect(body.props.className).not.toMatch(/light|theme/i);
+    expect(script.props.dangerouslySetInnerHTML.__html).toContain("njau-course-planner-theme");
+    expect(script.props.dangerouslySetInnerHTML.__html).toContain("prefers-color-scheme: light");
   });
 
   it("keeps workspace actions at a fixed non-wrapping height", () => {

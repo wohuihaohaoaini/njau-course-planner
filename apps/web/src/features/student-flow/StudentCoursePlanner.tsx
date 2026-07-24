@@ -77,14 +77,14 @@ function focusElement(target: HTMLElement | null) {
 function ResultInvariantFallback({ onRestart }: { onRestart: () => void }) {
   return (
     <section aria-labelledby="result-invariant-title" className="workspace-divider border-y py-8">
-      <h1 id="result-invariant-title" className="editorial-heading text-3xl font-normal text-[#f1f0eb] sm:text-4xl">
+      <h1 id="result-invariant-title" className="editorial-heading text-3xl font-normal text-[var(--text-primary)] sm:text-4xl">
         结果暂不可显示
       </h1>
-      <p className="mt-4 text-sm text-[#f0a497]" role="alert">
+      <p className="mt-4 text-sm text-[var(--status-error-text)]" role="alert">
         结果与当前培养方案不一致，请重新开始课程规划检查。
       </p>
       <button
-        className="workspace-secondary-action mt-5 flex h-9 items-center gap-1.5 px-3 text-sm hover:bg-[#222220]"
+        className="workspace-secondary-action mt-5 flex h-9 items-center gap-1.5 px-3 text-sm hover:bg-[var(--surface-menu)]"
         type="button"
         onClick={onRestart}
       >
@@ -327,16 +327,16 @@ export function StudentCoursePlanner({
       {step === "REVIEW" ? (
         <FlowFrame>
           {analysisError ? (
-            <aside ref={analysisAlertRef} className="mb-6 border-y border-[#6b3d37] bg-[#2a1d1b] px-3 py-3 text-sm text-[#f0a497]" role="alert">
+            <aside ref={analysisAlertRef} className="mb-6 border-y border-[var(--status-error-border)] bg-[var(--status-error-bg)] px-3 py-3 text-sm text-[var(--status-error-text)]" role="alert">
               <p>{analysisError.message}</p>
               {analysisError.kind === "MAPPING" ? <p className="mt-2">可返回导入步骤修改课程信息后再分析。</p> : null}
               <div className="mt-3 flex flex-wrap gap-3">
-                <button className="flex h-8 items-center gap-1.5 rounded-md border border-[#6b3d37] bg-[#1c1c1a] px-2.5 text-sm hover:bg-[#3a2421]" type="button" onClick={() => setStep("IMPORT")}>
+                <button className="flex h-8 items-center gap-1.5 rounded-md border border-[var(--status-error-border)] bg-[var(--surface-raised)] px-2.5 text-sm hover:opacity-80" type="button" onClick={() => setStep("IMPORT")}>
                   <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
                   返回导入修改课程信息
                 </button>
                 {analysisError.kind === "API" ? (
-                  <button className="flex h-8 items-center gap-1.5 rounded-md border border-[#6b3d37] bg-[#1c1c1a] px-2.5 text-sm hover:bg-[#3a2421]" type="button" onClick={() => runAnalysis(reviewedCourses)}>
+                  <button className="flex h-8 items-center gap-1.5 rounded-md border border-[var(--status-error-border)] bg-[var(--surface-raised)] px-2.5 text-sm hover:opacity-80" type="button" onClick={() => runAnalysis(reviewedCourses)}>
                     <RotateCw aria-hidden="true" className="h-3.5 w-3.5" />
                     重试分析
                   </button>
@@ -351,7 +351,7 @@ export function StudentCoursePlanner({
         <FlowFrame>
           <section aria-labelledby="analysis-pending-title" className="workspace-divider border-y py-8">
             <p id="analysis-pending-title" className="workspace-secondary-text text-sm" role="status">正在进行课程规划检查</p>
-            <button className="workspace-secondary-action mt-4 flex h-9 items-center gap-1.5 px-3 text-sm hover:bg-[#222220]" type="button" onClick={restart}>
+            <button className="workspace-secondary-action mt-4 flex h-9 items-center gap-1.5 px-3 text-sm hover:bg-[var(--surface-menu)]" type="button" onClick={restart}>
               <ArrowLeft aria-hidden="true" className="h-4 w-4" />
               重新开始
             </button>

@@ -52,18 +52,18 @@ export function CourseStatusReview({ courses, onContinue, onBack }: Props) {
   }
 
   return (
-    <section className="text-[#f1f0eb]" aria-labelledby="course-status-review-title">
+    <section className="text-[var(--text-primary)]" aria-labelledby="course-status-review-title">
       <header className="workspace-divider border-b pb-6">
         <button
           type="button"
-          className="mb-4 flex h-8 items-center gap-1.5 rounded-md px-2 text-sm text-[#a09e97] hover:bg-[#222220] hover:text-[#f1f0eb]"
+          className="mb-4 flex h-8 items-center gap-1.5 rounded-md px-2 text-sm text-[var(--text-secondary)] hover:bg-[var(--surface-menu)] hover:text-[var(--text-primary)]"
           onClick={onBack}
         >
           <ArrowLeft aria-hidden="true" className="h-4 w-4" />
           返回上一步
         </button>
         <p className="workspace-muted-text mb-2 text-xs font-semibold uppercase">课程记录确认</p>
-        <h1 id="course-status-review-title" className="editorial-heading text-3xl font-normal text-[#f1f0eb] sm:text-4xl">
+        <h1 id="course-status-review-title" className="editorial-heading text-3xl font-normal text-[var(--text-primary)] sm:text-4xl">
           确认课程状态
         </h1>
         <p className="workspace-secondary-text mt-3 max-w-2xl text-sm leading-6">
@@ -72,14 +72,14 @@ export function CourseStatusReview({ courses, onContinue, onBack }: Props) {
       </header>
 
       <section className="py-7" aria-labelledby="completed-courses-title">
-        <div className="mb-4 flex items-center gap-2 text-[#f1f0eb]">
+        <div className="mb-4 flex items-center gap-2 text-[var(--text-primary)]">
           <MotionGlyph variant="complete" />
           <h2 id="completed-courses-title" className="text-sm font-semibold">已完成课程</h2>
         </div>
         {displayedCourses.length === 0 ? (
           <p className="workspace-muted-text text-sm">暂无已完成课程记录</p>
         ) : (
-          <div className="divide-y divide-[#393833] border-y border-[#393833]">
+          <div className="divide-y divide-[var(--divider)] border-y border-[var(--divider)]">
             {displayedCourses.map(({ course, index }) => (
               <article key={`completed-course-${index}`} className="px-3 py-5 sm:px-4">
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -138,7 +138,7 @@ export function CourseStatusReview({ courses, onContinue, onBack }: Props) {
       <div className="workspace-divider flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
         <button
           type="button"
-          className="workspace-secondary-action flex items-center justify-center gap-2 px-4 text-sm font-medium hover:bg-[#222220]"
+          className="workspace-secondary-action flex items-center justify-center gap-2 px-4 text-sm font-medium hover:bg-[var(--surface-menu)]"
           onClick={onBack}
         >
           <ArrowLeft aria-hidden="true" className="h-4 w-4" />
@@ -146,7 +146,7 @@ export function CourseStatusReview({ courses, onContinue, onBack }: Props) {
         </button>
         <button
           type="button"
-          className="workspace-primary-action flex items-center justify-center gap-2 px-4 text-sm font-medium transition hover:bg-white"
+          className="workspace-primary-action flex items-center justify-center gap-2 px-4 text-sm font-medium transition hover:opacity-90"
           onClick={() => onContinue(reviewedCourses)}
         >
           继续

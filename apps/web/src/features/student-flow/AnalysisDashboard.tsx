@@ -38,11 +38,11 @@ const actionLabels: Record<Recommendation["action"], string> = {
 };
 
 const actionClasses: Record<Recommendation["action"], string> = {
-  CHECK_AUTO_PRELOADED: "border-[#536c61] bg-[#223029] text-[#b9d1c5]",
-  SELECT_REQUIRED_COURSE: "border-[#6d5a38] bg-[#30291d] text-[#e1c990]",
-  WATCH_REQUIREMENT: "border-[#6d5a38] bg-[#30291d] text-[#e1c990]",
-  PREPARE_LOTTERY_BACKUP: "border-[#46636e] bg-[#1d2d33] text-[#add0dc]",
-  DEFER_TO_LATER_TERM: "border-[#4b4a46] bg-[#222220] text-[#a09e97]",
+  CHECK_AUTO_PRELOADED: "border-[var(--status-info-border)] bg-[var(--status-info-bg)] text-[var(--status-info-text)]",
+  SELECT_REQUIRED_COURSE: "border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] text-[var(--status-warning-text)]",
+  WATCH_REQUIREMENT: "border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] text-[var(--status-warning-text)]",
+  PREPARE_LOTTERY_BACKUP: "border-[var(--status-info-border)] bg-[var(--status-info-bg)] text-[var(--status-info-text)]",
+  DEFER_TO_LATER_TERM: "border-[var(--divider)] bg-[var(--surface-menu)] text-[var(--text-secondary)]",
 };
 
 const campusLabels = {
@@ -72,7 +72,7 @@ function EvidenceDetails({ evidence, label }: { evidence: readonly Evidence[]; l
     <details className="workspace-divider workspace-secondary-text mt-3 border-t pt-3 text-xs">
       <summary
         aria-label={label}
-        className="cursor-pointer font-medium text-[#d0cec7] marker:text-[#a09e97]"
+        className="cursor-pointer font-medium text-[var(--text-secondary)] marker:text-[var(--text-secondary)]"
       >
         查看依据
       </summary>
@@ -81,15 +81,15 @@ function EvidenceDetails({ evidence, label }: { evidence: readonly Evidence[]; l
           <dl key={`${item.rule_id}-${index}`} className="grid gap-2 sm:grid-cols-3 sm:gap-3">
             <div className="min-w-0">
               <dt className="workspace-muted-text">来源文件</dt>
-              <dd className="mt-1 break-words text-[#d0cec7]">{item.source_document}</dd>
+              <dd className="mt-1 break-words text-[var(--text-secondary)]">{item.source_document}</dd>
             </div>
             <div className="min-w-0">
               <dt className="workspace-muted-text">版本</dt>
-              <dd className="mt-1 break-words text-[#d0cec7]">{item.source_version}</dd>
+              <dd className="mt-1 break-words text-[var(--text-secondary)]">{item.source_version}</dd>
             </div>
             <div className="min-w-0">
               <dt className="workspace-muted-text">说明</dt>
-              <dd className="mt-1 break-words text-[#d0cec7]">{item.explanation}</dd>
+              <dd className="mt-1 break-words text-[var(--text-secondary)]">{item.explanation}</dd>
             </div>
           </dl>
         ))}
@@ -100,9 +100,9 @@ function EvidenceDetails({ evidence, label }: { evidence: readonly Evidence[]; l
 
 function ProgressState({ label, credits, courses }: { label: string; credits: string; courses: number }) {
   return (
-    <div className="min-w-0 border-l border-[#393833] pl-3 first:border-l-0 first:pl-0">
+    <div className="min-w-0 border-l border-[var(--divider)] pl-3 first:border-l-0 first:pl-0">
       <dt className="workspace-muted-text text-xs">{label}</dt>
-      <dd className="mt-1 break-words text-sm font-medium text-[#f1f0eb]">{creditAndCourseText(credits, courses)}</dd>
+      <dd className="mt-1 break-words text-sm font-medium text-[var(--text-primary)]">{creditAndCourseText(credits, courses)}</dd>
     </div>
   );
 }
@@ -110,9 +110,9 @@ function ProgressState({ label, credits, courses }: { label: string; credits: st
 function RequirementRow({ progress, index }: { progress: RequirementProgress; index: number }) {
   if (progress.kind === "MANUAL_CHECKLIST") {
     return (
-      <article className="border-b border-[#393833] py-5 last:border-b-0" data-testid={`requirement-row-${index}`}>
-        <h3 className="break-words font-medium text-[#f1f0eb]">{progress.name}</h3>
-        <p className="mt-3 w-fit border border-[#46636e] bg-[#1d2d33] px-2 py-1 text-xs font-medium text-[#add0dc]">人工核对</p>
+      <article className="border-b border-[var(--divider)] py-5 last:border-b-0" data-testid={`requirement-row-${index}`}>
+        <h3 className="break-words font-medium text-[var(--text-primary)]">{progress.name}</h3>
+        <p className="mt-3 w-fit border border-[var(--status-info-border)] bg-[var(--status-info-bg)] px-2 py-1 text-xs font-medium text-[var(--status-info-text)]">人工核对</p>
         <p className="workspace-secondary-text mt-3 text-sm leading-6">此项需人工核对，系统不会自动完成。</p>
         <EvidenceDetails
           evidence={progress.evidence}
@@ -126,10 +126,10 @@ function RequirementRow({ progress, index }: { progress: RequirementProgress; in
   const progressLabel = `${progress.name}已完成进度`;
 
   return (
-    <article className="border-b border-[#393833] py-5 last:border-b-0" data-testid={`requirement-row-${index}`}>
+    <article className="border-b border-[var(--divider)] py-5 last:border-b-0" data-testid={`requirement-row-${index}`}>
       <div className="grid gap-5 lg:grid-cols-[minmax(12rem,0.85fr)_minmax(0,2fr)] lg:gap-8">
         <div className="min-w-0">
-          <h3 className="break-words font-medium text-[#f1f0eb]">{progress.name}</h3>
+          <h3 className="break-words font-medium text-[var(--text-primary)]">{progress.name}</h3>
           <p className="workspace-secondary-text mt-1 text-sm">
             要求 {creditAndCourseText(progress.required_credits, progress.required_courses)}
           </p>
@@ -139,10 +139,10 @@ function RequirementRow({ progress, index }: { progress: RequirementProgress; in
             aria-valuemin={0}
             aria-valuenow={Math.round(completedPercentage)}
             aria-valuetext={`已完成 ${Math.round(completedPercentage)}%`}
-            className="mt-4 h-2 w-full overflow-hidden rounded-full bg-[#393833]"
+            className="mt-4 h-2 w-full overflow-hidden rounded-full bg-[var(--divider)]"
             role="progressbar"
           >
-            <div className="h-2 rounded-full bg-[#d0cec7]" style={{ width: `${completedPercentage}%` }} />
+            <div className="h-2 rounded-full bg-[var(--action-bg)]" style={{ width: `${completedPercentage}%` }} />
           </div>
           <p className="workspace-secondary-text mt-2 text-xs">已完成 {Math.round(completedPercentage)}%</p>
         </div>
@@ -175,12 +175,12 @@ function RecommendationRow({
   targetRequirementName: string;
 }) {
   return (
-    <article className="grid gap-3 border-b border-[#393833] py-4 last:border-b-0 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-4" data-testid="recommendation-row">
+    <article className="grid gap-3 border-b border-[var(--divider)] py-4 last:border-b-0 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-4" data-testid="recommendation-row">
       <span className={`h-fit w-fit rounded-[4px] border px-2 py-1 text-xs font-medium ${actionClasses[recommendation.action]}`}>
         {actionLabels[recommendation.action]}
       </span>
       <div className="min-w-0">
-        <p className="break-words text-sm leading-6 text-[#f1f0eb]">{recommendation.reason}</p>
+        <p className="break-words text-sm leading-6 text-[var(--text-primary)]">{recommendation.reason}</p>
         <p className="workspace-muted-text mt-1 break-words text-xs">对应要求：{targetRequirementName}</p>
         <EvidenceDetails
           evidence={recommendation.evidence}
@@ -220,12 +220,12 @@ export function AnalysisDashboard({
   }
 
   return (
-    <section className="w-full text-[#f1f0eb]" aria-labelledby="analysis-dashboard-title">
+    <section className="w-full text-[var(--text-primary)]" aria-labelledby="analysis-dashboard-title">
       <header className="workspace-divider border-b pb-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
             <p className="workspace-muted-text mb-2 text-xs font-semibold uppercase">课程规划检查</p>
-            <h1 ref={dashboardTitleRef} id="analysis-dashboard-title" className="editorial-heading text-3xl font-normal text-[#f1f0eb] sm:text-4xl" tabIndex={-1}>
+            <h1 ref={dashboardTitleRef} id="analysis-dashboard-title" className="editorial-heading text-3xl font-normal text-[var(--text-primary)] sm:text-4xl" tabIndex={-1}>
               课程修读进度
             </h1>
             <p className="workspace-secondary-text mt-3 max-w-3xl text-sm leading-6">
@@ -233,7 +233,7 @@ export function AnalysisDashboard({
             </p>
           </div>
           <button
-            className="workspace-secondary-action flex h-9 shrink-0 items-center justify-center gap-2 px-3 text-sm font-medium hover:bg-[#222220]"
+            className="workspace-secondary-action flex h-9 shrink-0 items-center justify-center gap-2 px-3 text-sm font-medium hover:bg-[var(--surface-menu)]"
             type="button"
             onClick={onRestart}
           >
@@ -250,17 +250,17 @@ export function AnalysisDashboard({
       </header>
 
       <section className="workspace-divider border-b py-7" aria-labelledby="progress-title">
-        <div className="mb-4 flex items-center gap-2 text-[#f1f0eb]">
+        <div className="mb-4 flex items-center gap-2 text-[var(--text-primary)]">
           <BookOpenCheck aria-hidden="true" className="h-4 w-4 shrink-0" />
           <h2 id="progress-title" className="text-sm font-semibold">课程要求</h2>
         </div>
         <p className="workspace-secondary-text mb-5 text-sm leading-6">待中签课程仅作为预计情景显示，不计入已完成。</p>
         {result.progress.length === 0 ? (
-          <p className="workspace-muted-text border-y border-[#393833] py-4 text-sm leading-6">
+          <p className="workspace-muted-text border-y border-[var(--divider)] py-4 text-sm leading-6">
             当前没有可显示的课程要求，请稍后重试或核对培养方案
           </p>
         ) : (
-          <div className="border-y border-[#393833]">
+          <div className="border-y border-[var(--divider)]">
             {result.progress.map((progress, index) => (
               <RequirementRow key={`${progress.requirement_id}-${index}`} index={index} progress={progress} />
             ))}
@@ -269,7 +269,7 @@ export function AnalysisDashboard({
       </section>
 
       <section className="workspace-divider border-b py-7" aria-labelledby="recommendations-title">
-        <div className="mb-4 flex items-center gap-2 text-[#f1f0eb]">
+        <div className="mb-4 flex items-center gap-2 text-[var(--text-primary)]">
           <Lightbulb aria-hidden="true" className="h-4 w-4 shrink-0" />
           <h2 id="recommendations-title" className="text-sm font-semibold">下一步建议</h2>
         </div>
@@ -279,7 +279,7 @@ export function AnalysisDashboard({
             <p>当前没有需要新增处理的课程建议。</p>
           </div>
         ) : (
-          <div className="border-y border-[#393833]">
+          <div className="border-y border-[var(--divider)]">
             {result.recommendations.map((recommendation, index) => (
               <RecommendationRow
                 key={`${recommendation.target_requirement_id}-${index}`}
@@ -305,10 +305,10 @@ export function AnalysisDashboard({
           {offeringState.kind === "LOADING" ? (
             <p className="workspace-muted-text text-sm" data-testid="offering-loading" role="status">正在加载本学期开课目录...</p>
           ) : (
-            <p className="text-sm text-[#f0a497]" data-testid="offering-error" role="alert">本学期开课目录加载失败，课程规划结果仍可继续查看。</p>
+            <p className="text-sm text-[var(--status-error-text)]" data-testid="offering-error" role="alert">本学期开课目录加载失败，课程规划结果仍可继续查看。</p>
           )}
           <button
-            className="mt-3 flex h-8 items-center gap-1.5 rounded-md border border-[#6b3d37] bg-[#1c1c1a] px-2.5 text-sm hover:bg-[#3a2421] disabled:cursor-wait disabled:opacity-70"
+            className="mt-3 flex h-8 items-center gap-1.5 rounded-md border border-[var(--status-error-border)] bg-[var(--surface-raised)] px-2.5 text-sm hover:opacity-80 disabled:cursor-wait disabled:opacity-70"
             disabled={offeringState.kind === "LOADING"}
             type="button"
             onClick={retryOfferings}
@@ -319,17 +319,17 @@ export function AnalysisDashboard({
       ) : null}
 
       <section className="workspace-divider border-b py-7" aria-labelledby="unresolved-title">
-        <div className="mb-4 flex items-center gap-2 text-[#f1f0eb]">
+        <div className="mb-4 flex items-center gap-2 text-[var(--text-primary)]">
           <CircleHelp aria-hidden="true" className="h-4 w-4 shrink-0" />
           <h2 id="unresolved-title" className="text-sm font-semibold">待确认</h2>
         </div>
         {result.unresolved_courses.length === 0 ? (
           <p className="workspace-muted-text text-sm">暂无待确认课程。</p>
         ) : (
-          <div className="divide-y divide-[#393833] border-y border-[#393833]">
+          <div className="divide-y divide-[var(--divider)] border-y border-[var(--divider)]">
             {result.unresolved_courses.map((course, index) => (
               <article key={`${course.record_id}-${index}`} className="grid gap-1 py-4 sm:grid-cols-[minmax(12rem,0.7fr)_minmax(0,2fr)] sm:gap-5">
-                <h3 className="break-words text-sm font-medium text-[#f1f0eb]">{course.course_name}</h3>
+                <h3 className="break-words text-sm font-medium text-[var(--text-primary)]">{course.course_name}</h3>
                 <p className="workspace-secondary-text break-words text-sm leading-6">{course.reason}</p>
               </article>
             ))}

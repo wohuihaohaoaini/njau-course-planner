@@ -97,9 +97,9 @@ function OfferingRow({ offering }: { offering: OfferingCatalogResponse["offering
     : campusLabels[offering.campus] ?? displayValue(offering.campus);
 
   return (
-    <article className="grid gap-3 border-b border-[#393833] py-4 last:border-b-0 sm:grid-cols-[minmax(12rem,1.1fr)_minmax(0,2fr)] sm:gap-6" data-testid="offering-row">
+    <article className="grid gap-3 border-b border-[var(--divider)] py-4 last:border-b-0 sm:grid-cols-[minmax(12rem,1.1fr)_minmax(0,2fr)] sm:gap-6" data-testid="offering-row">
       <div className="min-w-0">
-        <h4 className="break-words text-sm font-medium text-[#f1f0eb]">{offering.course_name}</h4>
+        <h4 className="break-words text-sm font-medium text-[var(--text-primary)]">{offering.course_name}</h4>
         <p className="workspace-muted-text mt-1 break-words text-xs">课程代码：{displayValue(offering.course_code)}</p>
       </div>
       <div className="workspace-secondary-text grid min-w-0 grid-cols-2 gap-x-4 gap-y-2 text-xs leading-5 sm:grid-cols-3">
@@ -112,7 +112,7 @@ function OfferingRow({ offering }: { offering: OfferingCatalogResponse["offering
         <span>来源版本：{displayValue(offering.source_version)}</span>
       </div>
       {campusIsUnspecified && (
-        <p className="text-xs leading-5 text-[#e1c990] sm:col-span-2">校区未标注，请在选课系统确认</p>
+        <p className="text-xs leading-5 text-[var(--status-warning-text)] sm:col-span-2">校区未标注，请在选课系统确认</p>
       )}
     </article>
   );
@@ -132,7 +132,7 @@ export function OfferingSuggestions({ response, result, titleRef }: Props) {
 
   if (response.status === "UNAVAILABLE") {
     return (
-      <section className="w-full border-y border-[#393833] py-7 text-[#f1f0eb]" aria-labelledby="offering-suggestions-title">
+      <section className="w-full border-y border-[var(--divider)] py-7 text-[var(--text-primary)]" aria-labelledby="offering-suggestions-title">
         <h2 ref={titleRef} id="offering-suggestions-title" className="text-sm font-semibold" tabIndex={-1}>本学期开课建议</h2>
         <p className="workspace-secondary-text mt-3 text-sm leading-6">当前学期暂无已导入课程表</p>
       </section>
@@ -140,7 +140,7 @@ export function OfferingSuggestions({ response, result, titleRef }: Props) {
   }
 
   return (
-    <section className="w-full border-y border-[#393833] py-7 text-[#f1f0eb]" aria-labelledby="offering-suggestions-title">
+    <section className="w-full border-y border-[var(--divider)] py-7 text-[var(--text-primary)]" aria-labelledby="offering-suggestions-title">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 ref={titleRef} id="offering-suggestions-title" className="text-sm font-semibold" tabIndex={-1}>本学期开课建议</h2>
@@ -150,7 +150,7 @@ export function OfferingSuggestions({ response, result, titleRef }: Props) {
           <Search aria-hidden="true" className="workspace-muted-text pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" />
           <span className="sr-only">搜索课程建议</span>
           <input
-            className="workspace-input h-9 w-full py-2 pl-9 pr-3 text-sm outline-none placeholder:text-[#79776f]"
+            className="workspace-input h-9 w-full py-2 pl-9 pr-3 text-sm outline-none placeholder:text-[var(--text-muted)]"
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -159,7 +159,7 @@ export function OfferingSuggestions({ response, result, titleRef }: Props) {
         </label>
       </div>
 
-      <div className="mt-6 divide-y divide-[#393833] border-y border-[#393833]">
+      <div className="mt-6 divide-y divide-[var(--divider)] border-y border-[var(--divider)]">
         {activeGroups.map((group) => {
           const matching = response.offerings.filter((offering) => (
             offering.profile === group.profile
@@ -173,8 +173,8 @@ export function OfferingSuggestions({ response, result, titleRef }: Props) {
           return (
             <section key={group.profile} className="py-5" aria-label={`${group.title}课程建议`}>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
-                <h3 id={`${group.profile}-title`} className="text-sm font-medium text-[#f1f0eb]">{group.title}</h3>
-                <p className="text-xs leading-5 text-[#e1c990]">{group.risk}</p>
+                <h3 id={`${group.profile}-title`} className="text-sm font-medium text-[var(--text-primary)]">{group.title}</h3>
+                <p className="text-xs leading-5 text-[var(--status-warning-text)]">{group.risk}</p>
               </div>
               {matching.length === 0 ? (
                 <p className="workspace-muted-text mt-4 text-sm leading-6">当前没有符合条件的开课课程</p>
@@ -183,7 +183,7 @@ export function OfferingSuggestions({ response, result, titleRef }: Props) {
                   {visible.map((offering) => <OfferingRow key={offeringKey(offering)} offering={offering} />)}
                   {!isExpanded && matching.length > INITIAL_ROWS && (
                     <button
-                      className="workspace-secondary-action mt-4 h-9 px-3 text-sm font-medium hover:bg-[#222220] focus:outline-none"
+                      className="workspace-secondary-action mt-4 h-9 px-3 text-sm font-medium hover:bg-[var(--surface-menu)] focus:outline-none"
                       type="button"
                       onClick={() => setExpandedProfiles((current) => new Set(current).add(group.profile))}
                     >

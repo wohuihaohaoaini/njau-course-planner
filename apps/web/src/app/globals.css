@@ -10,9 +10,40 @@
   --divider: #393833;
   --action-bg: #e8e4dc;
   --action-text: #1b1b19;
+  --status-error-bg: #2a1d1b;
+  --status-error-border: #6b3d37;
+  --status-error-text: #f0a497;
+  --status-warning-bg: #30291d;
+  --status-warning-border: #6d5a38;
+  --status-warning-text: #e1c990;
+  --status-info-bg: #1d2d33;
+  --status-info-border: #46636e;
+  --status-info-text: #add0dc;
   --background: var(--surface-page);
   --foreground: var(--text-primary);
   color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --surface-page: #f7f6f1;
+  --surface-raised: #fcfbf7;
+  --surface-menu: #ffffff;
+  --text-primary: #242421;
+  --text-secondary: #62635d;
+  --text-muted: #74756f;
+  --divider: #d8d6cf;
+  --action-bg: #242421;
+  --action-text: #ffffff;
+  --status-error-bg: #fff2ef;
+  --status-error-border: #d9aaa0;
+  --status-error-text: #843f34;
+  --status-warning-bg: #fff8e8;
+  --status-warning-border: #d9c6a2;
+  --status-warning-text: #765522;
+  --status-info-bg: #eff7f8;
+  --status-info-border: #aac5d0;
+  --status-info-text: #315d6d;
+  color-scheme: light;
 }
 
 @theme inline {
@@ -244,6 +275,49 @@ body {
   height: 17px;
 }
 
+.planner-theme-toggle {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: var(--text-muted);
+  transition: background-color 160ms ease, color 160ms ease, transform 220ms ease;
+}
+
+.planner-theme-toggle:hover {
+  background: var(--surface-menu);
+  color: var(--text-primary);
+}
+
+.planner-theme-toggle:active {
+  transform: rotate(8deg);
+}
+
+.planner-theme-toggle:focus-visible {
+  outline: 2px solid var(--action-bg);
+  outline-offset: 2px;
+}
+
+.planner-theme-toggle svg {
+  width: 17px;
+  height: 17px;
+}
+
+.planner-theme-icon-dark {
+  display: none;
+}
+
+:root[data-theme="light"] .planner-theme-icon-light {
+  display: none;
+}
+
+:root[data-theme="light"] .planner-theme-icon-dark {
+  display: block;
+}
+
 .planner-navigation-steps {
   display: flex;
   min-height: 36px;
@@ -425,7 +499,8 @@ label:hover .planner-motion-glyph[data-variant="complete"] svg {
 @media (prefers-reduced-motion: reduce) {
   .planner-dropdown-panel,
   .planner-navigation-chevron,
-  .planner-motion-glyph svg {
+  .planner-motion-glyph svg,
+  .planner-theme-toggle {
     animation: none;
     transition: none;
   }

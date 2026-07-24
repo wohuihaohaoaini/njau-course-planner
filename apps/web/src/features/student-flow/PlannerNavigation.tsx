@@ -3,6 +3,7 @@
 import { ChevronDown, LockKeyhole } from "lucide-react";
 import { useEffect, useRef, useState, type FocusEvent } from "react";
 
+import { ThemeToggle } from "./ThemeToggle";
 
 export type StudentFlowStep = "SETUP" | "IMPORT" | "REVIEW" | "ANALYZING" | "RESULT";
 
@@ -179,6 +180,7 @@ export function PlannerNavigation({ step }: { step: StudentFlowStep }) {
           </li>
         </ul>
 
+        <ThemeToggle />
         <span
           aria-label="课程数据仅在当前浏览器中处理"
           className="planner-navigation-lock"
