@@ -40,6 +40,7 @@ describe("PlannerNavigation", () => {
     expect(trigger).toHaveAttribute("aria-expanded", "true");
     const panel = document.getElementById("planner-navigation-training-menu");
     expect(panel).toBeVisible();
+    expect(panel).toHaveAttribute("data-align", "end");
     for (const label of ["方案导入", "课程体系", "毕业要求", "通识教育要求", "培养方案建议修读"]) {
       expect(within(panel as HTMLElement).getByRole("button", { name: label })).toBeVisible();
     }

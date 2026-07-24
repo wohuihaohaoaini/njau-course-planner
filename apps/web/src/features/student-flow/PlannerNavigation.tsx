@@ -163,7 +163,7 @@ export function PlannerNavigation({ step }: { step: StudentFlowStep }) {
                   <div
                     aria-label={`${menu.label}选项`}
                     className="planner-dropdown-panel"
-                    data-align={menu.key === "analysis" ? "end" : "start"}
+                    data-align="end"
                     id={menu.menuId}
                     role="group"
                   >
