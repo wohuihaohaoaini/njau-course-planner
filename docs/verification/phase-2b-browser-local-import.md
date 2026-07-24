@@ -14,10 +14,22 @@ user-provided test directory and were not copied into the repository.
   analyzed.
 - OCR candidates always require manual confirmation before downstream use.
 - Multiple screenshots selected together share one OCR session and are merged
-  with conservative exact-field deduplication.
-- Every screenshot must contain its own complete, trusted NJAU table header.
-  Headerless continuation captures are rejected instead of reusing uncertain
-  column geometry.
+  with conservative exact-field deduplication. The first screenshot must contain
+  a complete, trusted NJAU table header; later screenshots may be headerless
+  continuation captures from the same table.
+- Continuation captures reuse only numeric column geometry inside that batch.
+  Each page must expose at least two consistent sequence-and-term anchors, and
+  every projected row must also contain a valid term and credit. Pages that
+  cannot be aligned are rejected; individual unreadable rows are skipped with
+  an explicit sequence-number warning.
+- OCR-only course-name normalization converts standard Roman numerals to
+  `Ⅰ`-`Ⅳ`. On known numbered course series, the common glyph errors `工`, `开`,
+  and `亚` are treated as uncertain `Ⅰ`, `Ⅱ`, and `Ⅲ`; these corrections remain
+  editable and produce a manual-check warning.
+- A generated browser-local lexicon contains the 264 public course names from
+  the five 2024 program catalogs and the NJAU common rules. Distinctive OCR
+  errors and sufficiently long unique fragments may be mapped back to a public
+  course name; ambiguous or very short fragments are never guessed.
 
 ## Privacy and lifecycle boundary
 
@@ -45,21 +57,22 @@ user-provided test directory and were not copied into the repository.
 
 | Measure | Result |
 | --- | ---: |
-| Screenshot sources | 3 |
-| Projected row candidates | 24 |
-| Headerless screenshots rejected | 2 |
-| Low-confidence candidates | 20 |
-| Candidates with credits | 22 |
-| Candidates with academic term | 24 |
-| Candidates with course attribute | 24 |
-| Candidates with course system | 24 |
-| Projection warnings | 48 |
+| Projected editable drafts after conservative merging | 58 |
+| Screenshot sources processed | 3 |
+| Headerless screenshots aligned | 2 |
+| Headerless screenshots rejected | 0 |
+| Remaining malformed course-name fragments requiring manual review | 5 |
 
-Only the first screenshot contains the complete table header and is projected.
-The two continuation screenshots are deliberately rejected; accepting fewer
-rows is preferable to allowing an excluded performance column to enter a safe
-course field. OCR remains an editable draft, and every projected candidate was
-verified to retain `needsConfirmation: true`.
+The screenshots overlap and contain 60 distinct actual records. Browser-local
+Tesseract now processes all three images in one ordered batch instead of
+rejecting the two continuation pages. The public lexicon corrected the reported
+`思想章德与的法治` and military-training errors, recovered several long names,
+and normalized numbered courses such as `植物学Ⅱ`. Five OCR fragments remain
+too short or ambiguous to correct safely and stay visible for manual review.
+Conservative exact-field merging can retain overlapping rows when OCR differs
+in another safe field, so the 58 drafts are not claimed to be 58 distinct
+source records. Every projected candidate retains `needsConfirmation: true`,
+and no grade or exam-nature value entered the safe result.
 
 ### Public course spreadsheets
 
@@ -88,12 +101,9 @@ powershell -ExecutionPolicy Bypass -File scripts/verify-privacy-boundary.ps1
 git diff --check
 ```
 
-Results: 196 backend tests and 50 frontend tests passed. TypeScript, Ruff,
-ESLint, the Next.js production build, the privacy-boundary scan, and the diff
-check passed. An earlier high-severity dependency audit passed and reported one
-moderate PostCSS advisory inherited through Next.js. On the final rerun, the
-npm audit endpoint returned HTTP 410 because that endpoint had been retired, so
-the final audit could not be refreshed.
-Browser QA covered the local-import route at 1440 x 1000 and 390 x 844,
-confirmed the multi-file input, found no horizontal overflow, and found no
-application errors or warnings in the page log.
+Current OCR-change verification: 170 frontend tests passed. TypeScript, ESLint,
+the Next.js production build, the privacy-boundary scan, and `git diff --check`
+passed. The real three-image batch was executed through the same Tesseract
+session and safe projection used by the page. Browser QA for the existing
+local-import route continues to cover the multi-file input at desktop and mobile
+sizes; the new upload hint states that the first image needs the complete header.

@@ -1,6 +1,10 @@
 import { describe, expect, test } from "vitest";
 
-import { projectOcrWords, type OcrWordBox } from "./ocr";
+import {
+  projectOcrWordBatch,
+  projectOcrWords,
+  type OcrWordBox,
+} from "./ocr";
 
 
 function word(
@@ -87,7 +91,7 @@ describe("browser-local OCR row projection", () => {
     );
 
     expect(result.candidates[0]).toEqual(
-      expect.objectContaining({ courseName: "普通生态学 I" }),
+      expect.objectContaining({ courseName: "普通生态学 Ⅰ" }),
     );
   });
 
@@ -116,7 +120,7 @@ describe("browser-local OCR row projection", () => {
     expect(result.candidates).toEqual([
       expect.objectContaining({
         source: "COMPLETED",
-        courseName: "普通生态学 I",
+        courseName: "普通生态学 Ⅰ",
         credits: 2,
         academicTerm: "2025-2026-2",
         courseAttribute: "必修",
@@ -233,7 +237,7 @@ describe("browser-local OCR row projection", () => {
     expect(result.candidates[0]).toEqual(
       expect.objectContaining({
         source: "CURRENT_SELECTION",
-        courseName: "植物学 II",
+        courseName: "植物学 Ⅱ",
         credits: 2,
         needsConfirmation: true,
       }),
@@ -350,5 +354,252 @@ describe("browser-local OCR row projection", () => {
     expect(continuation.warnings[0]?.code).toBe("OCR_COURSE_HEADERS_NOT_FOUND");
     expect(JSON.stringify(continuation)).not.toContain("SECRET_TWO");
     expect(JSON.stringify(continuation)).not.toContain("SECRET_THREE");
+  });
+
+  test("reuses a trusted header layout for shifted continuation screenshots", () => {
+    const headed = projectOcrWordBatch(
+      [
+        word("序号", 40, 20),
+        word("课程名称", 180, 20),
+        word("成绩", 340, 20),
+        word("学分", 430, 20),
+        word("学年学期", 560, 20),
+        word("课程属性", 720, 20),
+        word("课程体系", 880, 20),
+        word("考试性质", 1020, 20),
+        word("26", 40, 70),
+        word("体育II", 180, 70),
+        word("SECRET_ONE", 340, 70),
+        word("1", 430, 70),
+        word("2024-2025-2", 560, 70),
+        word("必修", 720, 70),
+        word("军事体育类", 880, 70),
+        word("SECRET_KIND", 1020, 70),
+      ],
+      "COMPLETED",
+      0,
+      0,
+    );
+    const shifted = (centerX: number) => centerX * 1.04 + 86;
+
+    const continuation = projectOcrWordBatch(
+      [
+        word("27", shifted(40), 20),
+        word("线性代数B", shifted(180), 20),
+        word("SECRET_TWO", shifted(340), 20),
+        word("2", shifted(430), 20),
+        word("2024-2025-2", shifted(560), 20),
+        word("必修", shifted(720), 20),
+        word("数学物理化学", shifted(880), 20),
+        word("SECRET_KIND", shifted(1020), 20),
+        word("28", shifted(40), 70),
+        word("畜牧概论", shifted(180), 70),
+        word("SECRET_THREE", shifted(340), 70),
+        word("2", shifted(430), 70),
+        word("2024-2025-2", shifted(560), 70),
+        word("选修", shifted(720), 70),
+        word("科学探索", shifted(880), 70),
+        word("SECRET_KIND", shifted(1020), 70),
+      ],
+      "COMPLETED",
+      1,
+      1,
+      headed.nextLayout,
+    );
+
+    expect(headed.nextLayout).toBeDefined();
+    expect(continuation.result.candidates).toEqual([
+      expect.objectContaining({
+        courseName: "线性代数B",
+        credits: 2,
+        academicTerm: "2024-2025-2",
+        sourceReferences: [{ fileIndex: 1, imageIndex: 1, rowIndex: 1 }],
+      }),
+      expect.objectContaining({
+        courseName: "畜牧概论",
+        credits: 2,
+        academicTerm: "2024-2025-2",
+        sourceReferences: [{ fileIndex: 1, imageIndex: 1, rowIndex: 2 }],
+      }),
+    ]);
+    expect(JSON.stringify(continuation.result)).not.toContain("SECRET_TWO");
+    expect(JSON.stringify(continuation.result)).not.toContain("SECRET_THREE");
+    expect(JSON.stringify(continuation.result)).not.toContain("SECRET_KIND");
+  });
+
+  test("rejects a continuation page without enough consistent row anchors", () => {
+    const headed = projectOcrWordBatch(
+      [
+        word("序号", 40, 20),
+        word("课程名称", 180, 20),
+        word("成绩", 340, 20),
+        word("学分", 430, 20),
+        word("学年学期", 560, 20),
+        word("课程属性", 720, 20),
+        word("课程体系", 880, 20),
+        word("考试性质", 1020, 20),
+      ],
+      "COMPLETED",
+    );
+    const continuation = projectOcrWordBatch(
+      [
+        word("27", 120, 20),
+        word("工程制图", 260, 20),
+        word("SECRET_VALUE", 420, 20),
+        word("2", 510, 20),
+        word("2024-2025-2", 640, 20),
+      ],
+      "COMPLETED",
+      1,
+      1,
+      headed.nextLayout,
+    );
+
+    expect(continuation.result.candidates).toEqual([]);
+    expect(continuation.result.warnings[0]?.code).toBe(
+      "OCR_CONTINUATION_ALIGNMENT_FAILED",
+    );
+    expect(JSON.stringify(continuation.result)).not.toContain("SECRET_VALUE");
+  });
+
+  test("normalizes OCR Roman numerals but preserves legitimate Chinese words", () => {
+    const names = [
+      "体育工",
+      "植物学工",
+      "普通生态学工（个体、种群）",
+      "微积分工 B",
+      "进阶英语读写 工",
+      "实验化 学工",
+      "进阶英语听说开",
+      "体育亚",
+      "实验化学II",
+      "体育 IV",
+      "工程制图",
+      "化工原理",
+      "电工学",
+      "人工智能",
+      "开源软件",
+    ];
+    const words = [
+      word("序号", 40, 20),
+      word("课程名称", 180, 20),
+      word("成绩", 340, 20),
+      word("学分", 430, 20),
+      word("学年学期", 560, 20),
+      word("课程属性", 720, 20),
+      word("课程体系", 880, 20),
+      word("考试性质", 1020, 20),
+    ];
+    names.forEach((name, index) => {
+      const centerY = 70 + index * 50;
+      words.push(
+        word(String(index + 1), 40, centerY),
+        word(name, 180, centerY),
+        word("SECRET_VALUE", 340, centerY),
+        word("2", 430, centerY),
+        word("2024-2025-2", 560, centerY),
+        word("必修", 720, centerY),
+        word("专业基础课", 880, centerY),
+        word("SECRET_KIND", 1020, centerY),
+      );
+    });
+
+    const result = projectOcrWords(words, "COMPLETED");
+
+    expect(result.candidates.map((candidate) => candidate.courseName)).toEqual([
+      "体育Ⅰ",
+      "植物学Ⅰ",
+      "普通生态学Ⅰ（个体、种群）",
+      "微积分Ⅰ B",
+      "进阶英语读写 Ⅰ",
+      "实验化 学Ⅰ",
+      "进阶英语听说Ⅱ",
+      "体育Ⅲ",
+      "实验化学Ⅱ",
+      "体育 Ⅳ",
+      "工程制图",
+      "化工原理",
+      "电工学",
+      "人工智能",
+      "开源软件",
+    ]);
+    expect(result.candidates.every((candidate) => candidate.needsConfirmation)).toBe(true);
+    expect(result.warnings.map((warning) => warning.code)).toContain(
+      "OCR_ROMAN_NUMERAL_UNCERTAIN",
+    );
+  });
+
+  test("corrects common OCR errors with the bundled public course-name lexicon", () => {
+    const names = ["思想章德与的法治", "军事技熊训练"];
+    const words = [
+      word("序号", 40, 20),
+      word("课程名称", 180, 20),
+      word("成绩", 340, 20),
+      word("学分", 430, 20),
+      word("学年学期", 560, 20),
+      word("课程属性", 720, 20),
+      word("课程体系", 880, 20),
+      word("考试性质", 1020, 20),
+    ];
+    names.forEach((name, index) => {
+      const centerY = 70 + index * 50;
+      words.push(
+        word(String(index + 1), 40, centerY),
+        word(name, 180, centerY),
+        word("SECRET_VALUE", 340, centerY),
+        word(index === 0 ? "3" : "2", 430, centerY),
+        word("2024-2025-1", 560, centerY),
+        word("必修", 720, centerY),
+        word(index === 0 ? "思想政治理论必修课" : "军事体育类", 880, centerY),
+        word("SECRET_KIND", 1020, centerY),
+      );
+    });
+
+    const result = projectOcrWords(words, "COMPLETED");
+
+    expect(result.candidates.map((candidate) => candidate.courseName)).toEqual([
+      "思想道德与法治",
+      "军事技能训练",
+    ]);
+    expect(result.warnings.map((warning) => warning.code)).toContain(
+      "OCR_COURSE_NAME_CORRECTED",
+    );
+    expect(JSON.stringify(result)).not.toContain("SECRET_VALUE");
+    expect(JSON.stringify(result)).not.toContain("SECRET_KIND");
+  });
+
+  test("keeps a wrapped long course name in one headed table row", () => {
+    const result = projectOcrWords(
+      [
+        word("序号", 40, 20),
+        word("课程名称", 180, 20),
+        word("成绩", 340, 20),
+        word("学分", 430, 20),
+        word("学年学期", 560, 20),
+        word("课程属性", 720, 20),
+        word("课程体系", 880, 20),
+        word("考试性质", 1020, 20),
+        word("1", 40, 70),
+        word("毛泽东思想和中国特色", 180, 61),
+        word("社会主义理论体系概论", 180, 79),
+        word("SECRET_VALUE", 340, 70),
+        word("3", 430, 70),
+        word("2025-2026-1", 560, 70),
+        word("必修", 720, 70),
+        word("思想政治理论必修课", 880, 70),
+        word("SECRET_KIND", 1020, 70),
+      ],
+      "COMPLETED",
+    );
+
+    expect(result.candidates).toEqual([
+      expect.objectContaining({
+        courseName: "毛泽东思想和中国特色社会主义理论体系概论",
+        credits: 3,
+        academicTerm: "2025-2026-1",
+      }),
+    ]);
+    expect(JSON.stringify(result)).not.toContain("SECRET_VALUE");
+    expect(JSON.stringify(result)).not.toContain("SECRET_KIND");
   });
 });

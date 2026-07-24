@@ -71,4 +71,16 @@ describe("safe local import result merging", () => {
 
     expect(merged.candidates).toHaveLength(2);
   });
+
+  test("deduplicates Unicode, ASCII, and full-width Roman numerals", () => {
+    const merged = mergeLocalImportResults([
+      result("COMPLETED", "植物学Ⅱ", "MEDIUM", 0, 0),
+      result("COMPLETED", "植物学II", "MEDIUM", 1, 1),
+      result("COMPLETED", "植物学ＩＩ", "LOW", 2, 2),
+    ]);
+
+    expect(merged.candidates).toHaveLength(1);
+    expect(merged.candidates[0]?.sourceReferences).toHaveLength(3);
+    expect(merged.candidates[0]?.confidence).toBe("LOW");
+  });
 });
