@@ -462,6 +462,90 @@ describe("browser-local OCR row projection", () => {
     expect(JSON.stringify(continuation.result)).not.toContain("SECRET_VALUE");
   });
 
+  test("requests safe cell recovery for a small gap in trusted row numbers", () => {
+    const headed = projectOcrWordBatch(
+      [
+        word("序号", 40, 20),
+        word("课程名称", 180, 20),
+        word("成绩", 340, 20),
+        word("学分", 430, 20),
+        word("学年学期", 560, 20),
+        word("课程属性", 720, 20),
+        word("课程体系", 880, 20),
+        word("考试性质", 1020, 20),
+      ],
+      "COMPLETED",
+    );
+    const words: OcrWordBox[] = [];
+    [
+      { sequence: "17", name: "国家安全教育", centerY: 70 },
+      { sequence: "20", name: "积极心理学", centerY: 220 },
+      { sequence: "21", name: "进阶英语听说Ⅱ", centerY: 270 },
+    ].forEach(({ sequence, name, centerY }) => {
+      words.push(
+        word(sequence, 40, centerY),
+        word(name, 180, centerY),
+        word("SECRET_VALUE", 340, centerY),
+        word("2", 430, centerY),
+        word("2024-2025-2", 560, centerY),
+        word("必修", 720, centerY),
+        word("学科基础课", 880, centerY),
+        word("SECRET_KIND", 1020, centerY),
+      );
+    });
+
+    const projection = projectOcrWordBatch(
+      words,
+      "COMPLETED",
+      1,
+      1,
+      headed.nextLayout,
+    );
+
+    expect(projection.result.candidates).toHaveLength(3);
+    expect(projection.recoveryRegions).toHaveLength(8);
+    expect(projection.recoveryRegions?.map((region) => region.field)).toEqual([
+      "sequence",
+      "courseName",
+      "credits",
+      "academicTerm",
+      "sequence",
+      "courseName",
+      "credits",
+      "academicTerm",
+    ]);
+    expect(JSON.stringify(projection.result)).not.toContain("SECRET_VALUE");
+    expect(JSON.stringify(projection.result)).not.toContain("SECRET_KIND");
+  });
+
+  test("accepts one stray OCR glyph around a numeric credit value", () => {
+    const result = projectOcrWords(
+      [
+        word("序号", 40, 20),
+        word("课程名称", 180, 20),
+        word("成绩", 340, 20),
+        word("学分", 430, 20),
+        word("学年学期", 560, 20),
+        word("课程属性", 720, 20),
+        word("课程体系", 880, 20),
+        word("考试性质", 1020, 20),
+        word("29", 40, 70),
+        word("有机化学", 180, 70),
+        word("SECRET_VALUE", 340, 70),
+        word("人4", 430, 70),
+        word("2024-2025-2", 560, 70),
+        word("必修", 720, 70),
+        word("数学物理化学", 880, 70),
+        word("SECRET_KIND", 1020, 70),
+      ],
+      "COMPLETED",
+    );
+
+    expect(result.candidates).toEqual([
+      expect.objectContaining({ courseName: "有机化学", credits: 4 }),
+    ]);
+  });
+
   test("normalizes OCR Roman numerals but preserves legitimate Chinese words", () => {
     const names = [
       "体育工",
@@ -512,7 +596,7 @@ describe("browser-local OCR row projection", () => {
       "普通生态学Ⅰ（个体、种群）",
       "微积分Ⅰ B",
       "进阶英语读写 Ⅰ",
-      "实验化 学Ⅰ",
+      "实验化学Ⅰ",
       "进阶英语听说Ⅱ",
       "体育Ⅲ",
       "实验化学Ⅱ",

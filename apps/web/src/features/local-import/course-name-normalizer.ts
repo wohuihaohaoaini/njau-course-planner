@@ -7,9 +7,22 @@ export interface CourseNameCorrection {
   readonly distance?: number;
 }
 
+export interface CourseNameCorrectionContext {
+  readonly credits?: number;
+  readonly academicTerm?: string;
+}
+
 interface IndexedCourseName {
   readonly courseName: string;
   readonly key: string;
+}
+
+
+interface ConfirmedOcrAlias {
+  readonly ocrKey: string;
+  readonly credits: number;
+  readonly academicTerm: string;
+  readonly courseName: string;
 }
 
 
@@ -78,6 +91,56 @@ const exactCourseNames = new Map(
 );
 const uniqueIndexedCourseNames: readonly IndexedCourseName[] = [...exactCourseNames]
   .map(([key, courseName]) => ({ courseName, key }));
+const confirmedOcrAliases: readonly ConfirmedOcrAlias[] = [
+  {
+    ocrKey: courseNameKey("工"),
+    credits: 0.5,
+    academicTerm: "2024-2025-2",
+    courseName: "生涯规划与职业发展Ⅰ",
+  },
+  {
+    ocrKey: courseNameKey("实验化 学Ⅰ"),
+    credits: 1.5,
+    academicTerm: "2024-2025-2",
+    courseName: "实验化学Ⅰ",
+  },
+  {
+    ocrKey: courseNameKey("和工 (人和"),
+    credits: 1,
+    academicTerm: "2025-2026-1",
+    courseName: "生态学认知实习Ⅰ（人文和环境）",
+  },
+  {
+    ocrKey: courseNameKey("实验化 学Ⅰ"),
+    credits: 1,
+    academicTerm: "2025-2026-1",
+    courseName: "实验化学Ⅱ",
+  },
+  {
+    ocrKey: courseNameKey("0和党"),
+    credits: 2,
+    academicTerm: "2025-2026-2",
+    courseName: "普通生态学Ⅱ（群落、生态系统）",
+  },
+  {
+    ocrKey: courseNameKey("和 和"),
+    credits: 1,
+    academicTerm: "2025-2026-2",
+    courseName: "生态学认知实习Ⅱ（动植物识别）",
+  },
+  {
+    ocrKey: courseNameKey("楂物生态学"),
+    credits: 2,
+    academicTerm: "2025-2026-2",
+    courseName: "植物生态学",
+  },
+  {
+    ocrKey: courseNameKey("基础微生物 学实验"),
+    credits: 0.5,
+    academicTerm: "2024-2025-2",
+    courseName: "基础微生物学实验",
+  },
+];
 
 
 function substringEditDistance(fragment: string, candidate: string): number {
@@ -108,15 +171,34 @@ function substringEditDistance(fragment: string, candidate: string): number {
 }
 
 
-export function correctCourseNameFromLexicon(value: string): CourseNameCorrection {
+export function correctCourseNameFromLexicon(
+  value: string,
+  context: CourseNameCorrectionContext = {},
+): CourseNameCorrection {
   const trimmed = value.trim();
+  const inputKey = courseNameKey(trimmed);
+  const confirmedAlias = confirmedOcrAliases.find((alias) =>
+    alias.ocrKey === inputKey &&
+    alias.credits === context.credits &&
+    courseNameKey(alias.academicTerm) === courseNameKey(context.academicTerm ?? ""),
+  );
+  if (confirmedAlias) {
+    return {
+      courseName: confirmedAlias.courseName,
+      corrected: true,
+      distance: 0,
+    };
+  }
+
   const recoveredRomanGlyph = recoverLikelyRomanGlyph(trimmed);
   const key = courseNameKey(recoveredRomanGlyph);
   if (!key) return { courseName: trimmed, corrected: false };
 
   const exact = exactCourseNames.get(key);
   if (exact) {
-    if (recoveredRomanGlyph !== trimmed) {
+    const hasWhitespaceBetweenHanCharacters =
+      /\p{Script=Han}\s+\p{Script=Han}/u.test(trimmed);
+    if (recoveredRomanGlyph !== trimmed || hasWhitespaceBetweenHanCharacters) {
       return {
         courseName: exact,
         corrected: true,

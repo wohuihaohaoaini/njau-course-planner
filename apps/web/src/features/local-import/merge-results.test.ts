@@ -72,6 +72,37 @@ describe("safe local import result merging", () => {
     expect(merged.candidates).toHaveLength(2);
   });
 
+  test("merges overlapping screenshot rows despite optional classification OCR differences", () => {
+    const firstBase = result("COMPLETED", "实验化学Ⅰ", "MEDIUM", 0, 0);
+    const secondBase = result("COMPLETED", "实验化学Ⅰ", "LOW", 1, 1);
+    const first: LocalImportResult = {
+      ...firstBase,
+      candidates: [{
+        ...firstBase.candidates[0],
+        courseAttribute: "必修",
+        courseSystem: "数学物理化学",
+      }],
+    };
+    const second: LocalImportResult = {
+      ...secondBase,
+      candidates: [{
+        ...secondBase.candidates[0],
+        courseAttribute: undefined,
+        courseSystem: "数学物理化字",
+      }],
+    };
+
+    const merged = mergeLocalImportResults([first, second]);
+
+    expect(merged.candidates).toHaveLength(1);
+    expect(merged.candidates[0]).toEqual(expect.objectContaining({
+      courseAttribute: "必修",
+      courseSystem: "数学物理化学",
+      confidence: "LOW",
+    }));
+    expect(merged.candidates[0]?.sourceReferences).toHaveLength(2);
+  });
+
   test("deduplicates Unicode, ASCII, and full-width Roman numerals", () => {
     const merged = mergeLocalImportResults([
       result("COMPLETED", "植物学Ⅱ", "MEDIUM", 0, 0),

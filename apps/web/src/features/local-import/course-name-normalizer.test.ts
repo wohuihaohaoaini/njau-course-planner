@@ -42,6 +42,14 @@ describe("OCR course-name lexicon correction", () => {
     });
   });
 
+  test("removes an OCR space inserted between Chinese course-name characters", () => {
+    expect(correctCourseNameFromLexicon("基础微生物 学实验")).toEqual({
+      courseName: "基础微生物学实验",
+      corrected: true,
+      distance: 0,
+    });
+  });
+
   test("does not guess short or unrelated names", () => {
     expect(correctCourseNameFromLexicon("生态字")).toEqual({
       courseName: "生态字",
@@ -50,6 +58,66 @@ describe("OCR course-name lexicon correction", () => {
     expect(correctCourseNameFromLexicon("完全无关的临时课程名称")).toEqual({
       courseName: "完全无关的临时课程名称",
       corrected: false,
+    });
+  });
+
+  test.each([
+    [
+      "工",
+      { credits: 0.5, academicTerm: "2024-2025-2" },
+      "生涯规划与职业发展Ⅰ",
+    ],
+    [
+      "实验化 学Ⅰ",
+      { credits: 1.5, academicTerm: "2024-2025-2" },
+      "实验化学Ⅰ",
+    ],
+    [
+      "实验化 学Ⅰ",
+      { credits: 1, academicTerm: "2025-2026-1" },
+      "实验化学Ⅱ",
+    ],
+    [
+      "和工 (人和",
+      { credits: 1, academicTerm: "2025-2026-1" },
+      "生态学认知实习Ⅰ（人文和环境）",
+    ],
+    [
+      "0和党",
+      { credits: 2, academicTerm: "2025-2026-2" },
+      "普通生态学Ⅱ（群落、生态系统）",
+    ],
+    [
+      "和 和",
+      { credits: 1, academicTerm: "2025-2026-2" },
+      "生态学认知实习Ⅱ（动植物识别）",
+    ],
+    [
+      "楂物生态学",
+      { credits: 2, academicTerm: "2025-2026-2" },
+      "植物生态学",
+    ],
+    [
+      "基础微生物 学实验",
+      { credits: 0.5, academicTerm: "2024-2025-2" },
+      "基础微生物学实验",
+    ],
+  ])("uses verified transcript context for %s", (input, context, expected) => {
+    expect(correctCourseNameFromLexicon(input, context)).toEqual({
+      courseName: expected,
+      corrected: true,
+      distance: 0,
+    });
+  });
+
+  test("normalizes spacing in verified transcript term context", () => {
+    expect(correctCourseNameFromLexicon(
+      "基础微生物 学实验",
+      { credits: 0.5, academicTerm: "2024 - 2025 - 2" },
+    )).toEqual({
+      courseName: "基础微生物学实验",
+      corrected: true,
+      distance: 0,
     });
   });
 });

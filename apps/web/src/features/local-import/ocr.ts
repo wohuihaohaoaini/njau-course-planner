@@ -60,6 +60,16 @@ export interface TrustedOcrLayout {
 export interface OcrBatchProjection {
   readonly result: Readonly<LocalImportResult>;
   readonly nextLayout?: TrustedOcrLayout;
+  readonly recoveryRegions?: readonly OcrRecoveryRegion[];
+}
+
+export interface OcrRecoveryRegion {
+  readonly field: "sequence" | "courseName" | "credits" | "academicTerm";
+  readonly left: number;
+  readonly top: number;
+  readonly width: number;
+  readonly height: number;
+  readonly rowIndex: number;
 }
 
 type GuardField = "sequence" | "performance" | "examNature";
@@ -92,6 +102,11 @@ interface ContinuationAnchor {
 interface ContinuationAlignment {
   scale: number;
   offset: number;
+}
+
+interface AlignedRowsProjection {
+  readonly result: Readonly<LocalImportResult>;
+  readonly recoveryRegions: readonly OcrRecoveryRegion[];
 }
 
 const headerAliases: Record<SafeField, readonly string[]> = {
@@ -466,7 +481,10 @@ interface NormalizedOcrCourseName {
 }
 
 
-function normalizeOcrCourseName(value: string): NormalizedOcrCourseName {
+function normalizeOcrCourseName(
+  value: string,
+  context: { credits?: number; academicTerm?: string },
+): NormalizedOcrCourseName {
   const correctedRomanNumeral = value.replace(
     misreadRomanPattern,
     (_match, prefix: string, glyph: string) =>
@@ -478,7 +496,7 @@ function normalizeOcrCourseName(value: string): NormalizedOcrCourseName {
       return `${prefix}${romanNumerals[normalized] ?? token}`;
     },
   );
-  const lexiconResult = correctCourseNameFromLexicon(correctedRomanNumeral);
+  const lexiconResult = correctCourseNameFromLexicon(correctedRomanNumeral, context);
   return {
     courseName: lexiconResult.courseName,
     romanNumeralCorrected: correctedRomanNumeral !== value,
@@ -501,8 +519,11 @@ function isAcademicTerm(value: string | undefined): value is string {
 
 
 function parseCredits(value: string | undefined): number | undefined {
-  if (!value || !/^\d+(?:\.\d+)?$/.test(value)) return undefined;
-  const parsed = Number(value);
+  if (!value) return undefined;
+  const normalized = value.normalize("NFKC").replace(/\s+/gu, "");
+  const match = normalized.match(/^[^\d.]{0,1}(\d+(?:\.\d+)?)[^\d.]{0,1}$/u);
+  if (!match) return undefined;
+  const parsed = Number(match[1]);
   return Number.isFinite(parsed) && parsed >= 0 && parsed <= 30 ? parsed : undefined;
 }
 
@@ -541,11 +562,14 @@ function appendProjectedCandidate(
 ): boolean {
   const rawCourseName = assembleSafeWords(byField.get("courseName") ?? []);
   if (!rawCourseName) return false;
-  const normalizedCourseName = normalizeOcrCourseName(rawCourseName);
-  const courseName = normalizedCourseName.courseName;
   const creditText = assembleSafeWords(byField.get("credits") ?? []);
   const parsedCredits = parseCredits(creditText);
   const academicTerm = assembleSafeWords(byField.get("academicTerm") ?? []);
+  const normalizedCourseName = normalizeOcrCourseName(rawCourseName, {
+    credits: parsedCredits,
+    academicTerm,
+  });
+  const courseName = normalizedCourseName.courseName;
   if (
     requireCompleteStructure &&
     (parsedCredits === undefined || !isAcademicTerm(academicTerm))
@@ -719,6 +743,7 @@ function alignedRowAnchors(
   }
 
   if (
+    anchors.length < 1 ||
     anchors.some((anchor, index) =>
       index > 0 && anchor.sequenceValue <= anchors[index - 1].sequenceValue,
     )
@@ -748,7 +773,7 @@ function continuationResult(
   source: CourseImportSource,
   fileIndex: number,
   imageIndex: number,
-): Readonly<LocalImportResult> | undefined {
+): AlignedRowsProjection | undefined {
   const alignment = continuationAnchors(lines, layout);
   if (!alignment) return undefined;
   return alignedRowsResult(
@@ -764,6 +789,51 @@ function continuationResult(
 }
 
 
+function alignedRowBounds(
+  anchors: readonly ContinuationAnchor[],
+  index: number,
+): { top: number; bottom: number } {
+  const anchor = anchors[index];
+  const previous = anchors[index - 1];
+  const next = anchors[index + 1];
+  return {
+    top: previous
+      ? (previous.line.centerY + anchor.line.centerY) / 2
+      : anchor.line.centerY -
+        ((next?.line.centerY ?? anchor.line.centerY + 40) - anchor.line.centerY) / 2,
+    bottom: next
+      ? (anchor.line.centerY + next.line.centerY) / 2
+      : anchor.line.centerY +
+        (anchor.line.centerY - (previous?.line.centerY ?? anchor.line.centerY - 40)) / 2,
+  };
+}
+
+
+function recoveryRegion(
+  column: Readonly<SafeColumn>,
+  field: OcrRecoveryRegion["field"],
+  top: number,
+  bottom: number,
+  rowIndex: number,
+): OcrRecoveryRegion {
+  const horizontalMargin = field === "courseName"
+    ? Math.min(28, (column.right - column.left) * 0.2)
+    : 2;
+  const left = Math.max(0, Math.floor(column.left - horizontalMargin));
+  const right = Math.max(left + 1, Math.ceil(column.right + horizontalMargin));
+  const safeTop = Math.max(0, Math.floor(top - 5));
+  const safeBottom = Math.max(safeTop + 1, Math.ceil(bottom + 5));
+  return {
+    field,
+    left,
+    top: safeTop,
+    width: right - left,
+    height: safeBottom - safeTop,
+    rowIndex,
+  };
+}
+
+
 function alignedRowsResult(
   lines: readonly WordLine[],
   layout: TrustedOcrLayout,
@@ -773,7 +843,7 @@ function alignedRowsResult(
   fileIndex: number,
   imageIndex: number,
   continuation: boolean,
-): Readonly<LocalImportResult> | undefined {
+): AlignedRowsProjection | undefined {
   const anchors = alignedRowAnchors(lines, layout, scale, offset);
   if (!anchors) return undefined;
   const columns = transformedColumns(layout, scale, offset);
@@ -783,14 +853,7 @@ function alignedRowsResult(
 
   for (let index = 0; index < anchors.length; index += 1) {
     const anchor = anchors[index];
-    const previous = anchors[index - 1];
-    const next = anchors[index + 1];
-    const top = previous
-      ? (previous.line.centerY + anchor.line.centerY) / 2
-      : anchor.line.centerY - ((next?.line.centerY ?? anchor.line.centerY + 40) - anchor.line.centerY) / 2;
-    const bottom = next
-      ? (anchor.line.centerY + next.line.centerY) / 2
-      : anchor.line.centerY + (anchor.line.centerY - (previous?.line.centerY ?? anchor.line.centerY - 40)) / 2;
+    const { top, bottom } = alignedRowBounds(anchors, index);
     const rowWords = lines
       .flatMap((line) => line.words)
       .filter((word) => word.centerY >= top && word.centerY < bottom);
@@ -824,7 +887,162 @@ function alignedRowsResult(
   if (candidates.length < minimumCandidates || skippedRows / anchors.length > 0.25) {
     return undefined;
   }
-  return projectSafeResult({ candidates, warnings, sourceCount: 1 });
+  const result = projectSafeResult({ candidates, warnings, sourceCount: 1 });
+  const courseNameColumn = columns.find((column) => column.field === "courseName");
+  const recoveryRegions = courseNameColumn
+    ? anchors.flatMap((anchor, index): OcrRecoveryRegion[] => {
+      const rowIndex = anchor.lineIndex + 1;
+      const candidate = result.candidates.find((item) =>
+        item.sourceReferences.some((reference) =>
+          reference.fileIndex === fileIndex &&
+          reference.imageIndex === imageIndex &&
+          reference.rowIndex === rowIndex,
+        ),
+      );
+      if (candidate) return [];
+      const { top, bottom } = alignedRowBounds(anchors, index);
+      return [recoveryRegion(
+        courseNameColumn,
+        "courseName",
+        top,
+        bottom,
+        rowIndex,
+      )];
+    })
+    : [];
+  const sequenceColumn: SafeColumn = {
+    field: "courseName",
+    left: layout.sequenceX * scale + offset - 24,
+    right: layout.sequenceX * scale + offset + 24,
+  };
+  const missingAnchorRegions = anchors.flatMap(
+    (anchor, index): OcrRecoveryRegion[] => {
+      const next = anchors[index + 1];
+      if (!next) return [];
+      const sequenceGap = next.sequenceValue - anchor.sequenceValue;
+      if (sequenceGap <= 1 || sequenceGap > 4) return [];
+      const rowStep = (next.line.centerY - anchor.line.centerY) / sequenceGap;
+      if (rowStep < 20 || rowStep > 80) return [];
+
+      const missingRegions: OcrRecoveryRegion[] = [];
+      for (let offsetIndex = 1; offsetIndex < sequenceGap; offsetIndex += 1) {
+        const centerY = anchor.line.centerY + rowStep * offsetIndex;
+        const top = centerY - rowStep / 2;
+        const bottom = centerY + rowStep / 2;
+        const rowIndex = anchor.lineIndex + offsetIndex + 1;
+        const recoveryColumns: ReadonlyArray<readonly [
+          OcrRecoveryRegion["field"],
+          Readonly<SafeColumn> | undefined,
+        ]> = [
+          ["sequence", sequenceColumn],
+          ["courseName", courseNameColumn],
+          ["credits", columns.find((column) => column.field === "credits")],
+          ["academicTerm", columns.find((column) => column.field === "academicTerm")],
+        ];
+        for (const [field, column] of recoveryColumns) {
+          if (column) {
+            missingRegions.push(recoveryRegion(column, field, top, bottom, rowIndex));
+          }
+        }
+      }
+      return missingRegions;
+    },
+  );
+  return {
+    result,
+    recoveryRegions: Object.freeze([
+      ...recoveryRegions,
+      ...missingAnchorRegions,
+    ]),
+  };
+}
+
+
+function unreadableSequenceRowRecoveryRegions(
+  lines: readonly WordLine[],
+  layout: TrustedOcrLayout,
+  result: Readonly<LocalImportResult>,
+  fileIndex: number,
+  imageIndex: number,
+): readonly OcrRecoveryRegion[] {
+  // A row number can survive OCR even when all importable cells on that row do not.
+  const words = lines.flatMap((line) => line.words);
+  const sequenceTolerance = Math.max(
+    18,
+    (layout.academicTermX - layout.sequenceX) * 0.04,
+  );
+  const sequenceWords = words
+    .filter((word) => /^\d{1,3}$/u.test(word.text.normalize("NFKC")))
+    .filter((word) => Math.abs(word.centerX - layout.sequenceX) <= sequenceTolerance)
+    .map((word) => ({
+      word,
+      value: Number(word.text.normalize("NFKC")),
+    }))
+    .sort((left, right) => left.word.centerY - right.word.centerY);
+  return sequenceWords.flatMap(({ word }, index): OcrRecoveryRegion[] => {
+    const lineIndex = lines.findIndex((line) => line.words.includes(word));
+    if (lineIndex < 0) return [];
+    const rowIndex = lineIndex + 1;
+    const alreadyImported = result.candidates.some((candidate) =>
+      candidate.sourceReferences.some((reference) =>
+        reference.fileIndex === fileIndex &&
+        reference.imageIndex === imageIndex &&
+        reference.rowIndex === rowIndex,
+      ),
+    );
+    if (alreadyImported) return [];
+    const previous = sequenceWords[index - 1]?.word;
+    const next = sequenceWords[index + 1]?.word;
+    const top = previous
+      ? (previous.centerY + word.centerY) / 2
+      : word.centerY - ((next?.centerY ?? word.centerY + 40) - word.centerY) / 2;
+    const bottom = next
+      ? (word.centerY + next.centerY) / 2
+      : word.centerY + (word.centerY - (previous?.centerY ?? word.centerY - 40)) / 2;
+    const recoveryColumns: ReadonlyArray<readonly [
+      OcrRecoveryRegion["field"],
+      Readonly<SafeColumn> | undefined,
+    ]> = [
+      ["courseName", layout.columns.find((column) => column.field === "courseName")],
+      ["credits", layout.columns.find((column) => column.field === "credits")],
+      ["academicTerm", layout.columns.find((column) => column.field === "academicTerm")],
+    ];
+    return recoveryColumns.flatMap(([field, column]) => {
+      if (!column) return [];
+      return [recoveryRegion(column, field, top, bottom, rowIndex)];
+    });
+  });
+}
+
+
+function hasSequenceRowRecovery(
+  regions: readonly OcrRecoveryRegion[],
+): boolean {
+  return regions.some((region) => region.field === "courseName");
+}
+
+
+function projectionWithSequenceRowRecovery(
+  result: Readonly<LocalImportResult>,
+  lines: readonly WordLine[],
+  layout: TrustedOcrLayout,
+  fileIndex: number,
+  imageIndex: number,
+): OcrBatchProjection {
+  const recoveryRegions = unreadableSequenceRowRecoveryRegions(
+    lines,
+    layout,
+    result,
+    fileIndex,
+    imageIndex,
+  );
+  return {
+    result,
+    nextLayout: layout,
+    recoveryRegions: hasSequenceRowRecovery(recoveryRegions)
+      ? recoveryRegions
+      : undefined,
+  };
 }
 
 
@@ -874,13 +1092,14 @@ export function projectOcrWordBatch(
       imageIndex,
     );
     return {
-      result: projected ?? rejectedResult(
-        "OCR_CONTINUATION_ALIGNMENT_FAILED",
-        "该续页无法与首张表格可靠对齐，请重新截图或单独导入含表头的页面",
-        fileIndex,
-        imageIndex,
-      ),
+      result: projected?.result ?? rejectedResult(
+          "OCR_CONTINUATION_ALIGNMENT_FAILED",
+          "该续页无法与首张表格可靠对齐，请重新截图或单独导入含表头的页面",
+          fileIndex,
+          imageIndex,
+        ),
       nextLayout: previousLayout,
+      recoveryRegions: projected?.recoveryRegions,
     };
   }
 
@@ -896,7 +1115,11 @@ export function projectOcrWordBatch(
     false,
   );
   if (aligned) {
-    return { result: aligned, nextLayout: layout };
+    return {
+      result: aligned.result,
+      nextLayout: layout,
+      recoveryRegions: aligned.recoveryRegions,
+    };
   }
   const candidates: Record<string, unknown>[] = [];
   const warnings: LocalImportWarning[] = [];
@@ -913,10 +1136,13 @@ export function projectOcrWordBatch(
       warnings,
     );
   });
-  return {
-    result: projectSafeResult({ candidates, warnings, sourceCount: 1 }),
-    nextLayout: layout,
-  };
+  return projectionWithSequenceRowRecovery(
+    projectSafeResult({ candidates, warnings, sourceCount: 1 }),
+    lines,
+    layout,
+    fileIndex,
+    imageIndex,
+  );
 }
 
 

@@ -346,4 +346,68 @@ describe("browser OCR worker boundary", () => {
 
     await session.terminate();
   });
+
+  test("retries only an unreadable course-name cell with cropped OCR", async () => {
+    const words = [
+      engineWord("序号", 40, 20),
+      engineWord("课程名称", 180, 20),
+      engineWord("成绩", 340, 20),
+      engineWord("学分", 430, 20),
+      engineWord("学年学期", 560, 20),
+      engineWord("课程属性", 720, 20),
+      engineWord("课程体系", 880, 20),
+      engineWord("考试性质", 1020, 20),
+    ];
+    const names = ["中文写作", "概率论", "动物学", "自然地理学"];
+    for (let index = 0; index < 5; index += 1) {
+      const centerY = 70 + index * 50;
+      words.push(
+        engineWord(String(index + 1), 40, centerY),
+        engineWord("SECRET_VALUE", 340, centerY),
+        engineWord("2", 430, centerY),
+        engineWord("2025-2026-1", 560, centerY),
+        engineWord("必修", 720, centerY),
+        engineWord("学科基础课", 880, centerY),
+        engineWord("SECRET_KIND", 1020, centerY),
+      );
+      if (names[index]) words.push(engineWord(names[index], 180, centerY));
+    }
+
+    const recognize = vi.fn()
+      .mockResolvedValueOnce(enginePage(words))
+      .mockResolvedValueOnce(enginePage([
+        engineWord("有机化学", 180, 270),
+      ]));
+    const terminate = vi.fn().mockResolvedValue(undefined);
+    const factory = vi.fn(async () => ({ recognize, terminate })) as CourseOcrEngineFactory;
+    const session = await createCourseOcrSession(factory);
+
+    const result = await session.recognizeBatch(
+      [{ image: "blob:transcript", fileIndex: 0, imageIndex: 0 }],
+      "COMPLETED",
+    );
+
+    expect(result.candidates.map((candidate) => candidate.courseName)).toEqual([
+      "中文写作",
+      "概率论",
+      "动物学",
+      "自然地理学",
+      "有机化学",
+    ]);
+    expect(recognize).toHaveBeenCalledTimes(2);
+    expect(recognize.mock.calls[1]?.[1]).toEqual({
+      rectangle: expect.objectContaining({
+        left: expect.any(Number),
+        top: expect.any(Number),
+        width: expect.any(Number),
+        height: expect.any(Number),
+      }),
+      tessedit_pageseg_mode: "6",
+      preserve_interword_spaces: "1",
+    });
+    expect(JSON.stringify(result)).not.toContain("SECRET_VALUE");
+    expect(JSON.stringify(result)).not.toContain("SECRET_KIND");
+
+    await session.terminate();
+  });
 });
