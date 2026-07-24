@@ -97,12 +97,12 @@ function OfferingRow({ offering }: { offering: OfferingCatalogResponse["offering
     : campusLabels[offering.campus] ?? displayValue(offering.campus);
 
   return (
-    <article className="grid gap-3 border-b border-[#e1e0db] py-4 last:border-b-0 sm:grid-cols-[minmax(12rem,1.1fr)_minmax(0,2fr)] sm:gap-6" data-testid="offering-row">
+    <article className="grid gap-3 border-b border-[#393833] py-4 last:border-b-0 sm:grid-cols-[minmax(12rem,1.1fr)_minmax(0,2fr)] sm:gap-6" data-testid="offering-row">
       <div className="min-w-0">
-        <h4 className="break-words text-sm font-medium text-[#30312d]">{offering.course_name}</h4>
-        <p className="mt-1 break-words text-xs text-[#74756f]">课程代码：{displayValue(offering.course_code)}</p>
+        <h4 className="break-words text-sm font-medium text-[#f1f0eb]">{offering.course_name}</h4>
+        <p className="workspace-muted-text mt-1 break-words text-xs">课程代码：{displayValue(offering.course_code)}</p>
       </div>
-      <div className="grid min-w-0 grid-cols-2 gap-x-4 gap-y-2 text-xs leading-5 text-[#62635d] sm:grid-cols-3">
+      <div className="workspace-secondary-text grid min-w-0 grid-cols-2 gap-x-4 gap-y-2 text-xs leading-5 sm:grid-cols-3">
         <span>学分：{displayValue(offering.credits)}</span>
         <span>教师：{displayValue(offering.teacher)}</span>
         <span>课序号：{displayValue(offering.section_number)}</span>
@@ -112,7 +112,7 @@ function OfferingRow({ offering }: { offering: OfferingCatalogResponse["offering
         <span>来源版本：{displayValue(offering.source_version)}</span>
       </div>
       {campusIsUnspecified && (
-        <p className="text-xs leading-5 text-[#765522] sm:col-span-2">校区未标注，请在选课系统确认</p>
+        <p className="text-xs leading-5 text-[#e1c990] sm:col-span-2">校区未标注，请在选课系统确认</p>
       )}
     </article>
   );
@@ -132,25 +132,25 @@ export function OfferingSuggestions({ response, result, titleRef }: Props) {
 
   if (response.status === "UNAVAILABLE") {
     return (
-      <section className="w-full border-y border-[#d8d6cf] py-7 text-[#242421]" aria-labelledby="offering-suggestions-title">
-        <h2 ref={titleRef} id="offering-suggestions-title" className="text-sm font-semibold text-[#343530]" tabIndex={-1}>本学期开课建议</h2>
-        <p className="mt-3 text-sm leading-6 text-[#676862]">当前学期暂无已导入课程表</p>
+      <section className="w-full border-y border-[#393833] py-7 text-[#f1f0eb]" aria-labelledby="offering-suggestions-title">
+        <h2 ref={titleRef} id="offering-suggestions-title" className="text-sm font-semibold" tabIndex={-1}>本学期开课建议</h2>
+        <p className="workspace-secondary-text mt-3 text-sm leading-6">当前学期暂无已导入课程表</p>
       </section>
     );
   }
 
   return (
-    <section className="w-full border-y border-[#d8d6cf] py-7 text-[#242421]" aria-labelledby="offering-suggestions-title">
+    <section className="w-full border-y border-[#393833] py-7 text-[#f1f0eb]" aria-labelledby="offering-suggestions-title">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 ref={titleRef} id="offering-suggestions-title" className="text-sm font-semibold text-[#343530]" tabIndex={-1}>本学期开课建议</h2>
-          <p className="mt-2 text-sm leading-6 text-[#676862]">仅展示仍需完成的公开课程方向；请以选课系统和院系通知为准。</p>
+          <h2 ref={titleRef} id="offering-suggestions-title" className="text-sm font-semibold" tabIndex={-1}>本学期开课建议</h2>
+          <p className="workspace-secondary-text mt-2 text-sm leading-6">仅展示仍需完成的公开课程方向；请以选课系统和院系通知为准。</p>
         </div>
         <label className="relative block w-full sm:w-64">
-          <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#74756f]" />
+          <Search aria-hidden="true" className="workspace-muted-text pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" />
           <span className="sr-only">搜索课程建议</span>
           <input
-            className="h-9 w-full rounded-md border border-[#c9c9c4] bg-white py-2 pl-9 pr-3 text-sm text-[#353630] outline-none placeholder:text-[#888982] focus:border-[#4b7668] focus:ring-2 focus:ring-[#b9cdbc]"
+            className="workspace-input h-9 w-full py-2 pl-9 pr-3 text-sm outline-none placeholder:text-[#79776f]"
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -159,7 +159,7 @@ export function OfferingSuggestions({ response, result, titleRef }: Props) {
         </label>
       </div>
 
-      <div className="mt-6 divide-y divide-[#d8d6cf] border-y border-[#d8d6cf]">
+      <div className="mt-6 divide-y divide-[#393833] border-y border-[#393833]">
         {activeGroups.map((group) => {
           const matching = response.offerings.filter((offering) => (
             offering.profile === group.profile
@@ -173,17 +173,17 @@ export function OfferingSuggestions({ response, result, titleRef }: Props) {
           return (
             <section key={group.profile} className="py-5" aria-label={`${group.title}课程建议`}>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
-                <h3 id={`${group.profile}-title`} className="text-sm font-medium text-[#30312d]">{group.title}</h3>
-                <p className="text-xs leading-5 text-[#765522]">{group.risk}</p>
+                <h3 id={`${group.profile}-title`} className="text-sm font-medium text-[#f1f0eb]">{group.title}</h3>
+                <p className="text-xs leading-5 text-[#e1c990]">{group.risk}</p>
               </div>
               {matching.length === 0 ? (
-                <p className="mt-4 text-sm leading-6 text-[#74756f]">当前没有符合条件的开课课程</p>
+                <p className="workspace-muted-text mt-4 text-sm leading-6">当前没有符合条件的开课课程</p>
               ) : (
                 <div className="mt-3">
                   {visible.map((offering) => <OfferingRow key={offeringKey(offering)} offering={offering} />)}
                   {!isExpanded && matching.length > INITIAL_ROWS && (
                     <button
-                      className="mt-4 h-9 rounded-md border border-[#c9c9c4] bg-white px-3 text-sm font-medium text-[#3d3e39] hover:bg-[#f2f2ef] focus:outline-none focus:ring-2 focus:ring-[#b9cdbc]"
+                      className="workspace-secondary-action mt-4 h-9 px-3 text-sm font-medium hover:bg-[#222220] focus:outline-none"
                       type="button"
                       onClick={() => setExpandedProfiles((current) => new Set(current).add(group.profile))}
                     >

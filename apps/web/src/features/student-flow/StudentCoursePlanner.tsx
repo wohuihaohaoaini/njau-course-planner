@@ -62,7 +62,7 @@ function keepConfirmedCourse(candidate: Readonly<ImportedCourseCandidate>): Read
 
 function FlowFrame({ children }: { children: React.ReactNode }) {
   return (
-    <main className="min-h-screen bg-[#f7f6f1] text-[#242421]">
+    <main className="workspace-app min-h-screen">
       <div className="mx-auto w-full max-w-[1180px] px-5 py-8 sm:px-8 sm:py-12">{children}</div>
     </main>
   );
@@ -76,15 +76,15 @@ function focusElement(target: HTMLElement | null) {
 
 function ResultInvariantFallback({ onRestart }: { onRestart: () => void }) {
   return (
-    <section aria-labelledby="result-invariant-title" className="border-y border-[#d8d6cf] py-8">
-      <h1 id="result-invariant-title" className="editorial-heading text-3xl font-normal text-[#20201d] sm:text-4xl">
+    <section aria-labelledby="result-invariant-title" className="workspace-divider border-y py-8">
+      <h1 id="result-invariant-title" className="editorial-heading text-3xl font-normal text-[#f1f0eb] sm:text-4xl">
         结果暂不可显示
       </h1>
-      <p className="mt-4 text-sm text-[#843f34]" role="alert">
+      <p className="mt-4 text-sm text-[#f0a497]" role="alert">
         结果与当前培养方案不一致，请重新开始课程规划检查。
       </p>
       <button
-        className="mt-5 flex h-9 items-center gap-1.5 rounded-md border border-[#c9c9c4] bg-white px-3 text-sm text-[#3d3e39] hover:bg-[#f2f2ef]"
+        className="workspace-secondary-action mt-5 flex h-9 items-center gap-1.5 px-3 text-sm hover:bg-[#222220]"
         type="button"
         onClick={onRestart}
       >
@@ -302,7 +302,7 @@ export function StudentCoursePlanner({
     && result.program_version_id === profile.programVersionId;
 
   return (
-    <div ref={rootRef} id="student-course-planner" className="min-h-screen bg-[#f7f6f1]">
+    <div ref={rootRef} id="student-course-planner" className="workspace-app min-h-screen">
       <PlannerNavigation step={step} />
       {step === "SETUP" ? (
         <StudentSetupPanel
@@ -327,16 +327,16 @@ export function StudentCoursePlanner({
       {step === "REVIEW" ? (
         <FlowFrame>
           {analysisError ? (
-            <aside ref={analysisAlertRef} className="mb-6 border-y border-[#dfc8c2] bg-[#fff7f5] px-3 py-3 text-sm text-[#843f34]" role="alert">
+            <aside ref={analysisAlertRef} className="mb-6 border-y border-[#6b3d37] bg-[#2a1d1b] px-3 py-3 text-sm text-[#f0a497]" role="alert">
               <p>{analysisError.message}</p>
               {analysisError.kind === "MAPPING" ? <p className="mt-2">可返回导入步骤修改课程信息后再分析。</p> : null}
               <div className="mt-3 flex flex-wrap gap-3">
-                <button className="flex h-8 items-center gap-1.5 rounded-md border border-[#d9aaa0] bg-white px-2.5 text-sm hover:bg-[#fceae6]" type="button" onClick={() => setStep("IMPORT")}>
+                <button className="flex h-8 items-center gap-1.5 rounded-md border border-[#6b3d37] bg-[#1c1c1a] px-2.5 text-sm hover:bg-[#3a2421]" type="button" onClick={() => setStep("IMPORT")}>
                   <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
                   返回导入修改课程信息
                 </button>
                 {analysisError.kind === "API" ? (
-                  <button className="flex h-8 items-center gap-1.5 rounded-md border border-[#d9aaa0] bg-white px-2.5 text-sm hover:bg-[#fceae6]" type="button" onClick={() => runAnalysis(reviewedCourses)}>
+                  <button className="flex h-8 items-center gap-1.5 rounded-md border border-[#6b3d37] bg-[#1c1c1a] px-2.5 text-sm hover:bg-[#3a2421]" type="button" onClick={() => runAnalysis(reviewedCourses)}>
                     <RotateCw aria-hidden="true" className="h-3.5 w-3.5" />
                     重试分析
                   </button>
@@ -349,9 +349,9 @@ export function StudentCoursePlanner({
       ) : null}
       {step === "ANALYZING" ? (
         <FlowFrame>
-          <section aria-labelledby="analysis-pending-title" className="border-y border-[#d8d6cf] py-8">
-            <p id="analysis-pending-title" className="text-sm text-[#4e6159]" role="status">正在进行课程规划检查</p>
-            <button className="mt-4 flex h-9 items-center gap-1.5 rounded-md border border-[#c9c9c4] bg-white px-3 text-sm text-[#3d3e39] hover:bg-[#f2f2ef]" type="button" onClick={restart}>
+          <section aria-labelledby="analysis-pending-title" className="workspace-divider border-y py-8">
+            <p id="analysis-pending-title" className="workspace-secondary-text text-sm" role="status">正在进行课程规划检查</p>
+            <button className="workspace-secondary-action mt-4 flex h-9 items-center gap-1.5 px-3 text-sm hover:bg-[#222220]" type="button" onClick={restart}>
               <ArrowLeft aria-hidden="true" className="h-4 w-4" />
               重新开始
             </button>

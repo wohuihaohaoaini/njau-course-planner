@@ -203,29 +203,29 @@ export function LocalCourseImportPanel({
     : "添加成绩截图";
 
   return (
-    <Wrapper className={embedded ? "text-[#242421]" : "min-h-screen bg-[#f5f6f7] text-[#242421]"}>
-      <div className="border-b border-[#deded9] bg-white">
-        <div className="mx-auto flex min-h-12 max-w-[1180px] items-center gap-2 px-5 py-2 text-sm text-[#4b625b] sm:px-8">
+    <Wrapper className={embedded ? "text-[#f1f0eb]" : "workspace-app min-h-screen"}>
+      <div className="workspace-raised workspace-divider border-b">
+        <div className="workspace-secondary-text mx-auto flex min-h-12 max-w-[1180px] items-center gap-2 px-5 py-2 text-sm sm:px-8">
           <ShieldCheck aria-hidden="true" className="h-4 w-4 shrink-0" />
           <span>仅在当前浏览器标签页处理，不保存个人文件，不读取或分析成绩</span>
         </div>
       </div>
 
       <div className="mx-auto w-full max-w-[1180px] px-5 py-8 sm:px-8 sm:py-12">
-        <header className="flex flex-col gap-6 border-b border-[#d8d8d4] pb-7 lg:flex-row lg:items-end lg:justify-between">
+        <header className="workspace-divider flex flex-col gap-6 border-b pb-7 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             {onBack ? (
               <button
                 type="button"
-                className="mb-4 flex h-8 items-center gap-1.5 rounded-md px-2 text-sm text-[#315f52] hover:bg-[#e8eeeb]"
+                className="mb-4 flex h-8 items-center gap-1.5 rounded-md px-2 text-sm text-[#a09e97] hover:bg-[#222220] hover:text-[#f1f0eb]"
                 onClick={() => void goBack()}
               >
                 <ChevronLeft aria-hidden="true" className="h-4 w-4" />
                 返回上一步
               </button>
             ) : null}
-            <p className="mb-2 text-xs font-semibold uppercase text-[#58736a]">个人课程记录</p>
-            <h1 className="editorial-heading text-3xl font-normal text-[#20201d] sm:text-4xl">
+            <p className="workspace-muted-text mb-2 text-xs font-semibold uppercase">个人课程记录</p>
+            <h1 className="editorial-heading text-3xl font-normal text-[#f1f0eb] sm:text-4xl">
               导入并确认课程
             </h1>
           </div>
@@ -234,7 +234,7 @@ export function LocalCourseImportPanel({
             {importing ? (
               <button
                 type="button"
-                className="flex h-9 items-center justify-center gap-2 rounded-md border border-[#c9c9c4] bg-white px-3 text-sm text-[#4d4e49] hover:bg-[#f2f2ef]"
+                className="workspace-secondary-action flex h-9 items-center justify-center gap-2 px-3 text-sm hover:bg-[#222220]"
                 onClick={cancelImport}
               >
                 <X aria-hidden="true" className="h-4 w-4" />
@@ -242,7 +242,7 @@ export function LocalCourseImportPanel({
               </button>
             ) : (
               <label
-                className="flex h-9 cursor-pointer items-center justify-center gap-2 rounded-md bg-[#28584b] px-4 text-sm font-medium text-white transition hover:bg-[#214a40]"
+                className="workspace-primary-action flex h-9 cursor-pointer items-center justify-center gap-2 px-4 text-sm font-medium transition hover:bg-white"
                 htmlFor="local-course-file"
               >
                 <Upload aria-hidden="true" className="h-4 w-4" />
@@ -263,33 +263,33 @@ export function LocalCourseImportPanel({
           </div>
         </header>
 
-        <p className="border-b border-[#deded9] py-3 text-xs text-[#696b66]">
+        <p className="workspace-divider workspace-muted-text border-b py-3 text-xs">
           可一次选择同一成绩表的多张连续截图；首张需包含完整表头
         </p>
 
         {importing ? (
-          <div className="flex min-h-24 items-center gap-3 border-b border-[#deded9] text-sm text-[#545651]" role="status">
+          <div className="workspace-divider workspace-secondary-text flex min-h-24 items-center gap-3 border-b text-sm" role="status">
             <LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" />
             正在本地解析文件
           </div>
         ) : null}
 
         {importError ? (
-          <p className="border-b border-[#e0c9c4] bg-[#fff7f5] px-3 py-3 text-sm text-[#8a3f32]" role="alert">
+          <p className="border-b border-[#6b3d37] bg-[#2a1d1b] px-3 py-3 text-sm text-[#f0a497]" role="alert">
             {importError}
           </p>
         ) : null}
 
         <section className="py-7" aria-labelledby="import-summary-title">
-          <div className="flex flex-col gap-4 border-y border-[#d8d8d4] py-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="workspace-divider flex flex-col gap-4 border-y py-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <div className="flex items-center gap-2">
-                <FileSpreadsheet aria-hidden="true" className="h-4 w-4 text-[#4c6c62]" />
+                <FileSpreadsheet aria-hidden="true" className="h-4 w-4 text-[#a09e97]" />
                 <h2 id="import-summary-title" className="text-sm font-semibold">
                   导入概览
                 </h2>
               </div>
-              <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-[#62645f]" aria-live="polite">
+              <div className="workspace-secondary-text mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm" aria-live="polite">
                 <span>截图/来源 {aggregate.sourceCount} 个</span>
                 <span>已识别课程 {aggregate.candidates.length} 门</span>
                 {headerEstablished === null ? null : (
@@ -299,7 +299,7 @@ export function LocalCourseImportPanel({
             </div>
             <button
               type="button"
-              className="flex h-9 items-center justify-center gap-1.5 rounded-md border border-[#c9c9c4] bg-white px-3 text-sm text-[#555752] hover:bg-[#f2f2ef] disabled:cursor-not-allowed disabled:text-[#a4a59f]"
+              className="workspace-secondary-action flex h-9 items-center justify-center gap-1.5 px-3 text-sm hover:bg-[#222220] disabled:cursor-not-allowed disabled:opacity-45"
               disabled={!canClear}
               onClick={clearAll}
             >
@@ -309,19 +309,19 @@ export function LocalCourseImportPanel({
           </div>
 
           {aggregate.candidates.length === 0 ? (
-            <div className="flex min-h-32 items-center justify-center border-b border-dashed border-[#cfd1cd] text-sm text-[#777873]">
+            <div className="workspace-muted-text flex min-h-32 items-center justify-center border-b border-dashed border-[#393833] text-sm">
               尚未导入课程记录
             </div>
           ) : (
-            <ul className="divide-y divide-[#e2e2de] border-b border-[#d8d8d4]" aria-label="已识别课程">
+            <ul className="divide-y divide-[#393833] border-b border-[#393833]" aria-label="已识别课程">
               {aggregate.candidates.map((item, index) => (
                 <li
                   key={`${item.courseName}-${item.sourceReferences[0]?.fileIndex ?? index}-${index}`}
                   className="flex min-h-12 items-center justify-between gap-4 px-1 py-3 text-sm"
                 >
-                  <span className="font-medium text-[#30312d]">{item.courseName}</span>
+                  <span className="font-medium text-[#f1f0eb]">{item.courseName}</span>
                   {item.credits === undefined ? null : (
-                    <span className="shrink-0 text-[#6b6d67]">{item.credits} 学分</span>
+                    <span className="workspace-muted-text shrink-0">{item.credits} 学分</span>
                   )}
                 </li>
               ))}
@@ -331,7 +331,7 @@ export function LocalCourseImportPanel({
           <div className="mt-5 flex justify-end">
             <button
               type="button"
-              className="flex h-10 items-center justify-center gap-2 rounded-md bg-[#242421] px-4 text-sm font-medium text-white transition hover:bg-[#3c3c37] disabled:cursor-not-allowed disabled:bg-[#b5b6b1]"
+              className="workspace-primary-action flex items-center justify-center gap-2 px-4 text-sm font-medium transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-45"
               disabled={aggregate.candidates.length === 0 || importing}
               onClick={confirmImport}
             >
