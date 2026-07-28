@@ -171,7 +171,7 @@ async function continueSetup(user: ReturnType<typeof userEvent.setup>) {
   await screen.findByRole("option", { name: "生态学 · 2024级 · 2024版" });
   await user.selectOptions(screen.getByLabelText("培养方案"), "ecology-2024");
   await user.click(screen.getByLabelText("未发生转专业"));
-  await user.click(screen.getByRole("button", { name: "继续" }));
+  await user.click(screen.getByRole("button", { name: "下一步" }));
   await screen.findByRole("button", { name: "确认测试课程" });
 }
 
@@ -219,6 +219,19 @@ describe("student course planner", () => {
 
     expect(screen.getByText("导入")).toHaveAttribute("aria-current", "step");
     expect(document.activeElement).toHaveAttribute("id", "fake-import-title");
+  });
+
+  test("returns from setup to the introduction without submitting", async () => {
+    const user = userEvent.setup();
+    renderPlanner();
+
+    await startPlanner(user);
+    await user.click(screen.getByRole("button", { name: "上一步" }));
+
+    expect(
+      screen.getByRole("heading", { name: "南农选课辅助指南" }),
+    ).toBeVisible();
+    expect(screen.queryByRole("navigation", { name: "课程规划步骤" })).not.toBeInTheDocument();
   });
 
   test("uses confirmed candidates only and presents them as editable completed courses", async () => {
@@ -437,7 +450,7 @@ describe("student course planner", () => {
     await screen.findByRole("option", { name: "生态学 · 2024级 · 2024版" });
     await user.selectOptions(screen.getByLabelText("培养方案"), "ecology-2024");
     await user.click(screen.getByLabelText("未发生转专业"));
-    await user.click(screen.getByRole("button", { name: "继续" }));
+    await user.click(screen.getByRole("button", { name: "下一步" }));
     await screen.findByRole("button", { name: "确认无效课程" });
     await user.click(screen.getByRole("button", { name: "确认无效课程" }));
     await user.click(screen.getByRole("button", { name: "继续" }));
@@ -461,7 +474,7 @@ describe("student course planner", () => {
     await screen.findByRole("option", { name: "生态学 · 2024级 · 2024版" });
     await user.selectOptions(screen.getByLabelText("培养方案"), "ecology-2024");
     await user.click(screen.getByLabelText("未发生转专业"));
-    await user.click(screen.getByRole("button", { name: "继续" }));
+    await user.click(screen.getByRole("button", { name: "下一步" }));
     await screen.findByRole("button", { name: "确认缺学分课程" });
     await user.click(screen.getByRole("button", { name: "确认缺学分课程" }));
     await user.click(screen.getByRole("button", { name: "继续" }));
@@ -557,7 +570,7 @@ describe("student course planner", () => {
     await screen.findByRole("option", { name: "生态学 · 2024级 · 2024版" });
     await user.selectOptions(screen.getByLabelText("培养方案"), "ecology-2024");
     await user.click(screen.getByLabelText("未发生转专业"));
-    await user.click(screen.getByRole("button", { name: "继续" }));
+    await user.click(screen.getByRole("button", { name: "下一步" }));
     await user.click(screen.getByRole("button", { name: "确认原始课程" }));
     await user.click(screen.getAllByRole("button", { name: "返回上一步" })[0]);
 

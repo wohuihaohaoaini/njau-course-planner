@@ -321,6 +321,7 @@ export function StudentCoursePlanner({
           loadError={programsError}
           loading={programsLoading}
           programs={programs}
+          onBack={() => setHasStarted(false)}
           onContinue={handleSetupContinue}
           onRetryPrograms={() => void loadPublishedPrograms()}
         />
