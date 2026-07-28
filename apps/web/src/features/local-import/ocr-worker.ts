@@ -179,7 +179,7 @@ async function enhancedRegionImage(
   image: Blob | string,
   region: OcrRecoveryRegion,
 ): Promise<Blob | undefined> {
-  // Upscale only the approved course-name cell; the grade column never enters this canvas.
+  // Upscale only the approved course-name cell; excluded columns never enter this canvas.
   let sourceImage: Blob;
   if (image instanceof Blob) {
     sourceImage = image;

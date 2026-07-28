@@ -4,7 +4,11 @@ import type {
   LocalImportResult,
   LocalImportWarning,
 } from "./contracts";
-import { correctCourseNameFromLexicon } from "./course-name-normalizer";
+import {
+  correctCourseNameFromLexicon,
+  getConfirmedCourseMetadata,
+} from "./course-name-normalizer";
+import { normalizeOcrCourseSystem } from "./course-system-normalizer";
 import { projectSafeResult } from "./privacy";
 
 
@@ -570,9 +574,11 @@ function appendProjectedCandidate(
     academicTerm,
   });
   const courseName = normalizedCourseName.courseName;
+  const confirmedMetadata = getConfirmedCourseMetadata(courseName);
+  const confirmedCredits = confirmedMetadata?.credits ?? parsedCredits;
   if (
     requireCompleteStructure &&
-    (parsedCredits === undefined || !isAcademicTerm(academicTerm))
+    (confirmedCredits === undefined || !isAcademicTerm(academicTerm))
   ) {
     return false;
   }
@@ -598,6 +604,19 @@ function appendProjectedCandidate(
       sourceReference: reference,
     });
   }
+  if (
+    confirmedMetadata &&
+    (
+      confirmedMetadata.credits !== undefined ||
+      confirmedMetadata.courseSystem !== undefined
+    )
+  ) {
+    warnings.push({
+      code: "OCR_CONFIRMED_METADATA_APPLIED",
+      message: "已按学校确认的课程信息补全学分或课程体系，请在最终确认时核对",
+      sourceReference: reference,
+    });
+  }
   if (confidence === "LOW") {
     warnings.push({
       code: "OCR_UNCERTAIN_CONTENT",
@@ -605,7 +624,7 @@ function appendProjectedCandidate(
       sourceReference: reference,
     });
   }
-  if (creditText && parsedCredits === undefined) {
+  if (creditText && confirmedCredits === undefined) {
     warnings.push({
       code: "OCR_CREDITS_UNCERTAIN",
       message: "学分无法可靠识别，未自动填写",
@@ -616,10 +635,12 @@ function appendProjectedCandidate(
   candidates.push({
     source,
     courseName,
-    credits: parsedCredits,
+    credits: confirmedCredits,
     academicTerm,
     courseAttribute: assembleSafeWords(byField.get("courseAttribute") ?? []),
-    courseSystem: assembleSafeWords(byField.get("courseSystem") ?? []),
+    courseSystem: confirmedMetadata?.courseSystem ?? normalizeOcrCourseSystem(
+      assembleSafeWords(byField.get("courseSystem") ?? []),
+    ),
     confidence,
     needsConfirmation: true,
     sourceReferences: [reference],

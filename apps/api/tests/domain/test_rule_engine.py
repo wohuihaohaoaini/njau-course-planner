@@ -7,6 +7,7 @@ from app.domain.catalog import CatalogCourse
 from app.domain.contracts import AnalysisRequest, StudentCourseRecord
 from app.domain.enums import (
     AnalysisGoal,
+    Confidence,
     CourseStatus,
     CountingMode,
     RequirementKind,
@@ -148,6 +149,25 @@ def request(courses: list[StudentCourseRecord]) -> AnalysisRequest:
     )
 
 
+def rules_with_professor_open_research() -> RuleSet:
+    open_research = RequirementRule(
+        requirement_id="ecology.professor-open-research",
+        name="教授开放研究课程",
+        minimum_credits=Decimal("2.0"),
+        minimum_courses=0,
+        recommendation_priority=65,
+        kind=RequirementKind.ORDINARY,
+        counting_mode=CountingMode.PRIMARY,
+        included_in_scope=True,
+        active_goals=[],
+        source_document="生态学 2024 级培养方案",
+        source_version="2025.3",
+    )
+    return RULES.model_copy(
+        update={"requirements": [*RULES.requirements, open_research]}
+    )
+
+
 def test_general_education_result_matches_confirmed_example() -> None:
     result = analyze_progress(
         request(
@@ -169,6 +189,63 @@ def test_general_education_result_matches_confirmed_example() -> None:
     assert progress["general.history"].missing_courses == 1
     assert progress["general.philosophy"].missing_credits == Decimal("1.0")
     assert progress["general.philosophy"].missing_courses == 1
+
+
+def test_confirmed_professor_open_system_counts_without_catalog_course() -> None:
+    open_course = completed("open-1", "杀菌剂作用机理与抗药性", "1.0").model_copy(
+        update={"source_system": "教授开放研究课"}
+    )
+
+    result = analyze_progress(
+        request([open_course]),
+        rules_with_professor_open_research(),
+    )
+    progress = next(
+        item
+        for item in result.progress
+        if item.requirement_id == "ecology.professor-open-research"
+    )
+
+    assert progress.completed_credits == Decimal("1.0")
+    assert progress.completed_courses == 1
+    assert progress.confidence is Confidence.MEDIUM
+    assert result.unresolved_courses == []
+
+
+def test_system_classification_deduplicates_the_same_open_course() -> None:
+    first = completed("open-1", "杀菌剂作用机理与抗药性", "1.0").model_copy(
+        update={"source_system": "教授开放研究课程"}
+    )
+    duplicate = first.model_copy(update={"record_id": "open-duplicate"})
+
+    result = analyze_progress(
+        request([first, duplicate]),
+        rules_with_professor_open_research(),
+    )
+    progress = next(
+        item
+        for item in result.progress
+        if item.requirement_id == "ecology.professor-open-research"
+    )
+
+    assert progress.completed_credits == Decimal("1.0")
+    assert progress.completed_courses == 1
+
+
+def test_system_classification_cannot_bypass_catalog_credit_mismatch() -> None:
+    inflated = completed("writing", "中文写作", "2.0").model_copy(
+        update={"source_system": "文学艺术"}
+    )
+
+    result = analyze_progress(request([inflated]), RULES)
+    literature = next(
+        item
+        for item in result.progress
+        if item.requirement_id == "general.literature"
+    )
+
+    assert literature.completed_credits == Decimal("0")
+    assert result.unresolved_courses[0].record_id == "writing"
 
 
 def test_practice_requirement_is_not_returned() -> None:

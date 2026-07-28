@@ -12,6 +12,11 @@ export interface CourseNameCorrectionContext {
   readonly academicTerm?: string;
 }
 
+export interface ConfirmedCourseMetadata {
+  readonly credits?: number;
+  readonly courseSystem?: string;
+}
+
 interface IndexedCourseName {
   readonly courseName: string;
   readonly key: string;
@@ -89,6 +94,14 @@ const exactCourseNames = new Map(
     (courseName) => [courseNameKey(courseName), courseName] as const,
   ),
 );
+const confirmedCourseMetadata = new Map<string, ConfirmedCourseMetadata>([
+  [courseNameKey("大学生心理健康教育"), { credits: 2 }],
+  [courseNameKey("大学生创新创业基础"), { credits: 2 }],
+  [courseNameKey("作物种苗生产技术"), { courseSystem: "其他专业推荐选修课" }],
+]);
+const confirmedNameAliases = new Map<string, string>([
+  [courseNameKey("微积分RB"), "微积分ⅠB"],
+]);
 const uniqueIndexedCourseNames: readonly IndexedCourseName[] = [...exactCourseNames]
   .map(([key, courseName]) => ({ courseName, key }));
 const confirmedOcrAliases: readonly ConfirmedOcrAlias[] = [
@@ -177,6 +190,14 @@ export function correctCourseNameFromLexicon(
 ): CourseNameCorrection {
   const trimmed = value.trim();
   const inputKey = courseNameKey(trimmed);
+  const confirmedNameAlias = confirmedNameAliases.get(inputKey);
+  if (confirmedNameAlias) {
+    return {
+      courseName: confirmedNameAlias,
+      corrected: true,
+      distance: 0,
+    };
+  }
   const confirmedAlias = confirmedOcrAliases.find((alias) =>
     alias.ocrKey === inputKey &&
     alias.credits === context.credits &&
@@ -279,4 +300,11 @@ export function correctCourseNameFromLexicon(
     corrected: true,
     distance: best.distance,
   };
+}
+
+
+export function getConfirmedCourseMetadata(
+  courseName: string,
+): ConfirmedCourseMetadata | undefined {
+  return confirmedCourseMetadata.get(courseNameKey(courseName));
 }

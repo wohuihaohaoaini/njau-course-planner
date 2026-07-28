@@ -315,6 +315,99 @@ describe("browser-local OCR row projection", () => {
     );
   });
 
+  test.each([
+    ["大学生心理健康教育", "2024-2025-1"],
+    ["大学生创新创业基础", "2024-2025-2"],
+  ])("fills confirmed two credits for %s when OCR misses the value", (courseName, academicTerm) => {
+    const result = projectOcrWords(
+      [
+        word("序号", 40, 20),
+        word("课程名称", 180, 20),
+        word("成绩", 340, 20),
+        word("学分", 430, 20),
+        word("学年学期", 560, 20),
+        word("课程属性", 720, 20),
+        word("课程体系", 880, 20),
+        word("考试性质", 1020, 20),
+        word("1", 40, 70),
+        word(courseName, 180, 70),
+        word("SECRET_VALUE", 340, 70),
+        word("无法确认", 430, 70),
+        word(academicTerm, 560, 70),
+        word("必修", 720, 70),
+        word("素质拓展必修课", 880, 70),
+        word("SECRET_KIND", 1020, 70),
+      ],
+      "COMPLETED",
+    );
+
+    expect(result.candidates[0]).toEqual(
+      expect.objectContaining({ courseName, credits: 2, academicTerm }),
+    );
+    expect(result.warnings.map((warning) => warning.code)).toContain(
+      "OCR_CONFIRMED_METADATA_APPLIED",
+    );
+  });
+
+  test("completes the truncated mathematics, physics and chemistry system", () => {
+    const result = projectOcrWords(
+      [
+        word("序号", 40, 20),
+        word("课程名称", 180, 20),
+        word("成绩", 340, 20),
+        word("学分", 430, 20),
+        word("学年学期", 560, 20),
+        word("课程属性", 720, 20),
+        word("课程体系", 880, 20),
+        word("考试性质", 1020, 20),
+        word("1", 40, 70),
+        word("无机及分析化学", 180, 70),
+        word("SECRET_VALUE", 340, 70),
+        word("5", 430, 70),
+        word("2024-2025-1", 560, 70),
+        word("必修", 720, 70),
+        word("数学物理化", 880, 70),
+        word("SECRET_KIND", 1020, 70),
+      ],
+      "COMPLETED",
+    );
+
+    expect(result.candidates[0]).toEqual(
+      expect.objectContaining({ courseSystem: "数学物理化学" }),
+    );
+  });
+
+  test("uses the confirmed system for crop seedling production technology", () => {
+    const result = projectOcrWords(
+      [
+        word("序号", 40, 20),
+        word("课程名称", 180, 20),
+        word("成绩", 340, 20),
+        word("学分", 430, 20),
+        word("学年学期", 560, 20),
+        word("课程属性", 720, 20),
+        word("课程体系", 880, 20),
+        word("考试性质", 1020, 20),
+        word("45", 40, 70),
+        word("作物种苗生产技术", 180, 70),
+        word("SECRET_VALUE", 340, 70),
+        word("1", 430, 70),
+        word("2025-2026-1", 560, 70),
+        word("选修", 720, 70),
+        word("其他专业选修课", 880, 70),
+        word("SECRET_KIND", 1020, 70),
+      ],
+      "COMPLETED",
+    );
+
+    expect(result.candidates[0]).toEqual(
+      expect.objectContaining({
+        courseName: "作物种苗生产技术",
+        courseSystem: "其他专业推荐选修课",
+      }),
+    );
+  });
+
   test("rejects output without a trustworthy safe header row", () => {
     const result = projectOcrWords(
       [word("课程名称", 150, 20), word("普通生态学", 150, 70)],

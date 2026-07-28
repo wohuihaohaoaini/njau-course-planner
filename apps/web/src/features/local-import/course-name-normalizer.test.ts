@@ -1,6 +1,9 @@
 import { describe, expect, test } from "vitest";
 
-import { correctCourseNameFromLexicon } from "./course-name-normalizer";
+import {
+  correctCourseNameFromLexicon,
+  getConfirmedCourseMetadata,
+} from "./course-name-normalizer";
 
 
 describe("OCR course-name lexicon correction", () => {
@@ -8,6 +11,8 @@ describe("OCR course-name lexicon correction", () => {
     ["思想章德与的法治", "思想道德与法治"],
     ["思想道德与法法治", "思想道德与法治"],
     ["军事技熊训练", "军事技能训练"],
+    ["微积分RB", "微积分ⅠB"],
+    ["杀菌剂作用机理与抗药", "杀菌剂作用机理与抗药性"],
     [
       "毛泽东思想和中国特包社会主义理论体条概论",
       "毛泽东思想和中国特色社会主义理论体系概论",
@@ -119,5 +124,13 @@ describe("OCR course-name lexicon correction", () => {
       corrected: true,
       distance: 0,
     });
+  });
+
+  test.each([
+    ["大学生心理健康教育", { credits: 2 }],
+    ["大学生创新创业基础", { credits: 2 }],
+    ["作物种苗生产技术", { courseSystem: "其他专业推荐选修课" }],
+  ])("returns confirmed metadata for %s", (courseName, expected) => {
+    expect(getConfirmedCourseMetadata(courseName)).toEqual(expected);
   });
 });

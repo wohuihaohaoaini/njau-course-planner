@@ -77,6 +77,36 @@ def test_manual_checklist_kind_is_exposed_without_auto_completion() -> None:
     )
 
 
+def test_professor_open_research_course_counts_by_confirmed_system() -> None:
+    request = payload()
+    request["courses"] = [
+        {
+            "record_id": "open-research-1",
+            "course_name": "杀菌剂作用机理与抗药性",
+            "credits": "1.0",
+            "academic_year": "2025-2026",
+            "term": 1,
+            "source_attribute": "选修",
+            "source_system": "教授开放研究课",
+            "status": "COMPLETED",
+        }
+    ]
+
+    response = client.post("/api/v1/analysis/course-plan", json=request)
+
+    assert response.status_code == 200
+    body = response.json()
+    progress = next(
+        item
+        for item in body["progress"]
+        if item["requirement_id"] == "ecology.professor-open-research"
+    )
+    assert Decimal(progress["completed_credits"]) == Decimal("1.0")
+    assert progress["completed_courses"] == 1
+    assert progress["confidence"] == "MEDIUM"
+    assert body["unresolved_courses"] == []
+
+
 def test_analysis_rejects_grade_field() -> None:
     invalid = payload()
     invalid["courses"][0]["grade"] = 90
