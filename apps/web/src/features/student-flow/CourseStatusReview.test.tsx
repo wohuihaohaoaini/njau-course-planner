@@ -10,7 +10,7 @@ const courses: readonly ReviewedCourse[] = [
   {
     candidate: {
       source: "COMPLETED",
-      courseName: "普通生态学 I",
+      courseName: "高置信度课程",
       credits: 2,
       academicTerm: "2025-2026-2",
       courseAttribute: "必修",
@@ -24,33 +24,48 @@ const courses: readonly ReviewedCourse[] = [
   },
   {
     candidate: {
-      source: "CURRENT_SELECTION",
-      courseName: "环境规划",
+      source: "COMPLETED",
+      courseName: "待确认课程",
       credits: 1.5,
       academicTerm: "2026-2027-1",
       courseAttribute: "选修",
       courseSystem: "学术研究类课程组",
       confidence: "MEDIUM",
-      needsConfirmation: false,
-      sourceReferences: [{ fileIndex: 0, rowIndex: 3 }],
+      needsConfirmation: true,
+      sourceReferences: [{ fileIndex: 1, rowIndex: 3 }],
     },
-    status: "LOTTERY_PENDING",
-    selectionMode: "LOTTERY",
+    status: "COMPLETED",
+    selectionMode: "UNKNOWN",
   },
   {
     candidate: {
-      source: "CURRENT_SELECTION",
-      courseName: "生态实习导论",
+      source: "COMPLETED",
+      courseName: "同优先级课程 A",
       credits: 1,
       academicTerm: "2026-2027-1",
       courseAttribute: "限选",
       courseSystem: "专业选修课",
-      confidence: "HIGH",
+      confidence: "LOW",
       needsConfirmation: false,
-      sourceReferences: [{ fileIndex: 0, rowIndex: 4 }],
+      sourceReferences: [{ fileIndex: 1, rowIndex: 4 }],
     },
-    status: "SELECTED_STABLE",
-    selectionMode: "SELF_SELECT",
+    status: "COMPLETED",
+    selectionMode: "UNKNOWN",
+  },
+  {
+    candidate: {
+      source: "COMPLETED",
+      courseName: "同优先级课程 B",
+      credits: 3,
+      academicTerm: "2026-2027-2",
+      courseAttribute: "选修",
+      courseSystem: "公共选修课",
+      confidence: "LOW",
+      needsConfirmation: false,
+      sourceReferences: [{ fileIndex: 1, rowIndex: 5 }],
+    },
+    status: "COMPLETED",
+    selectionMode: "UNKNOWN",
   },
 ];
 
@@ -62,98 +77,72 @@ afterEach(() => {
 
 
 describe("course status review", () => {
-  test("separates completed courses and keeps their confirmed state independent from grades", () => {
+  test("prioritizes attention courses before clean high-confidence courses", () => {
     render(<CourseStatusReview courses={courses} onBack={vi.fn()} onContinue={vi.fn()} />);
 
-    expect(screen.getByRole("heading", { name: "已完成课程" })).toBeInTheDocument();
-    expect(screen.getByText("已确认完成")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "本学期课程" })).toBeInTheDocument();
-    expect(screen.queryByText(/成绩|GPA|排名/)).not.toBeInTheDocument();
+    expect(screen.getAllByLabelText("课程名称")[0]).toHaveValue("待确认课程");
   });
 
-  test("maps every current-course choice to its required status and selection mode", async () => {
-    const user = userEvent.setup();
-    const onContinue = vi.fn();
-    render(<CourseStatusReview courses={courses} onBack={vi.fn()} onContinue={onContinue} />);
+  test("provides the completed-course fields without grade or course-code controls", () => {
+    render(<CourseStatusReview courses={courses} onBack={vi.fn()} onContinue={vi.fn()} />);
 
-    expect(screen.getAllByText("课程属性")).toHaveLength(3);
-    expect(screen.getAllByText("课程体系")).toHaveLength(3);
-    expect(screen.getByText("选修")).toBeInTheDocument();
-    expect(screen.getByText("学术研究类课程组")).toBeInTheDocument();
-
-    for (const [label, status, selectionMode] of [
-      ["本轮稳定选中", "SELECTED_STABLE", "SELF_SELECT"],
-      ["待抽签", "LOTTERY_PENDING", "LOTTERY"],
-      ["学校自动置入", "AUTO_PRELOADED", "AUTO_PRELOADED"],
-      ["正在修读", "IN_PROGRESS", "SELF_SELECT"],
-    ] as const) {
-      await user.click(screen.getByLabelText(`${label} 环境规划`));
-      await user.click(screen.getByRole("button", { name: "继续" }));
-
-      expect(onContinue).toHaveBeenLastCalledWith([
-        courses[0],
-        expect.objectContaining({ status, selectionMode }),
-        courses[2],
-      ]);
+    for (const label of ["课程名称", "学分", "学期", "课程属性", "课程体系"]) {
+      expect(screen.getAllByLabelText(label)).toHaveLength(4);
     }
+    expect(screen.queryByText(/成绩|课程代码/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/成绩|课程代码/)).not.toBeInTheDocument();
   });
 
-  test("preserves imported course order when continuing", async () => {
+  test("continues with edited completed courses and their original source references", async () => {
     const user = userEvent.setup();
     const onContinue = vi.fn();
     render(<CourseStatusReview courses={courses} onBack={vi.fn()} onContinue={onContinue} />);
 
+    const [courseName, credits, academicTerm, courseAttribute, courseSystem] = [
+      screen.getAllByLabelText("课程名称")[0],
+      screen.getAllByLabelText("学分")[0],
+      screen.getAllByLabelText("学期")[0],
+      screen.getAllByLabelText("课程属性")[0],
+      screen.getAllByLabelText("课程体系")[0],
+    ];
+    await user.clear(courseName);
+    await user.type(courseName, "已修订课程");
+    await user.clear(credits);
+    await user.type(credits, "4");
+    await user.clear(academicTerm);
+    await user.type(academicTerm, "2027-2028-1");
+    await user.clear(courseAttribute);
+    await user.type(courseAttribute, "通识教育核心课");
+    await user.clear(courseSystem);
+    await user.type(courseSystem, "文学艺术");
     await user.click(screen.getByRole("button", { name: "继续" }));
 
-    expect(onContinue).toHaveBeenCalledWith(
-      expect.arrayContaining([
-        expect.objectContaining({ candidate: expect.objectContaining({ courseName: "普通生态学 I" }) }),
-        expect.objectContaining({ candidate: expect.objectContaining({ courseName: "环境规划" }) }),
-        expect.objectContaining({ candidate: expect.objectContaining({ courseName: "生态实习导论" }) }),
-      ]),
-    );
-    expect(onContinue.mock.calls[0]?.[0].map((course: ReviewedCourse) => course.candidate.courseName)).toEqual([
-      "普通生态学 I",
-      "环境规划",
-      "生态实习导论",
-    ]);
+    expect(onContinue).toHaveBeenCalledOnce();
+    expect(onContinue.mock.calls[0]?.[0]).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        candidate: expect.objectContaining({
+          source: "COMPLETED",
+          courseName: "已修订课程",
+          credits: 4,
+          academicTerm: "2027-2028-1",
+          courseAttribute: "通识教育核心课",
+          courseSystem: "文学艺术",
+          sourceReferences: [{ fileIndex: 1, rowIndex: 3 }],
+        }),
+        status: "COMPLETED",
+        selectionMode: "UNKNOWN",
+      }),
+    ]));
   });
 
-  test("renders same-named completed courses without a duplicate-key error and preserves their order", async () => {
-    const user = userEvent.setup();
-    const onContinue = vi.fn();
-    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const sameNamedCompletedCourses: readonly ReviewedCourse[] = [
-      courses[0],
-      {
-        ...courses[0],
-        candidate: {
-          ...courses[0].candidate,
-          academicTerm: "2024-2025-1",
-          credits: 3,
-          sourceReferences: [{ fileIndex: 0, rowIndex: 1 }],
-        },
-      },
-      courses[1],
-    ];
+  test("preserves the original order among equal-priority courses", () => {
+    render(<CourseStatusReview courses={courses} onBack={vi.fn()} onContinue={vi.fn()} />);
 
-    render(
-      <CourseStatusReview
-        courses={sameNamedCompletedCourses}
-        onBack={vi.fn()}
-        onContinue={onContinue}
-      />,
-    );
-
-    expect(screen.getAllByRole("heading", { level: 3, name: "普通生态学 I" })).toHaveLength(2);
-    expect(consoleError.mock.calls.flat().join(" ")).not.toContain("same key");
-
-    await user.click(screen.getByRole("button", { name: "继续" }));
-
-    expect(onContinue.mock.calls[0]?.[0].map((course: ReviewedCourse) => course.candidate.academicTerm)).toEqual([
-      "2025-2026-2",
-      "2024-2025-1",
-      "2026-2027-1",
+    expect(screen.getAllByLabelText("课程名称").map((input) => input.getAttribute("value"))).toEqual([
+      "待确认课程",
+      "同优先级课程 A",
+      "同优先级课程 B",
+      "高置信度课程",
     ]);
   });
 });

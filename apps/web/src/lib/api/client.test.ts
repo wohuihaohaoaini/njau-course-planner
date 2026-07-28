@@ -3,6 +3,8 @@ import { afterEach, expect, test, vi } from "vitest";
 import type {
   AnalysisRequest,
   AnalysisResponse,
+  OfferingCatalogResponse,
+  OfferingQuery,
   ProgramSummary,
 } from "./client";
 
@@ -32,6 +34,15 @@ const programs: ProgramSummary[] = [
     revision: "2025.3",
   },
 ];
+
+const offeringCatalog: OfferingCatalogResponse = {
+  academic_year: "2025-2026",
+  term: 1,
+  campus: "BINJIANG",
+  status: "AVAILABLE",
+  source_versions: ["2025-2026-1"],
+  offerings: [],
+};
 
 
 afterEach(() => {
@@ -107,4 +118,53 @@ test("throws the published programs error when the API response is not successfu
   const { listPrograms } = await import("./client");
 
   await expect(listPrograms()).rejects.toThrow("培养方案列表加载失败");
+});
+
+test("serializes an exact offering query with URLSearchParams", async () => {
+  const fetchMock = vi.fn().mockResolvedValue(
+    new Response(JSON.stringify(offeringCatalog), { status: 200 }),
+  );
+  vi.stubGlobal("fetch", fetchMock);
+
+  const query: OfferingQuery = {
+    academicYear: "2025-2026",
+    term: 1,
+    campus: "BINJIANG",
+    profile: "CULTURAL_QUALITY_ELECTIVE",
+  };
+  const { listOfferings } = await import("./client");
+
+  await expect(listOfferings(query)).resolves.toEqual(offeringCatalog);
+
+  expect(fetchMock).toHaveBeenCalledWith(
+    "http://localhost:8000/api/v1/offerings?academic_year=2025-2026&term=1&campus=BINJIANG&profile=CULTURAL_QUALITY_ELECTIVE",
+  );
+});
+
+test("encodes offering query values through URLSearchParams", async () => {
+  const fetchMock = vi.fn().mockResolvedValue(
+    new Response(JSON.stringify(offeringCatalog), { status: 200 }),
+  );
+  vi.stubGlobal("fetch", fetchMock);
+
+  const { listOfferings } = await import("./client");
+  await listOfferings({
+    academicYear: "2025-2026 & special",
+    term: 2,
+    campus: "PUKOU",
+  });
+
+  expect(fetchMock).toHaveBeenCalledWith(
+    "http://localhost:8000/api/v1/offerings?academic_year=2025-2026+%26+special&term=2&campus=PUKOU",
+  );
+});
+
+test("throws a catalog-specific error when the offering response is not successful", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
+
+  const { listOfferings } = await import("./client");
+
+  await expect(
+    listOfferings({ academicYear: "2025-2026", term: 1, campus: "BINJIANG" }),
+  ).rejects.toThrow("当前学期开课目录加载失败");
 });

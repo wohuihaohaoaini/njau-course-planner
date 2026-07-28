@@ -1,5 +1,5 @@
 from app.db.base import Base
-from app.db.models import catalog, program, rules  # noqa: F401
+from app.db.models import catalog, offerings, program, rules  # noqa: F401
 from sqlalchemy import UniqueConstraint
 
 
@@ -8,6 +8,7 @@ def test_only_public_rule_tables_exist() -> None:
         "source_documents",
         "program_versions",
         "courses",
+        "course_offerings",
         "requirements",
         "course_mappings",
     }
@@ -21,10 +22,32 @@ def test_schema_has_no_student_or_grade_columns() -> None:
             assert not any(word in column.name.casefold() for word in forbidden)
 
 
-def test_course_mappings_prevents_duplicate_courses_per_program_version() -> None:
+def test_public_offerings_use_public_source_identity_and_query_indexes() -> None:
+    table = Base.metadata.tables["course_offerings"]
+    indexes = {index.name: tuple(column.name for column in index.columns) for index in table.indexes}
     constraints = {
         constraint.name: tuple(column.name for column in constraint.columns)
-        for constraint in Base.metadata.tables["course_mappings"].constraints
+        for constraint in table.constraints
+        if isinstance(constraint, UniqueConstraint)
+    }
+
+    assert table.primary_key.columns.keys() == ["offering_id"]
+    assert table.c.source_version.nullable is False
+    assert table.c.publication_status.nullable is False
+    assert {"academic_year", "term", "campus", "profile"} <= {
+        columns[0] for columns in indexes.values()
+    }
+    assert constraints["uq_course_offering_source_row"] == (
+        "source_sha256",
+        "source_row_number",
+    )
+
+
+def test_course_mappings_prevents_duplicate_courses_per_program_version() -> None:
+    table = Base.metadata.tables["course_mappings"]
+    constraints = {
+        constraint.name: tuple(column.name for column in constraint.columns)
+        for constraint in table.constraints
         if isinstance(constraint, UniqueConstraint)
     }
 
@@ -32,3 +55,4 @@ def test_course_mappings_prevents_duplicate_courses_per_program_version() -> Non
         "program_version_id",
         "course_id",
     )
+    assert table.c.counts_toward_progress.nullable is False

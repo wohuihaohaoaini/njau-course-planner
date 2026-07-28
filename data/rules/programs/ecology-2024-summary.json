@@ -3,8 +3,21 @@
   "rule_version": "2025.3",
   "requirements": [
     {
+      "requirement_id": "ecology.public-required",
+      "name": "公共必修课",
+      "minimum_credits": "60",
+      "minimum_courses": 0,
+      "recommendation_priority": 10,
+      "kind": "ORDINARY",
+      "counting_mode": "PRIMARY",
+      "included_in_scope": true,
+      "active_goals": [],
+      "source_document": "生态学（2024=-2025.3",
+      "source_version": "2025.3"
+    },
+    {
       "requirement_id": "ecology.professional-required",
-      "name": "专业必修",
+      "name": "专业必修课",
       "minimum_credits": "37.5",
       "minimum_courses": 0,
       "recommendation_priority": 5,
@@ -12,35 +25,1670 @@
       "counting_mode": "PRIMARY",
       "included_in_scope": true,
       "active_goals": [],
-      "source_document": "生态学（2024级）--2025.3",
+      "source_document": "生态学（2024=-2025.3",
       "source_version": "2025.3"
     },
     {
       "requirement_id": "ecology.professional-elective",
-      "name": "专业选修",
-      "minimum_credits": "20.0",
+      "name": "专业选修课",
+      "minimum_credits": "20",
       "minimum_courses": 0,
-      "recommendation_priority": 70,
+      "recommendation_priority": 60,
       "kind": "ORDINARY",
       "counting_mode": "PRIMARY",
       "included_in_scope": true,
       "active_goals": [],
-      "source_document": "生态学（2024级）--2025.3",
+      "source_document": "生态学（2024=-2025.3",
       "source_version": "2025.3"
     },
     {
       "requirement_id": "ecology.practice",
-      "name": "集中实践",
-      "minimum_credits": "20.0",
+      "name": "集中实践环节",
+      "minimum_credits": "20",
       "minimum_courses": 0,
       "recommendation_priority": 100,
       "kind": "PRACTICE_EXCLUDED",
       "counting_mode": "PRIMARY",
       "included_in_scope": false,
       "active_goals": [],
-      "source_document": "生态学（2024级）--2025.3",
+      "source_document": "生态学（2024=-2025.3",
+      "source_version": "2025.3"
+    },
+    {
+      "requirement_id": "ecology.research-track",
+      "name": "学术研究类课程组（推免要求）",
+      "minimum_credits": "8",
+      "minimum_courses": 0,
+      "recommendation_priority": 20,
+      "kind": "ADDITIONAL_TAG",
+      "counting_mode": "TAG",
+      "included_in_scope": true,
+      "active_goals": [
+        "RECOMMENDATION_TRACK"
+      ],
+      "source_document": "生态学（2024=-2025.3",
+      "source_version": "2025.3"
+    },
+    {
+      "requirement_id": "ecology.innovation",
+      "name": "创新创业课程（*标注）",
+      "minimum_credits": "0",
+      "minimum_courses": 0,
+      "recommendation_priority": 25,
+      "kind": "ADDITIONAL_TAG",
+      "counting_mode": "TAG",
+      "included_in_scope": false,
+      "active_goals": [],
+      "source_document": "生态学（2024=-2025.3",
+      "source_version": "2025.3"
+    },
+    {
+      "requirement_id": "ecology.cultural-quality",
+      "name": "文化素质选修课",
+      "minimum_credits": "2",
+      "minimum_courses": 0,
+      "recommendation_priority": 70,
+      "kind": "ORDINARY",
+      "counting_mode": "PRIMARY",
+      "included_in_scope": true,
+      "active_goals": [],
+      "source_document": "生态学（2024=-2025.3",
+      "source_version": "2025.3"
+    },
+    {
+      "requirement_id": "ecology.professor-open-research",
+      "name": "教授开放研究课程",
+      "minimum_credits": "2",
+      "minimum_courses": 0,
+      "recommendation_priority": 75,
+      "kind": "ORDINARY",
+      "counting_mode": "PRIMARY",
+      "included_in_scope": true,
+      "active_goals": [],
+      "source_document": "生态学（2024=-2025.3",
+      "source_version": "2025.3"
+    },
+    {
+      "requirement_id": "ecology.other-major-recommended",
+      "name": "其他专业推荐选修课",
+      "minimum_credits": "8",
+      "minimum_courses": 0,
+      "recommendation_priority": 80,
+      "kind": "ORDINARY",
+      "counting_mode": "PRIMARY",
+      "included_in_scope": true,
+      "active_goals": [],
+      "source_document": "生态学（2024=-2025.3",
       "source_version": "2025.3"
     }
   ],
-  "catalog": []
+  "catalog": [
+    {
+      "course_id": "njau.ecology-2024.marx1022.b0e731a12fe5",
+      "course_code": "MARX1022",
+      "name": "思想道德与法治",
+      "credits": "3",
+      "aliases": [
+        "Ideological Morality and Rule of Law"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 1,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.marx1010.0c70e3992ea2",
+      "course_code": "MARX1010",
+      "name": "中国近现代史纲要",
+      "credits": "3",
+      "aliases": [
+        "Summary of Modern and Contemporary Chinese"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.marx1024.cfff07ec2b5e",
+      "course_code": "MARX1024",
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "credits": "3",
+      "aliases": [
+        "Introduction to Mao Zedong Thought and Theoretical System of Socialism with Chinese Characteristics"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 3,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.marx1023.6adcfc4a9af1",
+      "course_code": "MARX1023",
+      "name": "习近平新时代中国特色社会主义思想概论",
+      "credits": "3",
+      "aliases": [
+        "Introduction to Xi Jinping Thought on Socialism with Chinese Characteristics for a New Era"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 4,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.marx1021.f490590a9656",
+      "course_code": "MARX1021",
+      "name": "马克思主义基本原理",
+      "credits": "3",
+      "aliases": [
+        "Principles of Marxism"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 3,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.marx1012.cba32b493e76",
+      "course_code": "MARX1012",
+      "name": "形势与政策",
+      "credits": "2",
+      "aliases": [
+        "Current State Affairs and Policies"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": false,
+      "recommended_term": null,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.tsjy1005.bef12271c667",
+      "course_code": "TSJY1005",
+      "name": "中国共产党历史专题",
+      "credits": "1",
+      "aliases": [
+        "History of the Communist Party of China"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": null,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.elc1055.76e769b16cae",
+      "course_code": "ELC1055",
+      "name": "新中国史",
+      "credits": "1",
+      "aliases": [
+        "The History of the People's Republic of China"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": null,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.elc1056.0b0d408bfb19",
+      "course_code": "ELC1056",
+      "name": "改革开放史",
+      "credits": "1",
+      "aliases": [
+        "The History of the Reform and Opening-up"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": null,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.elc1057.e2a8c038dc7f",
+      "course_code": "ELC1057",
+      "name": "社会主义发展史",
+      "credits": "1",
+      "aliases": [
+        "The History of the Development of Socialism"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": null,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.foll1141.9e8ba702a399",
+      "course_code": "FOLL1141",
+      "name": "进阶英语听说 Ⅰ",
+      "credits": "2",
+      "aliases": [
+        "Step-by-Step English: Listening and Speaking I"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 1,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.foll1143.1fd96b983177",
+      "course_code": "FOLL1143",
+      "name": "进阶英语读写 Ⅰ",
+      "credits": "2",
+      "aliases": [
+        "Step-by-Step English: Reading and Writing I"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 1,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.foll1142.b86cdb34d5a5",
+      "course_code": "FOLL1142",
+      "name": "进阶英语听说 Ⅱ",
+      "credits": "2",
+      "aliases": [
+        "Step-by-Step English: Listening and Speaking II"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.foll1144.b1eb78cdd864",
+      "course_code": "FOLL1144",
+      "name": "进阶英语读写 Ⅱ",
+      "credits": "2",
+      "aliases": [
+        "Step-by-Step English: Reading and Writing II"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.foll1145.3eb4463bea6e",
+      "course_code": "FOLL1145",
+      "name": "英语演讲艺术",
+      "credits": "2",
+      "aliases": [
+        "Art of English Public Speaking"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 3,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.foll1146.c1658d001457",
+      "course_code": "FOLL1146",
+      "name": "实用笔译实践",
+      "credits": "2",
+      "aliases": [
+        "Translation Practices"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 3,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.foll1147.a52411de8e6c",
+      "course_code": "FOLL1147",
+      "name": "英语文学赏析",
+      "credits": "2",
+      "aliases": [
+        "English Literature Appreciation"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 3,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.foll1148.67670c50da5a",
+      "course_code": "FOLL1148",
+      "name": "传媒英语阅读",
+      "credits": "2",
+      "aliases": [
+        "Selected Readings in English Newspapers and Magazines"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 3,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.foll1131.3a598cdb5576",
+      "course_code": "FOLL1131",
+      "name": "跨文化交际",
+      "credits": "2",
+      "aliases": [
+        "Intercultural Communication"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 3,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.foll1149.5f06c03b4b2e",
+      "course_code": "FOLL1149",
+      "name": "农业学术文献英语",
+      "credits": "2",
+      "aliases": [
+        "English for Agricultural Academic Literature"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 4,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.foll1151.199e7d2d0456",
+      "course_code": "FOLL1151",
+      "name": "商务英语听说",
+      "credits": "2",
+      "aliases": [
+        "Business English: Listening and Speaking"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 4,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.foll1163.5e199553bd27",
+      "course_code": "FOLL1163",
+      "name": "农科英语",
+      "credits": "2",
+      "aliases": [
+        "Agriculture English"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 4,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.foll1157.327184168624",
+      "course_code": "FOLL1157",
+      "name": "综合英语 Ⅰ",
+      "credits": "2",
+      "aliases": [
+        "College English I"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 1,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.foll1158.9fd8e239a339",
+      "course_code": "FOLL1158",
+      "name": "综合英语 Ⅱ",
+      "credits": "2",
+      "aliases": [
+        "College English Ⅱ"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.foll1139.a62a2fc618be",
+      "course_code": "FOLL1139",
+      "name": "综合英语 Ⅲ",
+      "credits": "2",
+      "aliases": [
+        "College English Ⅲ"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 3,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.foll1140.c95092d74ff5",
+      "course_code": "FOLL1140",
+      "name": "综合英语 Ⅳ",
+      "credits": "2",
+      "aliases": [
+        "College English Ⅳ"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 4,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.cost1132.2f92113b3134",
+      "course_code": "COST1132",
+      "name": "信息技术基础",
+      "credits": "1",
+      "aliases": [
+        "Basics of Information Technology"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 1,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.cost1120.e82c1bd2f80e",
+      "course_code": "COST1120",
+      "name": "Python程序设计Ⅱ",
+      "credits": "3",
+      "aliases": [
+        "Python ProgrammingⅡ"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.phys2101.c6e58b929d8a",
+      "course_code": "PHYS2101",
+      "name": "物理学B",
+      "credits": "2",
+      "aliases": [
+        "Physics B"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 1,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.phys2109.2aadb82879df",
+      "course_code": "PHYS2109",
+      "name": "物理学实验B",
+      "credits": "0.5",
+      "aliases": [
+        "Physics Lab B"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 1,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.chem2118.1eeadecfe33a",
+      "course_code": "CHEM2118",
+      "name": "无机及分析化学",
+      "credits": "5",
+      "aliases": [
+        "Inorganic and Analytical Chemistry"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 1,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.math2110.a71a82ca3faf",
+      "course_code": "MATH2110",
+      "name": "微积分ⅠB",
+      "credits": "5",
+      "aliases": [
+        "Calculus I B"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 1,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.math2116.0240e21ab2fe",
+      "course_code": "MATH2116",
+      "name": "线性代数B",
+      "credits": "2",
+      "aliases": [
+        "Linear Algebra B"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.math2114.082fcac209c8",
+      "course_code": "MATH2114",
+      "name": "概率论",
+      "credits": "2",
+      "aliases": [
+        "Probability Theory"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.chem2119.dd3f657a7b62",
+      "course_code": "CHEM2119",
+      "name": "有机化学",
+      "credits": "4",
+      "aliases": [
+        "Organic Chemistry"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.chem2110.0e8a658fda0b",
+      "course_code": "CHEM2110",
+      "name": "实验化学Ⅰ",
+      "credits": "1.5",
+      "aliases": [
+        "Experimental Chemistry Ⅰ"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.chem2111.2b5320b0f641",
+      "course_code": "CHEM2111",
+      "name": "实验化学II",
+      "credits": "1",
+      "aliases": [
+        "Experimental Chemistry II"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 3,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.biol2401.cb3e470d09cf",
+      "course_code": "BIOL2401",
+      "name": "基础生物化学",
+      "credits": "2",
+      "aliases": [
+        "Fundamentals of Biochemistry"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 3,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.biol2408.d265ddc1d770",
+      "course_code": "BIOL2408",
+      "name": "基础生物化学实验",
+      "credits": "1",
+      "aliases": [
+        "Fundamentals of Biochemistry Lab"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 3,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.pe1001.c47a434366c9",
+      "course_code": "PE1001",
+      "name": "体育 Ⅰ",
+      "credits": "1",
+      "aliases": [
+        "Physical Education Ⅰ"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 1,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.pe1002.a41e96d53ff1",
+      "course_code": "PE1002",
+      "name": "体育 Ⅱ",
+      "credits": "1",
+      "aliases": [
+        "Physical Education Ⅱ"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.pe1003.20501fde4d09",
+      "course_code": "PE1003",
+      "name": "体育 Ⅲ",
+      "credits": "1",
+      "aliases": [
+        "Physical Education Ⅲ"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 3,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.pe1004.94d442734fe4",
+      "course_code": "PE1004",
+      "name": "体育 Ⅳ",
+      "credits": "1",
+      "aliases": [
+        "Physical Education Ⅳ"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 4,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.gc1220.70d645992a6e",
+      "course_code": "GC1220",
+      "name": "军事技能训练",
+      "credits": "2",
+      "aliases": [
+        "Military Skills Training"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": false,
+      "recommended_term": 1,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.gc1227.81f4b741bc3a",
+      "course_code": "GC1227",
+      "name": "军事理论",
+      "credits": "2",
+      "aliases": [
+        "Military Theory"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": false,
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.marx1025.7e9a3def4402",
+      "course_code": "MARX1025",
+      "name": "国家安全教育",
+      "credits": "1",
+      "aliases": [
+        "National Security Education"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": false,
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.gc1228.b76d80a7c8b1",
+      "course_code": "GC1228",
+      "name": "大学生创新创业基础",
+      "credits": "2",
+      "aliases": [
+        "Innovation and Entrepreneurship Basics for College Students"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [
+        "ecology.innovation"
+      ],
+      "counts_toward_progress": true,
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.arge3106.ac389f93ff51",
+      "course_code": "ARGE3106",
+      "name": "学科导论",
+      "credits": "1",
+      "aliases": [
+        "Discipline Introduction"
+      ],
+      "primary_requirement_id": "ecology.professional-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 1,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol2101.7149294609a4",
+      "course_code": "ECOL2101",
+      "name": "生态学专业创新创业课程",
+      "credits": "1",
+      "aliases": [
+        "Ecology Innovation and Entrepreneurship Course"
+      ],
+      "primary_requirement_id": "ecology.professional-required",
+      "tag_requirement_ids": [
+        "ecology.innovation"
+      ],
+      "counts_toward_progress": true,
+      "recommended_term": 3,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.arge3109.58e33823e616",
+      "course_code": "ARGE3109",
+      "name": "自然地理学",
+      "credits": "2",
+      "aliases": [
+        "Physical Geography"
+      ],
+      "primary_requirement_id": "ecology.professional-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 4,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.biol3301.0a6e0d2bdaac",
+      "course_code": "BIOL3301",
+      "name": "基础微生物学",
+      "credits": "2",
+      "aliases": [
+        "Fundamental Microbiology"
+      ],
+      "primary_requirement_id": "ecology.professional-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.biol3308.322db8323434",
+      "course_code": "BIOL3308",
+      "name": "基础微生物学实验",
+      "credits": "0.5",
+      "aliases": [
+        "Fundamentals of Microbiology Lab"
+      ],
+      "primary_requirement_id": "ecology.professional-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.arge3133.b26a138c1934",
+      "course_code": "ARGE3133",
+      "name": "土壤学",
+      "credits": "2",
+      "aliases": [
+        "Soil Science"
+      ],
+      "primary_requirement_id": "ecology.professional-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 4,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.arge4213.7d117b6c10b2",
+      "course_code": "ARGE4213",
+      "name": "资源环境分析（含实验）",
+      "credits": "2",
+      "aliases": [
+        "Methods of Soil, Plant and Fertilizer Analysis（including experiments）"
+      ],
+      "primary_requirement_id": "ecology.professional-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 5,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4169.d3af38f0d7f6",
+      "course_code": "ECOL4169",
+      "name": "植物学I",
+      "credits": "2",
+      "aliases": [
+        "Botany I"
+      ],
+      "primary_requirement_id": "ecology.professional-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 3,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4171.61fff623992d",
+      "course_code": "ECOL4171",
+      "name": "动物学",
+      "credits": "2",
+      "aliases": [
+        "Zoology"
+      ],
+      "primary_requirement_id": "ecology.professional-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 3,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4172.83aa55366f3a",
+      "course_code": "ECOL4172",
+      "name": "动物学实验",
+      "credits": "1",
+      "aliases": [
+        "Zoology Lab"
+      ],
+      "primary_requirement_id": "ecology.professional-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 3,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4170.0cd055dc759a",
+      "course_code": "ECOL4170",
+      "name": "植物学II",
+      "credits": "2",
+      "aliases": [
+        "Botany II"
+      ],
+      "primary_requirement_id": "ecology.professional-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 4,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.crop3204.452f546dfb55",
+      "course_code": "CROP3204",
+      "name": "遗传学",
+      "credits": "2",
+      "aliases": [
+        "Genetics"
+      ],
+      "primary_requirement_id": "ecology.professional-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 4,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.crop3205.d41e75260118",
+      "course_code": "CROP3205",
+      "name": "遗传学实验",
+      "credits": "1",
+      "aliases": [
+        "Genetics Lab"
+      ],
+      "primary_requirement_id": "ecology.professional-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 4,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4102.f659eb635f42",
+      "course_code": "ECOL4102",
+      "name": "普通生态学Ⅰ（个体、种群）",
+      "credits": "2",
+      "aliases": [
+        "General Ecology I （Individual, Population）"
+      ],
+      "primary_requirement_id": "ecology.professional-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 4,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4103.154b69ce1aff",
+      "course_code": "ECOL4103",
+      "name": "普通生态学Ⅱ（群落、生态系统）",
+      "credits": "2",
+      "aliases": [
+        "General Ecology II （Community, Ecosystem）"
+      ],
+      "primary_requirement_id": "ecology.professional-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 4,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4104.668a447d95fa",
+      "course_code": "ECOL4104",
+      "name": "普通生态学Ⅲ（景观、区域和生物圈）",
+      "credits": "2",
+      "aliases": [
+        "General Ecology III （Landscape, Region and Biosphere）"
+      ],
+      "primary_requirement_id": "ecology.professional-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 5,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4105.d243a55505fb",
+      "course_code": "ECOL4105",
+      "name": "生理生态学",
+      "credits": "2",
+      "aliases": [
+        "Physiological Ecology"
+      ],
+      "primary_requirement_id": "ecology.professional-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 5,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol3110b.7e391427a500",
+      "course_code": "ECOL3110B",
+      "name": "进化生态学 （双语）",
+      "credits": "2",
+      "aliases": [
+        "Evolutionary Ecology"
+      ],
+      "primary_requirement_id": "ecology.professional-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 5,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.arge4284.4c13969b5bbb",
+      "course_code": "ARGE4284",
+      "name": "生态工程学（项目引导式课程）",
+      "credits": "2",
+      "aliases": [
+        "Ecological Engineering"
+      ],
+      "primary_requirement_id": "ecology.professional-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 6,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4151.045d82a4eb76",
+      "course_code": "ECOL4151",
+      "name": "生态学实验",
+      "credits": "3",
+      "aliases": [
+        "Ecology Lab"
+      ],
+      "primary_requirement_id": "ecology.professional-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 5,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4167.b7a82764d31a",
+      "course_code": "ECOL4167",
+      "name": "专业文献阅读",
+      "credits": "2",
+      "aliases": [
+        "Literature reading"
+      ],
+      "primary_requirement_id": "ecology.professional-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 6,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.gc4001.e6e9b2579470",
+      "course_code": "GC4001",
+      "name": "大学生创新训练计划（SRT）",
+      "credits": "1",
+      "aliases": [
+        "Program for Student Innovation through Research and Training （SRT）"
+      ],
+      "primary_requirement_id": "ecology.professional-elective",
+      "tag_requirement_ids": [
+        "ecology.research-track",
+        "ecology.innovation"
+      ],
+      "counts_toward_progress": true,
+      "recommended_term": 6,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4144.4ae875528602",
+      "course_code": "ECOL4144",
+      "name": "统计生态学",
+      "credits": "3",
+      "aliases": [
+        "Statistical Ecology"
+      ],
+      "primary_requirement_id": "ecology.professional-elective",
+      "tag_requirement_ids": [
+        "ecology.research-track"
+      ],
+      "counts_toward_progress": true,
+      "recommended_term": 6,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4112.d3985012586e",
+      "course_code": "ECOL4112",
+      "name": "土壤生态学",
+      "credits": "2",
+      "aliases": [
+        "Soil Ecology"
+      ],
+      "primary_requirement_id": "ecology.professional-elective",
+      "tag_requirement_ids": [
+        "ecology.research-track"
+      ],
+      "counts_toward_progress": true,
+      "recommended_term": 5,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4114.14925fa0b123",
+      "course_code": "ECOL4114",
+      "name": "微生物生态学",
+      "credits": "2",
+      "aliases": [
+        "Microbial Ecology"
+      ],
+      "primary_requirement_id": "ecology.professional-elective",
+      "tag_requirement_ids": [
+        "ecology.research-track"
+      ],
+      "counts_toward_progress": true,
+      "recommended_term": 5,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4161.dfff431efd2e",
+      "course_code": "ECOL4161",
+      "name": "植物生态学",
+      "credits": "2",
+      "aliases": [
+        "Plant Ecology"
+      ],
+      "primary_requirement_id": "ecology.professional-elective",
+      "tag_requirement_ids": [
+        "ecology.research-track"
+      ],
+      "counts_toward_progress": true,
+      "recommended_term": 4,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4123b.7bb4008113cd",
+      "course_code": "ECOL4123B",
+      "name": "生态毒理学（双语）",
+      "credits": "2",
+      "aliases": [
+        "Ecotoxicology"
+      ],
+      "primary_requirement_id": "ecology.professional-elective",
+      "tag_requirement_ids": [
+        "ecology.research-track"
+      ],
+      "counts_toward_progress": true,
+      "recommended_term": 6,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4150.e13da0fad5a9",
+      "course_code": "ECOL4150",
+      "name": "农业生态学",
+      "credits": "2",
+      "aliases": [
+        "Agricultural Ecology"
+      ],
+      "primary_requirement_id": "ecology.professional-elective",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 5,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4152.d31c89174bb7",
+      "course_code": "ECOL4152",
+      "name": "植物生理与分子生态学实验",
+      "credits": "2",
+      "aliases": [
+        "Plant Physiology and Molecular Ecology Lab"
+      ],
+      "primary_requirement_id": "ecology.professional-elective",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 6,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4117.92cbd3cfe20b",
+      "course_code": "ECOL4117",
+      "name": "分子生态学",
+      "credits": "2",
+      "aliases": [
+        "Molecular Ecology"
+      ],
+      "primary_requirement_id": "ecology.professional-elective",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 5,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4154.267a4b9a6d4f",
+      "course_code": "ECOL4154",
+      "name": "生物多样性及保护",
+      "credits": "2",
+      "aliases": [
+        "Biodiversity and Conservation"
+      ],
+      "primary_requirement_id": "ecology.professional-elective",
+      "tag_requirement_ids": [
+        "ecology.innovation"
+      ],
+      "counts_toward_progress": true,
+      "recommended_term": 7,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4162.d66ecc1da626",
+      "course_code": "ECOL4162",
+      "name": "动物生态学",
+      "credits": "2",
+      "aliases": [
+        "Animal Ecology"
+      ],
+      "primary_requirement_id": "ecology.professional-elective",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 4,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4155.a1b0c1ec093d",
+      "course_code": "ECOL4155",
+      "name": "生态模型",
+      "credits": "2",
+      "aliases": [
+        "Ecological Model"
+      ],
+      "primary_requirement_id": "ecology.professional-elective",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 6,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4165.25dcfd884bb1",
+      "course_code": "ECOL4165",
+      "name": "生物信息学概论",
+      "credits": "2",
+      "aliases": [
+        "Introduction to bioinformatics"
+      ],
+      "primary_requirement_id": "ecology.professional-elective",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 6,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol3105.78a73b38aceb",
+      "course_code": "ECOL3105",
+      "name": "污染生态学",
+      "credits": "2",
+      "aliases": [
+        "Pollution Ecology"
+      ],
+      "primary_requirement_id": "ecology.professional-elective",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 5,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4157.2c5d5e0607f7",
+      "course_code": "ECOL4157",
+      "name": "修复生态学",
+      "credits": "2",
+      "aliases": [
+        "Restoration Ecology"
+      ],
+      "primary_requirement_id": "ecology.professional-elective",
+      "tag_requirement_ids": [
+        "ecology.innovation"
+      ],
+      "counts_toward_progress": true,
+      "recommended_term": 5,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4158.31aefaec3c55",
+      "course_code": "ECOL4158",
+      "name": "全球变化生态学",
+      "credits": "2",
+      "aliases": [
+        "Global Change Ecology"
+      ],
+      "primary_requirement_id": "ecology.professional-elective",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 6,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ecology-2024.arge3119.a51ec56e79db",
+      "course_code": "ARGE3119",
+      "name": "环境地学",
+      "credits": "2",
+      "aliases": [
+        "Environmental Geoscience"
+      ],
+      "primary_requirement_id": "ecology.professional-elective",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 7,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ecology-2024.ense3108.6313f3d24621",
+      "course_code": "ENSE3108",
+      "name": "环境监测",
+      "credits": "2",
+      "aliases": [
+        "Environmental Monitoring"
+      ],
+      "primary_requirement_id": "ecology.professional-elective",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 7,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4164.be3333420968",
+      "course_code": "ECOL4164",
+      "name": "水生生态学",
+      "credits": "2",
+      "aliases": [
+        "Aquatic Ecology"
+      ],
+      "primary_requirement_id": "ecology.professional-elective",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 6,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4163.5c08c5e7e266",
+      "course_code": "ECOL4163",
+      "name": "海岸带生态学",
+      "credits": "2",
+      "aliases": [
+        "Coastal Zone Ecology"
+      ],
+      "primary_requirement_id": "ecology.professional-elective",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 5,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ecology-2024.arge3112.40733d99f652",
+      "course_code": "ARGE3112",
+      "name": "节水农业理论与技术",
+      "credits": "2",
+      "aliases": [
+        "Theory and Technology of Water-Saving Agriculture"
+      ],
+      "primary_requirement_id": "ecology.professional-elective",
+      "tag_requirement_ids": [
+        "ecology.innovation"
+      ],
+      "counts_toward_progress": true,
+      "recommended_term": 6,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ecology-2024.arge4114.537a7d080627",
+      "course_code": "ARGE4114",
+      "name": "水土保持",
+      "credits": "2",
+      "aliases": [
+        "Soil and Water Conservation"
+      ],
+      "primary_requirement_id": "ecology.professional-elective",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 7,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ecology-2024.arge4151.c7103eaff5c1",
+      "course_code": "ARGE4151",
+      "name": "地理信息系统",
+      "credits": "1",
+      "aliases": [
+        "Geographic Information System"
+      ],
+      "primary_requirement_id": "ecology.professional-elective",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 6,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ecology-2024.ense4194.7520d4bdeb71",
+      "course_code": "ENSE4194",
+      "name": "水环境化学",
+      "credits": "2",
+      "aliases": [
+        "Aquatic Environmental Chemistry"
+      ],
+      "primary_requirement_id": "ecology.professional-elective",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 5,
+      "selection_mode": "SELF_SELECT"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol3113.1b7e1a5a3042",
+      "course_code": "ECOL3113",
+      "name": "生态学认知实习I（人文和环境）",
+      "credits": "1",
+      "aliases": [
+        "Cognition Practice I in Ecology"
+      ],
+      "primary_requirement_id": "ecology.practice",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 3,
+      "selection_mode": "ASSIGNED"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4130.f6fc014456ff",
+      "course_code": "ECOL4130",
+      "name": "生态学认知实习II（动植物识别）",
+      "credits": "1",
+      "aliases": [
+        "Cognition Practice II in Ecology"
+      ],
+      "primary_requirement_id": "ecology.practice",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 4,
+      "selection_mode": "ASSIGNED"
+    },
+    {
+      "course_id": "njau.ecology-2024.arge4108.beb72d1d18b7",
+      "course_code": "ARGE4108",
+      "name": "土壤、地质与生态学综合实习",
+      "credits": "1",
+      "aliases": [
+        "Integrated Practice in Soil, Geology and Ecology"
+      ],
+      "primary_requirement_id": "ecology.practice",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 4,
+      "selection_mode": "ASSIGNED"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4143.d4b9ed7627db",
+      "course_code": "ECOL4143",
+      "name": "海岸带生态实习",
+      "credits": "1",
+      "aliases": [
+        "Practice in Ecology of Coastal Zone"
+      ],
+      "primary_requirement_id": "ecology.practice",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 5,
+      "selection_mode": "ASSIGNED"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4166.b1bfd20a39c6",
+      "course_code": "ECOL4166",
+      "name": "生态学野外综合实习",
+      "credits": "2",
+      "aliases": [
+        "Field Practice in Ecology"
+      ],
+      "primary_requirement_id": "ecology.practice",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 6,
+      "selection_mode": "ASSIGNED"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4136.52b3be042f0f",
+      "course_code": "ECOL4136",
+      "name": "生态工程实习",
+      "credits": "2",
+      "aliases": [
+        "Practice in Ecological Engineering"
+      ],
+      "primary_requirement_id": "ecology.practice",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 6,
+      "selection_mode": "ASSIGNED"
+    },
+    {
+      "course_id": "njau.ecology-2024.ense4146.45b25a126e22",
+      "course_code": "ENSE4146",
+      "name": "专业综合能力训练",
+      "credits": "1",
+      "aliases": [
+        "Comprehensive Specialized Skills Training"
+      ],
+      "primary_requirement_id": "ecology.practice",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 7,
+      "selection_mode": "ASSIGNED"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4116.5e010147287d",
+      "course_code": "ECOL4116",
+      "name": "科研基础训练",
+      "credits": "1",
+      "aliases": [
+        "Basic Scientific Research Training"
+      ],
+      "primary_requirement_id": "ecology.practice",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 7,
+      "selection_mode": "ASSIGNED"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4137.38c37cf7a8ea",
+      "course_code": "ECOL4137",
+      "name": "生产实习",
+      "credits": "2",
+      "aliases": [
+        "Productive Practice"
+      ],
+      "primary_requirement_id": "ecology.practice",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 7,
+      "selection_mode": "ASSIGNED"
+    },
+    {
+      "course_id": "njau.ecology-2024.ecol4168.1220285fa4ec",
+      "course_code": "ECOL4168",
+      "name": "毕业实习及毕业论文/设计",
+      "credits": "8",
+      "aliases": [
+        "Undergraduate Internship and Thesis Writing/Design"
+      ],
+      "primary_requirement_id": "ecology.practice",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": true,
+      "recommended_term": 8,
+      "selection_mode": "ASSIGNED"
+    },
+    {
+      "course_id": "njau.ecology-2024.gc1105.9d6f4a69cc77",
+      "course_code": "GC1105",
+      "name": "大学生心理健康教育",
+      "credits": "2",
+      "aliases": [
+        "Psychological Health Education"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": false,
+      "recommended_term": 1,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.gc1104.5380eb4a533f",
+      "course_code": "GC1104",
+      "name": "大学生安全教育",
+      "credits": "1",
+      "aliases": [
+        "Safety Education for University Students"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": false,
+      "recommended_term": 1,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.gc1101.b9ecdf4cbc58",
+      "course_code": "GC1101",
+      "name": "生涯规划与职业发展 Ⅰ",
+      "credits": "0.5",
+      "aliases": [
+        "Life Planning and Career Development Ⅰ"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [
+        "ecology.innovation"
+      ],
+      "counts_toward_progress": false,
+      "recommended_term": 2,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.gc1102.49643c588378",
+      "course_code": "GC1102",
+      "name": "生涯规划与职业发展 Ⅱ",
+      "credits": "0.5",
+      "aliases": [
+        "Life Planning and Career Development Ⅱ"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [
+        "ecology.innovation"
+      ],
+      "counts_toward_progress": false,
+      "recommended_term": 5,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.gc1201.949c64db7fe7",
+      "course_code": "GC1201",
+      "name": "大学生社会实践",
+      "credits": "1",
+      "aliases": [
+        "Social Practice for Undergraduates"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": false,
+      "recommended_term": 7,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.rrc1004.415ade5e430d",
+      "course_code": "RRC1004",
+      "name": "美学与大学生艺术素养（ACCS）",
+      "credits": "1",
+      "aliases": [
+        "Aesthetics and the Cultivation of College Students, ACCS"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": false,
+      "recommended_term": null,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.gc1222.6eca4f8dc7b9",
+      "course_code": "GC1222",
+      "name": "大学生美育实践",
+      "credits": "1",
+      "aliases": [
+        "College Students' aesthetic education practice"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": false,
+      "recommended_term": 7,
+      "selection_mode": "AUTO_PRELOADED"
+    },
+    {
+      "course_id": "njau.ecology-2024.rrc1003.5820e2b27a4f",
+      "course_code": "RRC1003",
+      "name": "耕读教育理论",
+      "credits": "1",
+      "aliases": [
+        "Theory of Farming and Reading Education"
+      ],
+      "primary_requirement_id": "ecology.public-required",
+      "tag_requirement_ids": [],
+      "counts_toward_progress": false,
+      "recommended_term": null,
+      "selection_mode": "AUTO_PRELOADED"
+    }
+  ]
 }

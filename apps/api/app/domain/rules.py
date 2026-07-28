@@ -10,6 +10,7 @@ from app.domain.enums import (
     CountingMode,
     RequirementKind,
 )
+from app.domain.matcher import normalize_course_name
 
 
 class RequirementRule(StrictModel):
@@ -39,7 +40,17 @@ class RuleSet(StrictModel):
             for requirement in self.requirements
         }
 
+        catalog_identities: dict[tuple[str, Decimal], str] = {}
         for course in self.catalog:
+            identity = (normalize_course_name(course.name), course.credits)
+            existing_id = catalog_identities.get(identity)
+            if existing_id is not None:
+                raise ValueError(
+                    f"courses {existing_id} and {course.course_id} have the same "
+                    "normalized name and credit and must be fully merged"
+                )
+            catalog_identities[identity] = course.course_id
+
             primary_rule = requirements_by_id.get(course.primary_requirement_id)
             if primary_rule is None:
                 raise ValueError(

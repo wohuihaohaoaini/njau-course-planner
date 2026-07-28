@@ -1,71 +1,103 @@
-# Task 4 Report: Embedded Import and Course Status Review
+# Task 4 Report: Publish Five 2024 Program Catalogs
 
-## Scope
+## Status
 
-- Added `variant?: "standalone" | "embedded"` and `onBack?: () => void` to `LocalCourseImportPanel`.
-- Kept standalone rendering as the existing full-page `<main>` experience. The embedded variant renders a non-full-screen `<section>`, retains the browser-local/no-save privacy statement, and exposes a return command when `onBack` is supplied.
-- Removed the transcript-confirmation `courseCode` input only. The shared course contract and privacy projection remain unchanged.
-- Added `CourseStatusReview`, which separates completed and current-term courses, keeps source course attribute and source course system visible as separate fields, and preserves import order when continuing.
-- Current-term options map exactly to `SELECTED_STABLE` + `SELF_SELECT`, `LOTTERY_PENDING` + `LOTTERY`, `AUTO_PRELOADED` + `AUTO_PRELOADED`, and `IN_PROGRESS` + `SELF_SELECT`.
+Implemented and verified. The public API now publishes exactly these five program IDs:
 
-## RED Evidence
+- `agricultural-resources-environment-2024`
+- `ecology-2024`
+- `environmental-science-2024`
+- `environmental-engineering-2024`
+- `honors-environmental-biology-2024`
 
-1. `corepack pnpm --dir apps/web exec vitest run src/features/local-import/LocalCourseImportPanel.test.tsx`
-   - Failed as expected: `variant="embedded"` still rendered `<main class="min-h-screen bg-[#f5f6f7] ...>`, proving the new embedded-wrapper assertion exercised missing behavior.
-2. `corepack pnpm --dir apps/web exec vitest run src/features/student-flow/CourseStatusReview.test.tsx`
-   - Failed as expected: Vite could not resolve `./CourseStatusReview`, proving the status-review component did not yet exist.
+`njau-common-2024` remains internal. The existing public-offering seed call and offering artifacts were left intact.
 
-## GREEN and Verification
+## Source Publication
 
-- Targeted tests:
-  `corepack pnpm --dir apps/web exec vitest run src/features/local-import/LocalCourseImportPanel.test.tsx src/features/student-flow/CourseStatusReview.test.tsx`
-  - Passed: 2 files, 7 tests.
-- Full web tests:
-  `$env:CI='true'; corepack pnpm --dir apps/web test`
-  - Passed: 15 files, 74 tests.
-- TypeScript:
-  `corepack pnpm --dir apps/web exec tsc --noEmit --pretty false`
-  - Passed with no diagnostics.
-- ESLint:
-  `corepack pnpm --dir apps/web lint`
-  - Passed with no diagnostics.
-- `git diff --check` found no whitespace errors.
-- UTF-8 checks used `Get-Content -Encoding utf8` for key Chinese text and an `rg` scan for replacement-character and common mojibake markers over all four source/test files; no garbled-text matches were found. `rg` confirms `课程代码` occurs only in the regression assertion that verifies the input is absent.
+| Program | Source SHA-256 | Parsed candidates | Catalog entries | Total credits |
+| --- | --- | ---: | ---: | ---: |
+| Agricultural Resources and Environment | `df9510693212e0f50a946d9a2eccd2de05b716e79834f0822c09a9177d6b7125` | 119 | 119 | 155.5 |
+| Ecology | `a5a17165a1f5f6718224a8bb968a3751a71299c3fc9105adecb436c5cc499fa5` | 110 | 110 | 159.5 |
+| Environmental Science | `b3948515ff211978e85c82f3a5f78aadb1e6615897cf29a33c2bffd1b4b3183b` | 109 | 109 | 160 |
+| Environmental Engineering | `720cd7633cc6df3618072fb0bcec75142bbeea6b39a43f94fc28842e8612bb1c` | 106 | 106 | 165 |
+| Honors Environmental Biology | `357f77962aaa2cdda094cd7a58717a4efcb5aab4bd80782c227c142fae823e8d` | 118 | 118 | 157.5 |
 
-## Changed Files
+The checked-in manifest records every candidate's source row hash, section path, original term text, normalized catalog identity, markers, requirement mapping, and recommended term. Seven candidates per program have nonstandard or missing term text and all publish with `recommended_term=null`.
 
-- `apps/web/src/features/local-import/LocalCourseImportPanel.tsx`
-- `apps/web/src/features/local-import/LocalCourseImportPanel.test.tsx`
-- `apps/web/src/features/student-flow/CourseStatusReview.tsx`
-- `apps/web/src/features/student-flow/CourseStatusReview.test.tsx`
-- `.superpowers/sdd/task-4-report.md`
+## Rule Modeling
+
+- Exact source headings drive mappings. Professional required courses use `AUTO_PRELOADED`, professional electives use `SELF_SELECT`, and practice candidates use `ASSIGNED` under an excluded practice requirement.
+- Research groups remain primary professional electives and also carry an `ADDITIONAL_TAG` active only for `RECOMMENDATION_TRACK`.
+- Innovation courses preserve the source `*` marker as a zero-minimum tag excluded from displayed progress without changing primary credit ownership.
+- Each program has stable `cultural-quality`, `professor-open-research`, and `other-major-recommended` requirements with no guessed catalog courses.
+- Environmental engineering has an all-goal 6.5-credit limited-elective tag containing exactly `工程制图实验`, `电工学`, `物理性污染控制`, and `给水排水管网`. Its other-major requirement name preserves the confirmed non-record notice.
+- Honors courses whose sanitized public code ends in `H` carry an all-goal 8-credit honors tag.
+- Honors lectures are a 20-item, 2-credit manual checklist. Summer interterm is a 3-item, 2-credit manual checklist. Ordinary uploaded records cannot complete either checklist, and the planner emits no normal course recommendation for them.
+- Common and program catalogs are merged by normalized name plus source credits. A duplicate deterministically prefers the program mapping, preventing ambiguous name-and-credit analysis matches.
+
+## Generator And Trust Boundary
+
+Added `scripts/import_curriculum_catalog.py`. It validates the exact source hashes and candidate counts before writing canonical UTF-8 JSON. Re-running it twice produces byte-identical artifacts, and regenerated bytes must match the checked-in files.
+
+Trust-boundary tests cover:
+
+- exactly five public program artifacts and metadata records;
+- exact source hashes, candidate counts, source totals, and every requirement minimum;
+- unique catalog IDs and normalized name-plus-credit identities;
+- candidate-to-course evidence, marker definitions, section evidence, and term evidence;
+- nonstandard terms with no recommended term;
+- excluded practice mappings and selection modes;
+- research, environmental-engineering limited-elective, and honors tag memberships;
+- special requirements without invented catalog entries;
+- deterministic source regeneration.
+
+## TDD Evidence
+
+1. Initial RED: focused publication tests reported 10 failures and 4 passes because three program artifacts, the manifest, metadata, public API rows, and `MANUAL_CHECKLIST` were absent.
+2. Manual behavior RED: two tests failed because uploaded lecture records counted toward manual progress and the planner emitted `WATCH_REQUIREMENT`.
+3. Merge RED: the repository test failed because no deterministic `merge_catalogs` helper existed.
+4. Manifest RED: the full-total assertion exposed `160` serialized as `16`, tracing to integer trailing-zero removal in `decimal_text`.
+5. GREEN: each focused regression passed after its minimal implementation, followed by the focused and full suites below.
+
+## Verification
+
+- Focused seed/API: `apps/api/.venv/Scripts/python.exe -m pytest apps/api/tests/seeds/test_seed_rules.py apps/api/tests/api/test_analysis.py -q`
+  - `30 passed in 22.75s`
+- Full API: `apps/api/.venv/Scripts/python.exe -m pytest apps/api/tests -q`
+  - `263 passed in 33.78s`
+- Ruff: `apps/api/.venv/Scripts/python.exe -m ruff check apps/api scripts/import_curriculum_catalog.py`
+  - `All checks passed!`
+- Alembic: `.venv/Scripts/alembic.exe -c alembic.ini downgrade -1`, then `upgrade head`
+  - Downgrade `0004 -> 0003`, upgrade `0003 -> 0004`, final revision `0004 (head)`.
+- `git diff --check`
+  - Exit 0; no whitespace errors.
 
 ## Concerns
 
-None. The retained generic `courseCode` contract and privacy projection are intentional; this task removes only the transcript confirmation UI field.
+The deterministic regeneration test uses the supplied source directory at `C:\Users\wohuihaohaoaini\Desktop\网站使用资料` when all five source DOCX files are present. It now skips with the missing source prefixes when they are absent; every checked-in artifact, manifest, repository, and API assertion remains unconditional.
 
-## Independent Review Fixes
+## Review Fix Evidence
 
-- Completed-course rows now use the original reviewed-course index in their React key. Same-named retakes or courses from different terms therefore render as separate stable rows.
-- Added a same-name completed-course regression test. It verifies that no React duplicate-key error is logged, both rows render, and continuing preserves their original import order.
-- The privacy-boundary script now explicitly excludes `*.test.*`, `*.spec.*`, `__tests__`, `test`, `tests`, and `__mocks__` paths from each `rg` scan. Negative privacy assertions remain intact as literal terms and are no longer treated as production surfaces.
+### RED
 
-## Independent Review RED/GREEN Evidence
+1. Parser/domain/schema regressions: `apps/api/.venv/Scripts/python.exe -m pytest apps/api/tests/parsing/test_docx_curriculum.py apps/api/tests/domain/test_matcher.py apps/api/tests/domain/test_rule_engine.py apps/api/tests/db/test_public_schema.py -q`
+   - `6 failed, 22 passed`: Greek `Δ` remained in names, `RequirementProgress.kind` and `CatalogCourse.counts_toward_progress` were absent, noncounting mappings could not be modeled, duplicate normalized identities were accepted, and the mapping column was missing.
+2. Checked-artifact regressions: `apps/api/.venv/Scripts/python.exe -m pytest apps/api/tests/seeds/test_seed_rules.py -q -k "not seed_is_idempotent and not seed_reconciles and not repository_preserves and not seed_persists"`
+   - `5 failed, 13 passed, 4 deselected`: innovation remained an 8-credit displayed requirement, ecology research remained 12 credits, and course-name practice heuristics misclassified `实用笔译实践` and `作物施肥理论与实践`.
 
-1. RED: before the script fix, `powershell -ExecutionPolicy Bypass -File scripts/verify-privacy-boundary.ps1` failed on the retained negative assertions in `CourseStatusReview.test.tsx` and `to-analysis-request.test.ts`.
-2. RED: before the key fix, the same-name regression test failed with React's `Encountered two children with the same key` error for `普通生态学 I`.
-3. GREEN: `corepack pnpm --dir apps/web exec vitest run src/features/student-flow/CourseStatusReview.test.tsx` passed: 1 file, 4 tests.
-4. GREEN: `powershell -ExecutionPolicy Bypass -File scripts/verify-privacy-boundary.ps1` passed: 4 production surfaces checked.
+### Fixes
 
-## Independent Review Verification
+- Curriculum ownership now uses exact normalized section headings. Parenthesized credits populate mapping-level `counts_toward_progress=false`; matching still resolves those courses while all progress buckets remain zero.
+- Ecology research is 8 credits and is sealed by the source paragraph `须在本课程组内修满8学分`. Innovation is a hidden zero-minimum tag; the separate honors 8-credit tag is unchanged.
+- Greek `Δ` canonicalizes to marker `△` and is stripped from names. Generated IDs include the program version, while repository merging still deduplicates normalized name plus credit and fully merges aliases.
+- `RequirementProgress.kind` is published through the API. Manual checklists remain non-autocompleting and receive no recommendations.
+- Alembic revision `0004` adds non-null `course_mappings.counts_toward_progress` with a true default. Generator collisions are rejected unless merged, and exact catalog counts are sealed at `119/110/109/106/118`.
 
-- Task 4 targeted tests passed: 2 files, 8 tests.
-- Full web tests passed: 15 files, 75 tests.
-- `corepack pnpm --dir apps/web exec tsc --noEmit --pretty false` passed with no diagnostics.
-- `corepack pnpm --dir apps/web lint` passed with no diagnostics.
-- `git diff --check` passed with no whitespace errors.
-- UTF-8 validation used `Get-Content -Encoding utf8` and an `rg` scan for replacement-character and common mojibake markers on all changed files; no garbled text was found.
+### GREEN
 
-## Independent Review Concerns
-
-None.
+- Focused parser/domain/schema: `28 passed in 0.63s`.
+- Checked-in artifact tests: `18 passed, 4 deselected in 2.72s`; the four deselections were database tests intentionally excluded from this artifact-only command.
+- Focused seed/API after migration cycle: `30 passed in 22.75s`.
+- Full API: `263 passed in 33.78s`.
+- Ruff: `All checks passed!`.
+- Migration: downgrade `0004 -> 0003`, then upgrade `0003 -> 0004`; final revision `0004 (head)`.

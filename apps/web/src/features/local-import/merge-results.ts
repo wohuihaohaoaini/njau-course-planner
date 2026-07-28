@@ -16,11 +16,8 @@ function candidateKey(candidate: Readonly<ImportedCourseCandidate>): string {
   return JSON.stringify([
     candidate.source,
     normalized(candidate.courseName),
-    normalized(candidate.courseCode),
     candidate.credits ?? null,
     normalized(candidate.academicTerm),
-    normalized(candidate.courseAttribute),
-    normalized(candidate.courseSystem),
   ]);
 }
 
@@ -79,6 +76,9 @@ export function mergeLocalImportResults(
       const existing = candidates.get(key);
       candidates.set(key, existing ? {
         ...existing,
+        courseCode: existing.courseCode ?? candidate.courseCode,
+        courseAttribute: existing.courseAttribute ?? candidate.courseAttribute,
+        courseSystem: existing.courseSystem ?? candidate.courseSystem,
         confidence: lowerConfidence(existing.confidence, candidate.confidence),
         needsConfirmation: existing.needsConfirmation || candidate.needsConfirmation,
         sourceReferences: mergedReferences(

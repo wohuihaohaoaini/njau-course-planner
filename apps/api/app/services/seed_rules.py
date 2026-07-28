@@ -20,6 +20,7 @@ from app.db.models import (
 from app.db.session import SessionFactory
 from app.domain.matcher import normalize_course_name
 from app.domain.rules import RuleSet
+from app.services.seed_offerings import seed_public_offerings
 
 
 @dataclass(frozen=True)
@@ -39,6 +40,13 @@ PROGRAM_METADATA = {
         entry_year=2024,
         total_credits=None,
     ),
+    "agricultural-resources-environment-2024": ProgramSeedMetadata(
+        school="南京农业大学",
+        college="资源与环境科学学院",
+        major="农业资源与环境",
+        entry_year=2024,
+        total_credits=Decimal("155.5"),
+    ),
     "ecology-2024": ProgramSeedMetadata(
         school="南京农业大学",
         college="资源与环境科学学院",
@@ -52,6 +60,20 @@ PROGRAM_METADATA = {
         major="环境科学",
         entry_year=2024,
         total_credits=Decimal("160.0"),
+    ),
+    "environmental-engineering-2024": ProgramSeedMetadata(
+        school="南京农业大学",
+        college="资源与环境科学学院",
+        major="环境工程",
+        entry_year=2024,
+        total_credits=Decimal("165.0"),
+    ),
+    "honors-environmental-biology-2024": ProgramSeedMetadata(
+        school="南京农业大学",
+        college="金善宝书院",
+        major="生命科学实验班（环境生物学方向）",
+        entry_year=2024,
+        total_credits=Decimal("157.5"),
     ),
 }
 
@@ -178,6 +200,7 @@ def upsert_rule_set(
                     f"{course.primary_requirement_id}"
                 ),
                 "tag_requirement_ids": course.tag_requirement_ids,
+                "counts_toward_progress": course.counts_toward_progress,
                 "recommended_term": course.recommended_term,
                 "selection_mode": course.selection_mode.value,
             },
@@ -217,13 +240,18 @@ def upsert_rule_set(
 def seed_public_rules(session: Session, root: Path) -> None:
     seed_paths = [
         root / "data/rules/common/njau-2024.json",
+        root
+        / "data/rules/programs/agricultural-resources-environment-2024.json",
         root / "data/rules/programs/ecology-2024-summary.json",
         root / "data/rules/programs/environmental-science-2024-summary.json",
+        root / "data/rules/programs/environmental-engineering-2024.json",
+        root / "data/rules/programs/honors-environmental-biology-2024.json",
     ]
     for path in seed_paths:
         rule_set = load_seed_file(path)
         with session.begin_nested():
             upsert_rule_set(session, rule_set, path)
+    seed_public_offerings(session, root)
     session.commit()
 
 

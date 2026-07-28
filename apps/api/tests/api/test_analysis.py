@@ -48,7 +48,63 @@ def test_analysis_returns_versioned_evidence_without_database_writes() -> None:
     assert response.status_code == 200
     assert response.json()["program_version_id"] == "ecology-2024"
     assert all(item["evidence"] for item in response.json()["progress"])
+    assert all(item["kind"] for item in response.json()["progress"])
     assert before == after
+
+
+def test_manual_checklist_kind_is_exposed_without_auto_completion() -> None:
+    request = payload()
+    request["program_version_id"] = "honors-environmental-biology-2024"
+    request["courses"] = []
+
+    response = client.post("/api/v1/analysis/course-plan", json=request)
+
+    assert response.status_code == 200
+    manual = [
+        item
+        for item in response.json()["progress"]
+        if item["kind"] == "MANUAL_CHECKLIST"
+    ]
+    assert {item["requirement_id"].rsplit(".", 1)[-1] for item in manual} == {
+        "honors-lectures",
+        "summer-interterm",
+    }
+    assert all(item["completed_credits"] == "0" for item in manual)
+    manual_ids = {item["requirement_id"] for item in manual}
+    assert not any(
+        recommendation["target_requirement_id"] in manual_ids
+        for recommendation in response.json()["recommendations"]
+    )
+
+
+def test_professor_open_research_course_counts_by_confirmed_system() -> None:
+    request = payload()
+    request["courses"] = [
+        {
+            "record_id": "open-research-1",
+            "course_name": "杀菌剂作用机理与抗药性",
+            "credits": "1.0",
+            "academic_year": "2025-2026",
+            "term": 1,
+            "source_attribute": "选修",
+            "source_system": "教授开放研究课",
+            "status": "COMPLETED",
+        }
+    ]
+
+    response = client.post("/api/v1/analysis/course-plan", json=request)
+
+    assert response.status_code == 200
+    body = response.json()
+    progress = next(
+        item
+        for item in body["progress"]
+        if item["requirement_id"] == "ecology.professor-open-research"
+    )
+    assert Decimal(progress["completed_credits"]) == Decimal("1.0")
+    assert progress["completed_courses"] == 1
+    assert progress["confidence"] == "MEDIUM"
+    assert body["unresolved_courses"] == []
 
 
 def test_analysis_rejects_grade_field() -> None:
@@ -109,8 +165,11 @@ def test_programs_lists_only_supported_public_programs() -> None:
 
     assert response.status_code == 200
     assert {program["id"] for program in response.json()} == {
+        "agricultural-resources-environment-2024",
         "ecology-2024",
+        "environmental-engineering-2024",
         "environmental-science-2024",
+        "honors-environmental-biology-2024",
     }
 
 

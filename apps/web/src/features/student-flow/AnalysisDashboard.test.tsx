@@ -2,7 +2,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import type { AnalysisResponse, ProgramSummary } from "@/lib/api/client";
+import type { AnalysisResponse, OfferingCatalogResponse, ProgramSummary } from "@/lib/api/client";
 
 import type { ReviewedCourse, StudentProfile } from "./contracts";
 import { AnalysisDashboard } from "./AnalysisDashboard";
@@ -13,7 +13,7 @@ const profile: StudentProfile = {
   entryYear: 2024,
   currentAcademicYear: "2026-2027",
   currentTerm: 1,
-  campus: "WEIGANG",
+  campus: "BINJIANG",
   goal: "NORMAL",
 };
 
@@ -67,6 +67,7 @@ const result: AnalysisResponse = {
   progress: [
     {
       requirement_id: "major-core",
+      kind: "ORDINARY",
       name: "专业核心课程",
       required_credits: "20",
       required_courses: 10,
@@ -87,6 +88,7 @@ const result: AnalysisResponse = {
     },
     {
       requirement_id: "general-education",
+      kind: "GENERAL_EDUCATION",
       name: "通识教育核心课",
       required_credits: "2",
       required_courses: 1,
@@ -157,6 +159,26 @@ const result: AnalysisResponse = {
   ],
 };
 
+const availableOfferings: OfferingCatalogResponse = {
+  academic_year: "2026-2027",
+  term: 1,
+  campus: "BINJIANG",
+  status: "AVAILABLE",
+  source_versions: ["2026-2027-1"],
+  offerings: [],
+};
+
+const activeOfferingResult: AnalysisResponse = {
+  ...result,
+  progress: [{
+    ...result.progress[0],
+    requirement_id: "ecology.cultural-quality",
+    name: "文化素质选修",
+    remaining_after_stable_credits: "2",
+    remaining_after_stable_courses: 0,
+  }],
+};
+
 function renderDashboard(response: AnalysisResponse = result, onRestart = vi.fn()) {
   return {
     onRestart,
@@ -166,7 +188,9 @@ function renderDashboard(response: AnalysisResponse = result, onRestart = vi.fn(
         profile={profile}
         program={program}
         result={response}
+        offeringState={{ kind: "IDLE" }}
         onRestart={onRestart}
+        onRetryOfferings={vi.fn()}
       />,
     ),
   };
@@ -178,6 +202,12 @@ afterEach(() => {
 });
 
 describe("analysis dashboard", () => {
+  test("renders the Binjiang campus label", () => {
+    renderDashboard(undefined, vi.fn());
+
+    expect(screen.getByText("滨江校区")).toBeInTheDocument();
+  });
+
   test("renders course study progress with separate completed, stable, lottery, and remaining values", () => {
     renderDashboard();
 
@@ -199,6 +229,139 @@ describe("analysis dashboard", () => {
     }
     expect(within(majorCore).getByText("稳定已选后仍需 13 学分 · 7 门课程；待中签成功后仍需 11 学分 · 4 门课程。")).toBeInTheDocument();
     expect(within(majorCore).getByRole("progressbar", { name: "专业核心课程已完成进度" })).toHaveAttribute("aria-valuenow", "20");
+  });
+
+  test("renders manual checklist requirements as never-automatic checklist rows", () => {
+    renderDashboard({
+      ...result,
+      progress: [{
+        ...result.progress[0],
+        kind: "MANUAL_CHECKLIST",
+        name: "人工材料核对",
+        completed_credits: "20",
+        required_credits: "20",
+      }],
+      recommendations: [],
+    });
+
+    const row = screen.getByTestId("requirement-row-0");
+    expect(within(row).getByText("人工核对")).toBeInTheDocument();
+    expect(within(row).getByText("此项需人工核对，系统不会自动完成。")).toBeInTheDocument();
+    expect(within(row).queryByRole("progressbar")).not.toBeInTheDocument();
+    expect(screen.getByText("当前没有需要新增处理的课程建议。")).toBeInTheDocument();
+  });
+
+  test("keeps retry focus through loading and moves it to the visible offering heading", async () => {
+    const user = userEvent.setup();
+    const onRetryOfferings = vi.fn();
+    const view = render(
+      <AnalysisDashboard
+        courses={courses}
+        offeringState={{ kind: "ERROR" }}
+        onRestart={vi.fn()}
+        onRetryOfferings={onRetryOfferings}
+        profile={profile}
+        program={program}
+        result={activeOfferingResult}
+      />,
+    );
+    const retryButton = screen.getByRole("button", { name: "重试开课目录" });
+
+    retryButton.focus();
+    await user.click(retryButton);
+    view.rerender(
+      <AnalysisDashboard
+        courses={courses}
+        offeringState={{ kind: "LOADING" }}
+        onRestart={vi.fn()}
+        onRetryOfferings={onRetryOfferings}
+        profile={profile}
+        program={program}
+        result={activeOfferingResult}
+      />,
+    );
+
+    expect(document.activeElement).toBe(retryButton);
+    expect(retryButton).toBeDisabled();
+    expect(retryButton).toHaveAccessibleName("正在加载开课目录");
+    view.rerender(
+      <AnalysisDashboard
+        courses={courses}
+        offeringState={{ kind: "READY", response: availableOfferings }}
+        onRestart={vi.fn()}
+        onRetryOfferings={onRetryOfferings}
+        profile={profile}
+        program={program}
+        result={activeOfferingResult}
+      />,
+    );
+
+    const offeringTitle = screen.getByRole("heading", { name: "本学期开课建议" });
+    expect(document.activeElement).toBe(offeringTitle);
+    expect(offeringTitle).toBeVisible();
+  });
+
+  test("moves retry focus to the visible dashboard heading when no offering group applies", async () => {
+    const user = userEvent.setup();
+    const onRetryOfferings = vi.fn();
+    const view = render(
+      <AnalysisDashboard
+        courses={courses}
+        offeringState={{ kind: "ERROR" }}
+        onRestart={vi.fn()}
+        onRetryOfferings={onRetryOfferings}
+        profile={profile}
+        program={program}
+        result={result}
+      />,
+    );
+    const retryButton = screen.getByRole("button", { name: "重试开课目录" });
+
+    await user.click(retryButton);
+    view.rerender(
+      <AnalysisDashboard
+        courses={courses}
+        offeringState={{ kind: "LOADING" }}
+        onRestart={vi.fn()}
+        onRetryOfferings={onRetryOfferings}
+        profile={profile}
+        program={program}
+        result={result}
+      />,
+    );
+    view.rerender(
+      <AnalysisDashboard
+        courses={courses}
+        offeringState={{ kind: "READY", response: availableOfferings }}
+        onRestart={vi.fn()}
+        onRetryOfferings={onRetryOfferings}
+        profile={profile}
+        program={program}
+        result={result}
+      />,
+    );
+
+    const dashboardTitle = screen.getByRole("heading", { name: "课程修读进度" });
+    expect(document.activeElement).toBe(dashboardTitle);
+    expect(dashboardTitle).toBeVisible();
+    expect(screen.getByTestId("offering-ready-status")).toHaveAttribute("role", "status");
+  });
+
+  test("does not render an outer offering panel when ready data has no applicable groups", () => {
+    render(
+      <AnalysisDashboard
+        courses={courses}
+        offeringState={{ kind: "READY", response: availableOfferings }}
+        onRestart={vi.fn()}
+        onRetryOfferings={vi.fn()}
+        profile={profile}
+        program={program}
+        result={result}
+      />,
+    );
+
+    expect(screen.queryByRole("heading", { name: "本学期开课建议" })).not.toBeInTheDocument();
+    expect(screen.getByTestId("offering-ready-status")).toHaveTextContent("当前没有适用于未完成要求的本学期开课建议。");
   });
 
   test("keeps the server recommendation order and maps every action family", () => {

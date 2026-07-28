@@ -14,6 +14,7 @@ class CatalogCourse(StrictModel):
     aliases: list[str]
     primary_requirement_id: str
     tag_requirement_ids: list[str]
+    counts_toward_progress: bool = True
     recommended_term: int | None = Field(default=None, ge=1, le=8)
     selection_mode: SelectionMode = SelectionMode.UNKNOWN
 

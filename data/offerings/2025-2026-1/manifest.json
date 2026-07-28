@@ -1,0 +1,86 @@
+{
+  "academic_year": "2025-2026",
+  "term": 1,
+  "source_version": "2025-2026-1",
+  "profiles": {
+    "PROFESSOR_OPEN_RESEARCH": 141,
+    "CULTURAL_QUALITY_ELECTIVE": 89,
+    "OTHER_MAJOR_RECOMMENDED_ELECTIVE": 824
+  },
+  "sources": {
+    "professor-open-research": {
+      "source_document": "2025-2026学年第一学期“教授开放研究课程”清单（定）.xlsx",
+      "source_sha256": "5a0bb5b366d10531262a4c2d001de112ea3b9487970a9f0b86ec16332daec6b0",
+      "source_version": "2025-2026-1",
+      "profile": "PROFESSOR_OPEN_RESEARCH",
+      "record_file": "professor-open-research.json",
+      "record_sha256": "f35acb19c45a96d93e871a1128d6f6d39f7934c8db48ce0185276c0c33818acf",
+      "valid_count": 141,
+      "warnings": [
+        {
+          "code": "MISSING_COURSE_NAME",
+          "message": "Course row has no course name",
+          "source_row_number": 62
+        },
+        {
+          "code": "MISSING_COURSE_NAME",
+          "message": "Course row has no course name",
+          "source_row_number": 78
+        },
+        {
+          "code": "MISSING_COURSE_NAME",
+          "message": "Course row has no course name",
+          "source_row_number": 85
+        },
+        {
+          "code": "MISSING_COURSE_NAME",
+          "message": "Course row has no course name",
+          "source_row_number": 87
+        },
+        {
+          "code": "MISSING_COURSE_NAME",
+          "message": "Course row has no course name",
+          "source_row_number": 103
+        },
+        {
+          "code": "MISSING_COURSE_NAME",
+          "message": "Course row has no course name",
+          "source_row_number": 109
+        }
+      ],
+      "campus_distribution": {
+        "WEIGANG": 72,
+        "BINJIANG": 66,
+        "PUKOU": 3
+      }
+    },
+    "cultural-quality": {
+      "source_document": "2025-2026学年第一学期“文化素质选修课”课程清单（定）.xlsx",
+      "source_sha256": "c7714fa7e96c5e7d0992058ca6ee05be5e8b87fc270647b155f6e483d4788e15",
+      "source_version": "2025-2026-1",
+      "profile": "CULTURAL_QUALITY_ELECTIVE",
+      "record_file": "cultural-quality.json",
+      "record_sha256": "f82c920164fe9627324ae109817e7ebdb026cd1b32f36cd7aa3335643354be39",
+      "valid_count": 89,
+      "warnings": [],
+      "campus_distribution": {
+        "CAMPUS_UNSPECIFIED": 89
+      }
+    },
+    "other-major-recommended": {
+      "source_document": "2025-2026学年第一学期其他专业推荐选修课课程清单.xls",
+      "source_sha256": "93fcd6c86ccc11d0c13872a0cfc5ab90f06aeba03a4710dd24dfd055d7964235",
+      "source_version": "2025-2026-1",
+      "profile": "OTHER_MAJOR_RECOMMENDED_ELECTIVE",
+      "record_file": "other-major-recommended.json",
+      "record_sha256": "602bd9b06e303619797edf0ae9a363aa3cc55c9956c0785d8c1627fcac7a0502",
+      "valid_count": 824,
+      "warnings": [],
+      "campus_distribution": {
+        "WEIGANG": 424,
+        "BINJIANG": 370,
+        "PUKOU": 30
+      }
+    }
+  }
+}

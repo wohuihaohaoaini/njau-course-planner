@@ -12,7 +12,8 @@ export type LocalFileImportErrorCode =
   | "FILE_TOO_LARGE"
   | "UNSUPPORTED_FILE_TYPE"
   | "FILE_TYPE_MISMATCH"
-  | "IMPORT_ABORTED";
+  | "IMPORT_ABORTED"
+  | "OCR_HEADER_REQUIRED";
 
 export class LocalFileImportError extends Error {
   constructor(public readonly code: LocalFileImportErrorCode) {
@@ -37,6 +38,15 @@ export interface LocalFileImportDependencies {
   createOcrSession(): Promise<CourseOcrSession>;
   createObjectUrl(image: Blob): string;
   revokeObjectUrl(url: string): void;
+}
+
+export interface LocalCourseImportSession {
+  append(
+    files: readonly File[],
+    options?: { signal?: AbortSignal },
+  ): Promise<Readonly<LocalImportResult>>;
+  hasTrustedHeader(): boolean;
+  terminate(): Promise<void>;
 }
 
 const maximumFileBytes = 15 * 1024 * 1024;
@@ -191,44 +201,6 @@ async function importImage(
 }
 
 
-async function importImageBatch(
-  entries: readonly {
-    file: File;
-    fileIndex: number;
-    imageIndex: number;
-  }[],
-  options: LocalFileImportOptions,
-  dependencies: LocalFileImportDependencies,
-): Promise<Readonly<LocalImportResult>> {
-  let session: CourseOcrSession | undefined;
-  let termination: Promise<void> | undefined;
-  const objectUrls: string[] = [];
-  const terminate = () => {
-    if (session) termination ??= session.terminate();
-    return termination;
-  };
-
-  try {
-    session = await dependencies.createOcrSession();
-    failIfAborted(options.signal);
-    const images = entries.map((entry) => {
-      const image = dependencies.createObjectUrl(entry.file);
-      objectUrls.push(image);
-      return { image, fileIndex: entry.fileIndex, imageIndex: entry.imageIndex };
-    });
-    const operation = session.recognizeBatch(images, options.source);
-    const result = await waitForImport(operation, options.signal, () => {
-      void terminate()?.catch(() => undefined);
-    });
-    failIfAborted(options.signal);
-    return projectSafeResult(result);
-  } finally {
-    for (const objectUrl of objectUrls) dependencies.revokeObjectUrl(objectUrl);
-    await terminate()?.catch(() => undefined);
-  }
-}
-
-
 export async function importLocalCourseFile(
   file: File,
   options: LocalFileImportOptions,
@@ -243,46 +215,161 @@ export async function importLocalCourseFile(
   return importImage(file, options, dependencies);
 }
 
+function isSpreadsheet(kind: LocalFileKind): kind is "xlsx" | "xls" {
+  return kind === "xlsx" || kind === "xls";
+}
+
+
+function isHeaderRequired(
+  result: Readonly<LocalImportResult>,
+  session: CourseOcrSession,
+): boolean {
+  return result.candidates.length === 0
+    && result.warnings.some((warning) => warning.code === "OCR_COURSE_HEADERS_NOT_FOUND")
+    && !session.hasTrustedLayout();
+}
+
+
+function createLocalCourseImportSessionForSource(
+  source: CourseImportSource,
+  overrides: Partial<LocalFileImportDependencies> = {},
+  indexes: { fileIndex?: number; imageIndex?: number } = {},
+): LocalCourseImportSession {
+  const dependencies = { ...defaultDependencies, ...overrides };
+  let nextFileIndex = indexes.fileIndex ?? 0;
+  let nextImageIndex = indexes.imageIndex ?? 0;
+  let ocrSession: CourseOcrSession | undefined;
+  let sessionCreation: Promise<CourseOcrSession> | undefined;
+  let termination: Promise<void> | undefined;
+  let terminated = false;
+
+  const terminate = async (): Promise<void> => {
+    terminated = true;
+    termination ??= (async () => {
+      let session = ocrSession;
+      if (!session && sessionCreation) {
+        try {
+          session = await sessionCreation;
+        } catch {
+          return;
+        }
+      }
+      await session?.terminate();
+    })();
+    await termination;
+  };
+
+  const getOcrSession = async (): Promise<CourseOcrSession> => {
+    if (terminated) throw new LocalFileImportError("IMPORT_ABORTED");
+    if (ocrSession) return ocrSession;
+    sessionCreation ??= dependencies.createOcrSession().then(async (session) => {
+      if (terminated) {
+        await session.terminate();
+        throw new LocalFileImportError("IMPORT_ABORTED");
+      }
+      ocrSession = session;
+      return session;
+    });
+    try {
+      return await sessionCreation;
+    } catch (error) {
+      sessionCreation = undefined;
+      throw error;
+    }
+  };
+
+  return {
+    async append(files, options = {}) {
+      if (terminated) throw new LocalFileImportError("IMPORT_ABORTED");
+      failIfAborted(options.signal);
+      if (files.length === 0) throw new LocalFileImportError("EMPTY_FILE");
+
+      const verified: {
+        file: File;
+        kind: LocalFileKind;
+        fileIndex: number;
+        imageIndex?: number;
+      }[] = [];
+      let imageOffset = 0;
+      for (let fileOffset = 0; fileOffset < files.length; fileOffset += 1) {
+        const kind = await validatedKind(files[fileOffset], options.signal);
+        verified.push({
+          file: files[fileOffset],
+          kind,
+          fileIndex: nextFileIndex + fileOffset,
+          imageIndex: isSpreadsheet(kind) ? undefined : nextImageIndex + imageOffset++,
+        });
+      }
+
+      const images = verified.filter((entry) => !isSpreadsheet(entry.kind));
+      nextFileIndex += files.length;
+      nextImageIndex += images.length;
+
+      const results: Readonly<LocalImportResult>[] = [];
+      for (const entry of verified) {
+        if (!isSpreadsheet(entry.kind)) continue;
+        results.push(await importSpreadsheet(entry.file, {
+          source,
+          fileIndex: entry.fileIndex,
+          signal: options.signal,
+        }, dependencies));
+      }
+
+      if (images.length > 0) {
+        const session = await getOcrSession();
+        const objectUrls: string[] = [];
+        try {
+          const batch = images.map((entry) => {
+            const image = dependencies.createObjectUrl(entry.file);
+            objectUrls.push(image);
+            return {
+              image,
+              fileIndex: entry.fileIndex,
+              imageIndex: entry.imageIndex!,
+            };
+          });
+          const result = await waitForImport(
+            session.recognizeBatch(batch, source),
+            options.signal,
+            () => { void terminate().catch(() => undefined); },
+          );
+          failIfAborted(options.signal);
+          const safeResult = projectSafeResult(result);
+          if (isHeaderRequired(safeResult, session)) {
+            throw new LocalFileImportError("OCR_HEADER_REQUIRED");
+          }
+          results.push(safeResult);
+        } finally {
+          for (const objectUrl of objectUrls) dependencies.revokeObjectUrl(objectUrl);
+        }
+      }
+
+      return mergeLocalImportResults(results);
+    },
+    hasTrustedHeader() {
+      return ocrSession?.hasTrustedLayout() ?? false;
+    },
+    terminate,
+  };
+}
+
+
+export function createLocalCourseImportSession(
+  overrides: Partial<LocalFileImportDependencies> = {},
+): LocalCourseImportSession {
+  return createLocalCourseImportSessionForSource("COMPLETED", overrides);
+}
+
 
 export async function importLocalCourseFiles(
   files: readonly File[],
   options: LocalFileImportOptions,
   overrides: Partial<LocalFileImportDependencies> = {},
 ): Promise<Readonly<LocalImportResult>> {
-  failIfAborted(options.signal);
-  if (files.length === 0) throw new LocalFileImportError("EMPTY_FILE");
-  const dependencies = { ...defaultDependencies, ...overrides };
-  const verified: { file: File; kind: LocalFileKind; index: number }[] = [];
-  for (let index = 0; index < files.length; index += 1) {
-    verified.push({
-      file: files[index],
-      kind: await validatedKind(files[index], options.signal),
-      index,
-    });
+  const session = createLocalCourseImportSessionForSource(options.source, overrides, options);
+  try {
+    return await session.append(files, { signal: options.signal });
+  } finally {
+    await session.terminate().catch(() => undefined);
   }
-
-  const results: Readonly<LocalImportResult>[] = [];
-  const baseFileIndex = options.fileIndex ?? 0;
-  for (const entry of verified.filter(({ kind }) => kind === "xlsx" || kind === "xls")) {
-    results.push(await importSpreadsheet(entry.file, {
-      ...options,
-      fileIndex: baseFileIndex + entry.index,
-    }, dependencies));
-  }
-
-  const images = verified.filter(({ kind }) => kind === "png" || kind === "jpeg");
-  if (images.length > 0) {
-    const baseImageIndex = options.imageIndex ?? 0;
-    results.push(await importImageBatch(
-      images.map((entry, imageOffset) => ({
-        file: entry.file,
-        fileIndex: baseFileIndex + entry.index,
-        imageIndex: baseImageIndex + imageOffset,
-      })),
-      options,
-      dependencies,
-    ));
-  }
-
-  return mergeLocalImportResults(results);
 }

@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -9,10 +11,39 @@ from app.db.models import (
     SourceDocumentRow,
 )
 from app.domain.catalog import CatalogCourse
+from app.domain.matcher import normalize_course_name
 from app.domain.rules import RequirementRule, RuleSet
 
 
 COMMON_PROGRAM_VERSION_ID = "njau-common-2024"
+
+
+def merge_catalogs(
+    common: list[CatalogCourse],
+    program: list[CatalogCourse],
+) -> list[CatalogCourse]:
+    by_identity: dict[tuple[str, Decimal], CatalogCourse] = {}
+    for source, courses in (("common", common), ("program", program)):
+        source_identities: set[tuple[str, Decimal]] = set()
+        for course in courses:
+            identity = (normalize_course_name(course.name), course.credits)
+            if identity in source_identities:
+                raise ValueError(
+                    f"{source} catalog contains an unmerged normalized-name "
+                    f"and credit collision for {course.name!r}"
+                )
+            source_identities.add(identity)
+            existing = by_identity.get(identity)
+            if existing is not None:
+                course = course.model_copy(
+                    update={
+                        "aliases": list(
+                            dict.fromkeys([*existing.aliases, *course.aliases])
+                        )
+                    }
+                )
+            by_identity[identity] = course
+    return list(by_identity.values())
 
 
 class PublicRuleRepository:
@@ -29,7 +60,7 @@ class PublicRuleRepository:
             program_version_id=program.program_version_id,
             rule_version=f"{program.rule_version}+{common.rule_version}",
             requirements=[*common.requirements, *program.requirements],
-            catalog=[*common.catalog, *program.catalog],
+            catalog=merge_catalogs(common.catalog, program.catalog),
         )
 
     def _load_rule_set(self, program_version_id: str) -> RuleSet:
@@ -107,6 +138,7 @@ class PublicRuleRepository:
                     mapping.primary_requirement_id
                 ].rule_key,
                 tag_requirement_ids=mapping.tag_requirement_ids,
+                counts_toward_progress=mapping.counts_toward_progress,
                 recommended_term=mapping.recommended_term,
                 selection_mode=mapping.selection_mode,
             )

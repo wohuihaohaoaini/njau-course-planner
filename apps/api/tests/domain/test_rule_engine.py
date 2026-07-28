@@ -7,6 +7,7 @@ from app.domain.catalog import CatalogCourse
 from app.domain.contracts import AnalysisRequest, StudentCourseRecord
 from app.domain.enums import (
     AnalysisGoal,
+    Confidence,
     CourseStatus,
     CountingMode,
     RequirementKind,
@@ -148,6 +149,25 @@ def request(courses: list[StudentCourseRecord]) -> AnalysisRequest:
     )
 
 
+def rules_with_professor_open_research() -> RuleSet:
+    open_research = RequirementRule(
+        requirement_id="ecology.professor-open-research",
+        name="教授开放研究课程",
+        minimum_credits=Decimal("2.0"),
+        minimum_courses=0,
+        recommendation_priority=65,
+        kind=RequirementKind.ORDINARY,
+        counting_mode=CountingMode.PRIMARY,
+        included_in_scope=True,
+        active_goals=[],
+        source_document="生态学 2024 级培养方案",
+        source_version="2025.3",
+    )
+    return RULES.model_copy(
+        update={"requirements": [*RULES.requirements, open_research]}
+    )
+
+
 def test_general_education_result_matches_confirmed_example() -> None:
     result = analyze_progress(
         request(
@@ -169,6 +189,63 @@ def test_general_education_result_matches_confirmed_example() -> None:
     assert progress["general.history"].missing_courses == 1
     assert progress["general.philosophy"].missing_credits == Decimal("1.0")
     assert progress["general.philosophy"].missing_courses == 1
+
+
+def test_confirmed_professor_open_system_counts_without_catalog_course() -> None:
+    open_course = completed("open-1", "杀菌剂作用机理与抗药性", "1.0").model_copy(
+        update={"source_system": "教授开放研究课"}
+    )
+
+    result = analyze_progress(
+        request([open_course]),
+        rules_with_professor_open_research(),
+    )
+    progress = next(
+        item
+        for item in result.progress
+        if item.requirement_id == "ecology.professor-open-research"
+    )
+
+    assert progress.completed_credits == Decimal("1.0")
+    assert progress.completed_courses == 1
+    assert progress.confidence is Confidence.MEDIUM
+    assert result.unresolved_courses == []
+
+
+def test_system_classification_deduplicates_the_same_open_course() -> None:
+    first = completed("open-1", "杀菌剂作用机理与抗药性", "1.0").model_copy(
+        update={"source_system": "教授开放研究课程"}
+    )
+    duplicate = first.model_copy(update={"record_id": "open-duplicate"})
+
+    result = analyze_progress(
+        request([first, duplicate]),
+        rules_with_professor_open_research(),
+    )
+    progress = next(
+        item
+        for item in result.progress
+        if item.requirement_id == "ecology.professor-open-research"
+    )
+
+    assert progress.completed_credits == Decimal("1.0")
+    assert progress.completed_courses == 1
+
+
+def test_system_classification_cannot_bypass_catalog_credit_mismatch() -> None:
+    inflated = completed("writing", "中文写作", "2.0").model_copy(
+        update={"source_system": "文学艺术"}
+    )
+
+    result = analyze_progress(request([inflated]), RULES)
+    literature = next(
+        item
+        for item in result.progress
+        if item.requirement_id == "general.literature"
+    )
+
+    assert literature.completed_credits == Decimal("0")
+    assert result.unresolved_courses[0].record_id == "writing"
 
 
 def test_practice_requirement_is_not_returned() -> None:
@@ -370,3 +447,104 @@ def test_analysis_rejects_request_for_different_program_version() -> None:
 
     with pytest.raises(ValueError, match="program_version_id does not match rules"):
         analyze_progress(incompatible_request, RULES)
+
+
+def test_manual_checklist_does_not_infer_completion_from_uploaded_course() -> None:
+    manual_rule = RequirementRule(
+        requirement_id="honors.lecture-checklist",
+        name="优质学术讲座（人工核验）",
+        minimum_credits=Decimal("2"),
+        minimum_courses=20,
+        kind=RequirementKind.MANUAL_CHECKLIST,
+        counting_mode=CountingMode.PRIMARY,
+        included_in_scope=True,
+        active_goals=[],
+        source_document="金善宝书院生命科学实验班培养方案",
+        source_version="2025.5",
+    )
+    lecture = CatalogCourse(
+        course_id="honors-lecture",
+        name="优质学术讲座",
+        credits=Decimal("2"),
+        aliases=["Expert Lecture Series"],
+        primary_requirement_id=manual_rule.requirement_id,
+        tag_requirement_ids=[],
+    )
+    local_rules = RULES.model_copy(
+        update={"requirements": [manual_rule], "catalog": [lecture]}
+    )
+
+    result = analyze_progress(
+        request([completed("lecture-upload", "优质学术讲座", "2")]),
+        local_rules,
+    )
+
+    assert result.progress[0].completed_credits == Decimal("0")
+    assert result.progress[0].completed_courses == 0
+    assert result.progress[0].missing_courses == 20
+    assert result.progress[0].kind is RequirementKind.MANUAL_CHECKLIST
+
+
+def test_noncounting_catalog_mapping_matches_but_adds_no_progress() -> None:
+    primary = RequirementRule(
+        requirement_id="ecology.elective",
+        name="专业选修课",
+        minimum_credits=Decimal("2"),
+        minimum_courses=1,
+        recommendation_priority=10,
+        kind=RequirementKind.ORDINARY,
+        counting_mode=CountingMode.PRIMARY,
+        included_in_scope=True,
+        active_goals=[],
+        source_document="生态学培养方案",
+        source_version="2025.3",
+    )
+    tag = primary.model_copy(
+        update={
+            "requirement_id": "ecology.research-track",
+            "name": "学术研究类课程组",
+            "kind": RequirementKind.ADDITIONAL_TAG,
+            "counting_mode": CountingMode.TAG,
+        }
+    )
+    noncounting = CatalogCourse(
+        course_id="ecology.parenthesized-credit",
+        name="科研训练",
+        credits=Decimal("2"),
+        aliases=[],
+        primary_requirement_id=primary.requirement_id,
+        tag_requirement_ids=[tag.requirement_id],
+        counts_toward_progress=False,
+    )
+    local_rules = RuleSet(
+        program_version_id="ecology-2024",
+        rule_version="2025.3",
+        requirements=[primary, tag],
+        catalog=[noncounting],
+    )
+
+    result = analyze_progress(
+        request([completed("parenthesized", "科研训练", "2")]),
+        local_rules,
+    )
+
+    assert result.unresolved_courses == []
+    assert {item.kind for item in result.progress} == {
+        RequirementKind.ORDINARY,
+        RequirementKind.ADDITIONAL_TAG,
+    }
+    assert all(item.completed_credits == 0 for item in result.progress)
+    assert all(item.completed_courses == 0 for item in result.progress)
+
+
+def test_ruleset_rejects_unmerged_normalized_name_credit_collision() -> None:
+    first = RULES.catalog[0]
+    duplicate = first.model_copy(update={"course_id": "duplicate-writing"})
+
+    with pytest.raises(ValidationError, match="normalized name and credit"):
+        RuleSet(
+            program_version_id=RULES.program_version_id,
+            rule_version=RULES.rule_version,
+            requirements=RULES.requirements,
+            catalog=[first, duplicate],
+        )

@@ -7,6 +7,7 @@ from app.domain.enums import (
     AnalysisGoal,
     Confidence,
     CourseStatus,
+    RequirementKind,
     SelectionMode,
 )
 
@@ -59,6 +60,7 @@ class Evidence(StrictModel):
 class RequirementProgress(StrictModel):
     requirement_id: str
     name: str
+    kind: RequirementKind
     required_credits: Decimal
     required_courses: int
     completed_credits: Decimal

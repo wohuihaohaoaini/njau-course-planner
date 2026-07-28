@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useEffect } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import type { AnalysisResponse, ProgramSummary } from "@/lib/api/client";
+import type { AnalysisResponse, OfferingCatalogResponse, OfferingQuery, ProgramSummary } from "@/lib/api/client";
 import type { ImportedCourseCandidate } from "@/features/local-import/contracts";
 import type { ReviewedCourse } from "./contracts";
 
@@ -59,6 +59,60 @@ const result: AnalysisResponse = {
   unresolved_courses: [],
 };
 
+const availableOfferings: OfferingCatalogResponse = {
+  academic_year: "2026-2027",
+  term: 1,
+  campus: "BINJIANG",
+  status: "AVAILABLE",
+  source_versions: ["2026-2027-1"],
+  offerings: [],
+};
+
+const activeOfferingResult: AnalysisResponse = {
+  ...result,
+  progress: [{
+    requirement_id: "ecology.cultural-quality",
+    kind: "ORDINARY",
+    name: "文化素质选修",
+    required_credits: "2",
+    required_courses: 0,
+    completed_credits: "0",
+    completed_courses: 0,
+    stable_projected_credits: "0",
+    stable_projected_courses: 0,
+    lottery_projected_credits: "0",
+    lottery_projected_courses: 0,
+    missing_credits: "2",
+    missing_courses: 0,
+    remaining_after_stable_credits: "2",
+    remaining_after_stable_courses: 0,
+    remaining_if_lottery_wins_credits: "2",
+    remaining_if_lottery_wins_courses: 0,
+    confidence: "HIGH",
+    evidence: [],
+  }],
+};
+
+function offeringResponse(courseName: string): OfferingCatalogResponse {
+  return {
+    ...availableOfferings,
+    offerings: [{
+      academic_year: "2026-2027",
+      term: 1,
+      profile: "CULTURAL_QUALITY_ELECTIVE",
+      course_code: courseName.toUpperCase(),
+      course_name: courseName,
+      section_number: "1",
+      credits: "2",
+      teacher: "测试教师",
+      campus: "WEIGANG",
+      category: null,
+      source_document: "offerings.xlsx",
+      source_version: "2026-2027-1",
+    }],
+  };
+}
+
 function FakeImport({ initialResult, onBack, onConfirm }: StudentCoursePlannerImportProps) {
   return (
     <section aria-label="测试导入">
@@ -88,13 +142,16 @@ function renderPlanner(
 ) {
   const loadPrograms = options.loadPrograms ?? vi.fn().mockResolvedValue(programs);
   const analyze = options.analyze ?? vi.fn().mockResolvedValue(result);
+  const loadOfferings = options.loadOfferings ?? vi.fn().mockResolvedValue(availableOfferings);
   return {
     analyze,
+    loadOfferings,
     loadPrograms,
     ...render(
       <StudentCoursePlanner
         ImportComponent={FakeImport}
         analyze={analyze}
+        loadOfferings={loadOfferings}
         loadPrograms={loadPrograms}
         {...(options as React.ComponentProps<typeof StudentCoursePlanner>)}
       />,
@@ -145,15 +202,14 @@ describe("student course planner", () => {
     expect(document.activeElement).toHaveAttribute("id", "fake-import-title");
   });
 
-  test("uses confirmed candidates only and defaults completed and lottery status before review", async () => {
+  test("uses confirmed candidates only and presents them as editable completed courses", async () => {
     const user = userEvent.setup();
     renderPlanner();
 
     await reachReview(user);
 
-    expect(screen.getByText("植物学")).toBeInTheDocument();
-    expect(screen.getByText("已确认完成")).toBeInTheDocument();
-    expect(screen.getByLabelText("待抽签 艺术鉴赏")).toBeChecked();
+    expect(screen.getAllByLabelText("课程名称")[0]).toHaveValue("艺术鉴赏");
+    expect(screen.getAllByLabelText("课程名称")[1]).toHaveValue("植物学");
     expect(document.activeElement).toHaveAttribute("id", "course-status-review-title");
   });
 
@@ -190,13 +246,164 @@ describe("student course planner", () => {
           credits: 2,
           academic_year: "2026-2027",
           term: 1,
-          status: "LOTTERY_PENDING",
-          selection_mode: "LOTTERY",
+          status: "COMPLETED",
+          selection_mode: "UNKNOWN",
           source_attribute: "通识教育核心课",
           source_system: "文学艺术",
         },
       ],
     });
+  });
+
+  test("loads offerings after successful analysis using the submitted term and campus only", async () => {
+    const user = userEvent.setup();
+    const loadOfferings = vi.fn().mockResolvedValue(availableOfferings);
+    renderPlanner({ analyze: vi.fn().mockResolvedValue(activeOfferingResult), loadOfferings });
+
+    await reachReview(user);
+    await user.click(screen.getByRole("button", { name: "继续" }));
+
+    await screen.findByRole("heading", { name: "课程修读进度" });
+    await waitFor(() => expect(loadOfferings).toHaveBeenCalledTimes(1));
+    expect(loadOfferings).toHaveBeenCalledWith({
+      academicYear: "2026-2027",
+      term: 1,
+      campus: "WEIGANG",
+    } satisfies OfferingQuery);
+  });
+
+  test("does not load offerings when analysis fails", async () => {
+    const user = userEvent.setup();
+    const loadOfferings = vi.fn().mockResolvedValue(availableOfferings);
+    renderPlanner({ analyze: vi.fn().mockRejectedValue(new Error("analysis failed")), loadOfferings });
+
+    await reachReview(user);
+    await user.click(screen.getByRole("button", { name: "继续" }));
+
+    await screen.findByRole("alert");
+    expect(loadOfferings).not.toHaveBeenCalled();
+  });
+
+  test("preserves analysis results when offerings fail and retries only offerings", async () => {
+    const user = userEvent.setup();
+    const loadOfferings = vi.fn()
+      .mockRejectedValueOnce(new Error("catalog failed"))
+      .mockResolvedValueOnce(availableOfferings);
+    const analyze = vi.fn().mockResolvedValue(result);
+    renderPlanner({ analyze, loadOfferings });
+
+    await reachReview(user);
+    await user.click(screen.getByRole("button", { name: "继续" }));
+
+    await screen.findByRole("heading", { name: "课程修读进度" });
+    expect(await screen.findByTestId("offering-error")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "课程修读进度" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "重试开课目录" }));
+
+    await waitFor(() => expect(loadOfferings).toHaveBeenCalledTimes(2));
+    expect(analyze).toHaveBeenCalledTimes(1);
+  });
+
+  test("ignores a stale offering fulfillment after restart", async () => {
+    const user = userEvent.setup();
+    const firstOfferings = createDeferred<OfferingCatalogResponse>();
+    const secondOfferings = createDeferred<OfferingCatalogResponse>();
+    const loadOfferings = vi.fn()
+      .mockImplementationOnce(() => firstOfferings.promise)
+      .mockImplementationOnce(() => secondOfferings.promise);
+    renderPlanner({ analyze: vi.fn().mockResolvedValue(activeOfferingResult), loadOfferings });
+
+    await reachReview(user);
+    await user.click(screen.getByRole("button", { name: "继续" }));
+    await screen.findByTestId("offering-loading");
+    await user.click(screen.getByRole("button", { name: "重新开始" }));
+
+    await reachReview(user);
+    await user.click(screen.getByRole("button", { name: "继续" }));
+    await screen.findByTestId("offering-loading");
+    firstOfferings.resolve(offeringResponse("Stale offering"));
+    await Promise.resolve();
+    expect(screen.getByTestId("offering-loading")).toBeInTheDocument();
+    expect(screen.queryByText("Stale offering")).not.toBeInTheDocument();
+
+    secondOfferings.resolve(offeringResponse("Current offering"));
+    await waitFor(() => expect(screen.queryByTestId("offering-loading")).not.toBeInTheDocument());
+    expect(screen.queryByTestId("offering-error")).not.toBeInTheDocument();
+    expect(screen.getByText("Current offering")).toBeInTheDocument();
+    expect(screen.queryByText("Stale offering")).not.toBeInTheDocument();
+  });
+
+  test("ignores a stale offering fulfillment after unmount", async () => {
+    const user = userEvent.setup();
+    const offerings = createDeferred<OfferingCatalogResponse>();
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const view = renderPlanner({ loadOfferings: vi.fn(() => offerings.promise) });
+
+    await reachReview(user);
+    await user.click(screen.getByRole("button", { name: "继续" }));
+    await screen.findByTestId("offering-loading");
+    view.unmount();
+    offerings.resolve(availableOfferings);
+    await Promise.resolve();
+
+    expect(consoleError).not.toHaveBeenCalled();
+  });
+
+  test("ignores an older retry fulfillment after a newer retry completes", async () => {
+    const user = userEvent.setup();
+    const firstRetry = createDeferred<OfferingCatalogResponse>();
+    const secondRetry = createDeferred<OfferingCatalogResponse>();
+    const loadOfferings = vi.fn()
+      .mockRejectedValueOnce(new Error("initial failure"))
+      .mockImplementationOnce(() => firstRetry.promise)
+      .mockImplementationOnce(() => secondRetry.promise);
+    renderPlanner({ analyze: vi.fn().mockResolvedValue(activeOfferingResult), loadOfferings });
+
+    await reachReview(user);
+    await user.click(screen.getByRole("button", { name: "继续" }));
+    const retry = await screen.findByRole("button", { name: "重试开课目录" });
+    act(() => {
+      retry.click();
+      retry.click();
+    });
+    await waitFor(() => expect(loadOfferings).toHaveBeenCalledTimes(3));
+
+    secondRetry.resolve(offeringResponse("Newest retry offering"));
+    await screen.findByText("Newest retry offering");
+    firstRetry.resolve(offeringResponse("Old retry offering"));
+    await Promise.resolve();
+
+    expect(screen.getByText("Newest retry offering")).toBeInTheDocument();
+    expect(screen.queryByText("Old retry offering")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("offering-error")).not.toBeInTheDocument();
+  });
+
+  test("ignores an older retry rejection after a newer retry completes", async () => {
+    const user = userEvent.setup();
+    const firstRetry = createDeferred<OfferingCatalogResponse>();
+    const secondRetry = createDeferred<OfferingCatalogResponse>();
+    const loadOfferings = vi.fn()
+      .mockRejectedValueOnce(new Error("initial failure"))
+      .mockImplementationOnce(() => firstRetry.promise)
+      .mockImplementationOnce(() => secondRetry.promise);
+    renderPlanner({ analyze: vi.fn().mockResolvedValue(activeOfferingResult), loadOfferings });
+
+    await reachReview(user);
+    await user.click(screen.getByRole("button", { name: "继续" }));
+    const retry = await screen.findByRole("button", { name: "重试开课目录" });
+    act(() => {
+      retry.click();
+      retry.click();
+    });
+    await waitFor(() => expect(loadOfferings).toHaveBeenCalledTimes(3));
+
+    secondRetry.resolve(offeringResponse("Newest retry offering"));
+    await screen.findByText("Newest retry offering");
+    firstRetry.reject(new Error("old retry failure"));
+    await Promise.resolve();
+
+    expect(screen.getByText("Newest retry offering")).toBeInTheDocument();
+    expect(screen.queryByTestId("offering-error")).not.toBeInTheDocument();
   });
 
   test("keeps reviewed data and explains how to revise an invalid course mapping", async () => {
@@ -219,7 +426,7 @@ describe("student course planner", () => {
     expect(screen.getByText("可返回导入步骤修改课程信息后再分析。")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "重试分析" })).not.toBeInTheDocument();
     expect(document.activeElement).toHaveAttribute("role", "alert");
-    expect(screen.getByText("植物学")).toBeInTheDocument();
+    expect(screen.getAllByLabelText("课程名称").map((input) => (input as HTMLInputElement).value)).toContain("植物学");
     expect(analyze).not.toHaveBeenCalled();
   });
 
@@ -250,7 +457,7 @@ describe("student course planner", () => {
     await reachReview(user);
     await user.click(screen.getByRole("button", { name: "继续" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("课程规则分析失败");
-    expect(screen.getByText("艺术鉴赏")).toBeInTheDocument();
+    expect(screen.getAllByLabelText("课程名称").map((input) => (input as HTMLInputElement).value)).toContain("艺术鉴赏");
     expect(screen.getByRole("button", { name: "重试分析" })).toBeInTheDocument();
     expect(document.activeElement).toHaveAttribute("role", "alert");
 

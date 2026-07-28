@@ -12,7 +12,7 @@ export type StudentProfile = {
   entryYear: number;
   currentAcademicYear: string;
   currentTerm: 1 | 2;
-  campus: "WEIGANG" | "PUKOU";
+  campus: "WEIGANG" | "PUKOU" | "BINJIANG";
   goal: AnalysisGoal;
 };
 

@@ -61,7 +61,7 @@ def curriculum_document() -> ValidatedDocument:
     electives.rows[0].cells[3].text = "学期"
     elective = electives.add_row().cells
     elective[0].text = "E0201"
-    elective[1].text = "科研训练△\nResearch Training"
+    elective[1].text = "科研训练Δ\nResearch Training"
     elective[2].text = "（2）"
     elective[3].text = "7"
 

@@ -79,5 +79,8 @@ class CourseMappingRow(Base):
     tag_requirement_ids: Mapped[list[str]] = mapped_column(
         JSONB, nullable=False, default=list
     )
+    counts_toward_progress: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True
+    )
     recommended_term: Mapped[int | None] = mapped_column(Integer, nullable=True)
     selection_mode: Mapped[str] = mapped_column(String(30), nullable=False)
