@@ -509,3 +509,237 @@ label:hover .planner-motion-glyph[data-variant="complete"] svg {
     animation: none;
   }
 }
+
+.planner-landing {
+  --landing-page: var(--surface-page);
+  --landing-surface: var(--surface-raised);
+  --landing-text: var(--text-primary);
+  --landing-secondary: var(--text-secondary);
+  --landing-divider: var(--divider);
+  --landing-accent: var(--action-bg);
+  --landing-accent-hover: var(--action-bg);
+  --landing-on-accent: var(--action-text);
+  min-height: 100svh;
+  overflow-x: hidden;
+  background: var(--landing-page);
+  color: var(--landing-text);
+}
+
+:root[data-theme="light"] .planner-landing {
+  --landing-page: #f6f2ea;
+  --landing-surface: #fcfaf6;
+  --landing-text: #282620;
+  --landing-secondary: #676259;
+  --landing-divider: #d9d1c4;
+  --landing-accent: #9b5a3c;
+  --landing-accent-hover: #82472f;
+  --landing-on-accent: #fffdf8;
+}
+
+.planner-landing-header {
+  display: flex;
+  width: min(1180px, 100%);
+  min-height: 72px;
+  margin: 0 auto;
+  padding: 16px 32px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  animation: planner-landing-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.planner-landing-mark {
+  min-width: 0;
+  color: var(--landing-text);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.planner-landing-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.planner-landing .planner-theme-toggle {
+  color: var(--landing-secondary);
+}
+
+.planner-landing .planner-theme-toggle:hover {
+  background: var(--landing-surface);
+  color: var(--landing-text);
+}
+
+.planner-landing-feedback,
+.planner-landing-start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.planner-landing-feedback {
+  min-height: 38px;
+  padding: 0 12px;
+  gap: 7px;
+  border: 1px solid var(--landing-divider);
+  background: var(--landing-surface);
+  color: var(--landing-text);
+  font-size: 13px;
+}
+
+.planner-landing-feedback svg {
+  width: 16px;
+  height: 16px;
+}
+
+.planner-landing-main {
+  display: grid;
+  min-height: calc(100svh - 72px);
+  padding: 32px 24px 88px;
+  place-items: center;
+}
+
+.planner-landing-content {
+  display: grid;
+  width: min(760px, 100%);
+  justify-items: center;
+  text-align: center;
+  animation: planner-landing-enter 460ms 60ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.planner-landing-title {
+  color: var(--landing-text);
+  font-family: Georgia, "Songti SC", STSong, serif;
+  font-size: 64px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0;
+}
+
+.planner-landing-description {
+  max-width: 680px;
+  margin-top: 28px;
+  color: var(--landing-secondary);
+  font-size: 18px;
+  line-height: 1.8;
+}
+
+.planner-landing-start {
+  min-width: 152px;
+  min-height: 48px;
+  margin-top: 36px;
+  padding: 0 24px;
+  border: 1px solid var(--landing-accent);
+  background: var(--landing-accent);
+  color: var(--landing-on-accent);
+  font-size: 15px;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.planner-landing-start:hover {
+  border-color: var(--landing-accent-hover);
+  background: var(--landing-accent-hover);
+  transform: translateY(-1px);
+}
+
+.planner-landing-disclaimer {
+  max-width: 620px;
+  margin-top: 24px;
+  color: var(--landing-secondary);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.planner-landing-feedback:focus-visible,
+.planner-landing-start:focus-visible {
+  outline: 2px solid var(--landing-accent);
+  outline-offset: 3px;
+}
+
+@keyframes planner-landing-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .planner-landing-header {
+    min-height: 64px;
+    padding: 12px 20px;
+    gap: 12px;
+  }
+
+  .planner-landing-mark {
+    font-size: 13px;
+  }
+
+  .planner-landing-feedback {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .planner-landing-main {
+    min-height: calc(100svh - 64px);
+    padding: 28px 20px 64px;
+  }
+
+  .planner-landing-title {
+    font-size: 42px;
+  }
+
+  .planner-landing-description {
+    margin-top: 22px;
+    font-size: 16px;
+  }
+
+  .planner-landing-start {
+    width: min(100%, 280px);
+  }
+}
+
+@media (max-width: 360px) {
+  .planner-landing-header {
+    align-items: flex-start;
+  }
+
+  .planner-landing-actions {
+    gap: 4px;
+  }
+
+  .planner-landing-feedback {
+    max-width: 104px;
+    min-height: 40px;
+    white-space: normal;
+  }
+
+  .planner-landing-title {
+    font-size: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .planner-landing-header,
+  .planner-landing-content {
+    animation: none;
+  }
+
+  .planner-landing-feedback,
+  .planner-landing-start {
+    transition: none;
+  }
+
+  .planner-landing-start:hover {
+    transform: none;
+  }
+}
