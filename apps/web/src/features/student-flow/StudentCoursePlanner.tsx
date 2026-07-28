@@ -10,6 +10,7 @@ import { analyzeCoursePlan, listOfferings, listPrograms, type AnalysisResponse, 
 import { AnalysisDashboard, type OfferingState } from "./AnalysisDashboard";
 import { CourseStatusReview } from "./CourseStatusReview";
 import type { ReviewedCourse, StudentProfile } from "./contracts";
+import { PlannerLandingPage } from "./PlannerLandingPage";
 import { PlannerNavigation, type StudentFlowStep } from "./PlannerNavigation";
 import { AnalysisInputError, buildAnalysisRequest, defaultReviewedCourses } from "./to-analysis-request";
 import { StudentSetupPanel } from "./StudentSetupPanel";
@@ -102,6 +103,7 @@ export function StudentCoursePlanner({
   ImportComponent = LocalCourseImportPanel,
   ReviewComponent = CourseStatusReview,
 }: Props) {
+  const [hasStarted, setHasStarted] = useState(false);
   const [step, setStep] = useState<StudentFlowStep>("SETUP");
   const [programs, setPrograms] = useState<readonly ProgramSummary[]>([]);
   const [programsLoading, setProgramsLoading] = useState(true);
@@ -175,13 +177,14 @@ export function StudentCoursePlanner({
   }, [analysisError]);
 
   useEffect(() => {
+    if (!hasStarted) return;
     const newProgramsError = programsError !== null && previousProgramsErrorRef.current !== programsError;
     previousProgramsErrorRef.current = programsError;
     if (!newProgramsError || step !== "SETUP") return;
 
     const setupMain = rootRef.current?.querySelector<HTMLElement>("main");
     focusElement(setupMain?.querySelector<HTMLElement>("[role='alert']") ?? null);
-  }, [programsError, step]);
+  }, [hasStarted, programsError, step]);
 
   const selectedProgram = useMemo(
     () => programs.find((program) => program.id === profile?.programVersionId) ?? null,
@@ -301,6 +304,14 @@ export function StudentCoursePlanner({
     && result !== null
     && result.program_version_id === profile.programVersionId;
 
+  if (!hasStarted) {
+    return (
+      <div ref={rootRef} id="student-course-planner" className="workspace-app min-h-screen">
+        <PlannerLandingPage onStart={() => setHasStarted(true)} />
+      </div>
+    );
+  }
+
   return (
     <div ref={rootRef} id="student-course-planner" className="workspace-app min-h-screen">
       <PlannerNavigation step={step} />
@@ -310,6 +321,7 @@ export function StudentCoursePlanner({
           loadError={programsError}
           loading={programsLoading}
           programs={programs}
+          onBack={() => setHasStarted(false)}
           onContinue={handleSetupContinue}
           onRetryPrograms={() => void loadPublishedPrograms()}
         />

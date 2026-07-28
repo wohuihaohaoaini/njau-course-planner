@@ -159,11 +159,19 @@ function renderPlanner(
   };
 }
 
+async function startPlanner(user: ReturnType<typeof userEvent.setup>) {
+  const startButton = screen.queryByRole("button", { name: "开始规划" });
+  if (startButton) {
+    await user.click(startButton);
+  }
+}
+
 async function continueSetup(user: ReturnType<typeof userEvent.setup>) {
+  await startPlanner(user);
   await screen.findByRole("option", { name: "生态学 · 2024级 · 2024版" });
   await user.selectOptions(screen.getByLabelText("培养方案"), "ecology-2024");
   await user.click(screen.getByLabelText("未发生转专业"));
-  await user.click(screen.getByRole("button", { name: "继续" }));
+  await user.click(screen.getByRole("button", { name: "下一步" }));
   await screen.findByRole("button", { name: "确认测试课程" });
 }
 
@@ -180,14 +188,25 @@ afterEach(() => {
 
 
 describe("student course planner", () => {
-  test("loads programs on mount and exposes compact step navigation semantics", async () => {
+  test("loads programs behind the introduction and enters the existing setup flow", async () => {
+    const user = userEvent.setup();
     const { loadPrograms } = renderPlanner();
 
+    expect(
+      screen.getByRole("heading", { name: "南农选课辅助指南" }),
+    ).toBeVisible();
+    await waitFor(() => expect(loadPrograms).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole("navigation", { name: "课程规划步骤" })).not.toBeInTheDocument();
+    expect(screen.queryAllByRole("main")).toHaveLength(1);
+
+    await user.click(screen.getByRole("button", { name: "开始规划" }));
     await screen.findByRole("option", { name: "生态学 · 2024级 · 2024版" });
 
-    expect(loadPrograms).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("navigation", { name: "课程规划步骤" })).toBeInTheDocument();
     expect(screen.getByText("设置")).toHaveAttribute("aria-current", "step");
+    expect(
+      screen.queryByRole("heading", { name: "南农选课辅助指南" }),
+    ).not.toBeInTheDocument();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
     expect(screen.queryAllByRole("main")).toHaveLength(1);
   });
@@ -200,6 +219,19 @@ describe("student course planner", () => {
 
     expect(screen.getByText("导入")).toHaveAttribute("aria-current", "step");
     expect(document.activeElement).toHaveAttribute("id", "fake-import-title");
+  });
+
+  test("returns from setup to the introduction without submitting", async () => {
+    const user = userEvent.setup();
+    renderPlanner();
+
+    await startPlanner(user);
+    await user.click(screen.getByRole("button", { name: "上一步" }));
+
+    expect(
+      screen.getByRole("heading", { name: "南农选课辅助指南" }),
+    ).toBeVisible();
+    expect(screen.queryByRole("navigation", { name: "课程规划步骤" })).not.toBeInTheDocument();
   });
 
   test("uses confirmed candidates only and presents them as editable completed courses", async () => {
@@ -414,10 +446,11 @@ describe("student course planner", () => {
     const analyze = vi.fn();
     renderPlanner({ ImportComponent: InvalidImport, analyze });
 
+    await startPlanner(user);
     await screen.findByRole("option", { name: "生态学 · 2024级 · 2024版" });
     await user.selectOptions(screen.getByLabelText("培养方案"), "ecology-2024");
     await user.click(screen.getByLabelText("未发生转专业"));
-    await user.click(screen.getByRole("button", { name: "继续" }));
+    await user.click(screen.getByRole("button", { name: "下一步" }));
     await screen.findByRole("button", { name: "确认无效课程" });
     await user.click(screen.getByRole("button", { name: "确认无效课程" }));
     await user.click(screen.getByRole("button", { name: "继续" }));
@@ -437,10 +470,11 @@ describe("student course planner", () => {
     }
     renderPlanner({ ImportComponent: MissingCreditImport });
 
+    await startPlanner(user);
     await screen.findByRole("option", { name: "生态学 · 2024级 · 2024版" });
     await user.selectOptions(screen.getByLabelText("培养方案"), "ecology-2024");
     await user.click(screen.getByLabelText("未发生转专业"));
-    await user.click(screen.getByRole("button", { name: "继续" }));
+    await user.click(screen.getByRole("button", { name: "下一步" }));
     await screen.findByRole("button", { name: "确认缺学分课程" });
     await user.click(screen.getByRole("button", { name: "确认缺学分课程" }));
     await user.click(screen.getByRole("button", { name: "继续" }));
@@ -532,10 +566,11 @@ describe("student course planner", () => {
     }
     renderPlanner({ ImportComponent: RawImport });
 
+    await startPlanner(user);
     await screen.findByRole("option", { name: "生态学 · 2024级 · 2024版" });
     await user.selectOptions(screen.getByLabelText("培养方案"), "ecology-2024");
     await user.click(screen.getByLabelText("未发生转专业"));
-    await user.click(screen.getByRole("button", { name: "继续" }));
+    await user.click(screen.getByRole("button", { name: "下一步" }));
     await user.click(screen.getByRole("button", { name: "确认原始课程" }));
     await user.click(screen.getAllByRole("button", { name: "返回上一步" })[0]);
 
@@ -555,6 +590,9 @@ describe("student course planner", () => {
     expect(await screen.findByRole("heading", { name: "设置本次选课分析" })).toBeInTheDocument();
     expect(screen.getByLabelText("培养方案")).toHaveValue("");
     expect(screen.queryByText("植物学")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "南农选课辅助指南" }),
+    ).not.toBeInTheDocument();
   });
 
   test("ignores a stale analysis response after restart", async () => {
@@ -580,6 +618,7 @@ describe("student course planner", () => {
     const loadPrograms = vi.fn().mockRejectedValueOnce(new Error("网络错误")).mockResolvedValueOnce(programs);
     renderPlanner({ loadPrograms });
 
+    await startPlanner(user);
     expect(await screen.findByRole("alert")).toHaveTextContent("培养方案加载失败，请重试");
     expect(document.activeElement).toHaveAttribute("role", "alert");
     await user.click(screen.getByRole("button", { name: "重新加载培养方案" }));
@@ -705,6 +744,7 @@ describe("student course planner", () => {
   });
 
   test("ignores a superseded program response after loadPrograms changes identity", async () => {
+    const user = userEvent.setup();
     const first = createDeferred<ProgramSummary[]>();
     const oldPrograms: ProgramSummary[] = [{ ...programs[0], id: "old-program", major: "旧方案" }];
     const firstLoad = vi.fn(() => first.promise);
@@ -713,6 +753,7 @@ describe("student course planner", () => {
     const view = renderPlanner({ analyze, loadPrograms: firstLoad });
 
     view.rerender(<StudentCoursePlanner ImportComponent={FakeImport} analyze={analyze} loadPrograms={nextLoad} />);
+    await startPlanner(user);
     await screen.findByRole("option", { name: "生态学 · 2024级 · 2024版" });
     first.resolve([...oldPrograms]);
     await Promise.resolve();

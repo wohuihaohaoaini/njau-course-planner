@@ -1,9 +1,8 @@
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 
 import { PlannerNavigation } from "./PlannerNavigation";
-import { StudentCoursePlanner } from "./StudentCoursePlanner";
 
 
 afterEach(() => {
@@ -12,11 +11,7 @@ afterEach(() => {
 
 describe("PlannerNavigation", () => {
   test("labels the navigation and keeps the brand and current step visible", () => {
-    render(
-      <StudentCoursePlanner
-        loadPrograms={vi.fn(() => new Promise(() => undefined))}
-      />,
-    );
+    render(<PlannerNavigation step="SETUP" />);
 
     expect(screen.getByRole("navigation")).toHaveAccessibleName();
     expect(screen.getByText("南农课程指南")).toBeVisible();

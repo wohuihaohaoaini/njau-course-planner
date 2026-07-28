@@ -1,12 +1,12 @@
 "use client";
 
-import { ArrowRight, GraduationCap, LoaderCircle, Network, RotateCw } from "lucide-react";
+import { ArrowLeft, ArrowRight, LoaderCircle, RotateCw } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 
 import type { ProgramSummary } from "@/lib/api/client";
 
 import type { StudentProfile } from "./contracts";
-import { MotionGlyph, PlannerLineArt } from "./PlannerVisuals";
+import { MotionGlyph } from "./PlannerVisuals";
 
 
 type Props = {
@@ -14,6 +14,7 @@ type Props = {
   loading: boolean;
   loadError?: unknown;
   initialProfile?: StudentProfile;
+  onBack: () => void;
   onContinue: (profile: StudentProfile) => void;
   onRetryPrograms: () => void;
 };
@@ -65,6 +66,7 @@ export function StudentSetupPanel({
   loading,
   loadError,
   initialProfile,
+  onBack,
   onContinue,
   onRetryPrograms,
 }: Props) {
@@ -131,7 +133,7 @@ export function StudentSetupPanel({
         </div>
       </div>
 
-      <div className="mx-auto grid w-full max-w-[1180px] gap-8 px-5 py-8 sm:px-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-12">
+      <div className="mx-auto w-full max-w-[820px] px-5 py-8 sm:px-8 sm:py-12">
         <section aria-labelledby="setup-title">
           <header className="workspace-divider border-b pb-6">
             <p className="workspace-muted-text mb-2 text-xs font-semibold uppercase">个人设置</p>
@@ -309,51 +311,25 @@ export function StudentSetupPanel({
             </div>
 
             <div className="workspace-divider flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-h-5 text-sm" />
+              <button
+                className="workspace-secondary-action flex items-center justify-center gap-2 px-4 text-sm font-medium transition hover:bg-[var(--surface-menu)]"
+                type="button"
+                onClick={onBack}
+              >
+                <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+                上一步
+              </button>
               <button
                 className="workspace-primary-action flex items-center justify-center gap-2 px-4 text-sm font-medium transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
                 disabled={loading || programs.length === 0}
                 type="submit"
               >
-                继续
+                下一步
                 <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </button>
             </div>
           </form>
         </section>
-
-        <aside className="workspace-divider border-y py-6 lg:border-y-0 lg:border-l lg:pl-8" aria-labelledby="relationship-title">
-          <div className="flex items-center gap-2 text-[var(--text-primary)]">
-            <Network aria-hidden="true" className="h-4 w-4" />
-            <h2 id="relationship-title" className="text-sm font-semibold">课程关系</h2>
-          </div>
-          <p className="workspace-secondary-text mt-3 text-sm leading-6">分析会把培养方案与本次课程记录放在同一条关系链中核对。</p>
-          <div className="mt-6 grid gap-0 text-sm">
-            {[
-              ["培养方案", "读取培养方案中的课程要求"],
-              ["已修课程", "确认已完成的课程"],
-              ["本轮选课", "整理本学期计划"],
-              ["课程建议", "生成可执行的选课建议"],
-            ].map(([label, detail], index) => (
-              <div key={label} className="relative grid grid-cols-[1.75rem_1fr] gap-3 pb-5 last:pb-0">
-                {index < 3 ? <span aria-hidden="true" className="absolute left-[0.84rem] top-7 h-[calc(100%-0.25rem)] border-l border-dashed border-[var(--text-muted)]" /> : null}
-                <span className="relative z-10 flex h-7 w-7 items-center justify-center rounded-full border border-[var(--text-muted)] bg-[var(--surface-page)] text-[var(--text-primary)]">
-                  {index + 1}
-                </span>
-                <div className="pt-0.5">
-                  <p className="font-medium text-[var(--text-primary)]">{label}</p>
-                  <p className="workspace-muted-text mt-1 text-xs leading-5">{detail}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="workspace-divider workspace-secondary-text mt-6 flex items-center gap-2 border-t pt-4 text-xs leading-5">
-            <GraduationCap aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--text-secondary)]" />
-            课程记录会在后续步骤由你导入并确认。
-          </div>
-          <p className="workspace-muted-text mt-3 text-xs leading-5">仅供课程规划参考，不替代学校正式毕业审核</p>
-          <PlannerLineArt variant="path" />
-        </aside>
       </div>
     </main>
   );

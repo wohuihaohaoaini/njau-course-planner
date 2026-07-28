@@ -15,6 +15,7 @@ const confirmedCourseSystems = [
   "社会分析",
   "科学探索",
   "专业基础课",
+  "学科技术课",
   "教授开放研究课",
   "集中实践环节",
   "其他专业推荐选修课",
@@ -22,6 +23,12 @@ const confirmedCourseSystems = [
   "专业核心课",
   "学术研究类课程组",
 ] as const;
+
+const confirmedTruncatedSystems = new Map([
+  ["专业核心", "专业核心课"],
+  ["专业基础", "专业基础课"],
+  ["学科技术", "学科技术课"],
+]);
 
 
 function systemKey(value: string): string {
@@ -60,6 +67,9 @@ export function normalizeOcrCourseSystem(value: string | undefined): string | un
   if (!value) return undefined;
   const key = systemKey(value);
   if (!key) return value;
+
+  const confirmedTruncatedSystem = confirmedTruncatedSystems.get(key);
+  if (confirmedTruncatedSystem) return confirmedTruncatedSystem;
 
   const matches = confirmedCourseSystems
     .map((courseSystem) => ({
