@@ -967,6 +967,56 @@ Report:
 
 Do not create a fourth empty or verification-only commit. Do not push until the user explicitly requests publication.
 
+### Task 5: Simplify Setup And Add Previous/Next Navigation
+
+**Files:**
+- Modify: `apps/web/src/features/student-flow/StudentSetupPanel.tsx`
+- Modify: `apps/web/src/features/student-flow/StudentSetupPanel.test.tsx`
+- Modify: `apps/web/src/features/student-flow/StudentCoursePlanner.tsx`
+- Modify: `apps/web/src/features/student-flow/StudentCoursePlanner.test.tsx`
+
+**Contract:**
+- Add `onBack: () => void` to `StudentSetupPanel`.
+- Remove the complete `课程关系` aside and its `Network`, `GraduationCap`, and `PlannerLineArt` dependencies.
+- Keep the top privacy notice and every left-side form field.
+- Rename the submit action from `继续` to `下一步`; add a non-submit `上一步`.
+- `StudentCoursePlanner` maps setup `onBack` to `setHasStarted(false)`. `restart()` remains unchanged.
+
+- [ ] Add failing component tests asserting that `课程关系` and its details are absent, `上一步` calls `onBack`, and valid `下一步` emits the same `StudentProfile`.
+- [ ] Add a failing integration test asserting 首页 → 设置页 → 上一步 → 首页, while the existing restart test remains on 设置页.
+- [ ] Implement the minimal prop, layout, imports, and button changes.
+- [ ] Run `corepack pnpm --dir apps/web test -- StudentSetupPanel.test.tsx StudentCoursePlanner.test.tsx`.
+- [ ] Commit as `feat(web): simplify planner setup navigation`.
+
+### Task 6: Preserve Complete Course-System Labels And Ecology Course Group
+
+**Files to confirm during implementation:**
+- Modify: `apps/web/src/features/local-import/course-system-normalizer.ts`
+- Modify: `apps/web/src/features/local-import/course-system-normalizer.test.ts`
+- Modify only the authoritative published program/lexicon files demonstrated by failing tests.
+- Modify related seed/parser tests when published data changes.
+
+**Contract:**
+- Canonical outputs are `专业核心课`, `专业基础课`, and `学科技术课`.
+- Truncated OCR inputs `专业核心`, `专业基础`, and `学科技术` normalize to those complete labels.
+- `植物生态学` in the 2024 ecology program retains `学术研究类课程组` from the curriculum source.
+- No score-based behavior and no course-code requirement is introduced.
+
+- [ ] Inspect the normalizer, OCR vocabulary generation, published ecology program data, parser/import scripts, and existing tests.
+- [ ] Add failing normalization tests for exact and truncated forms of all three labels.
+- [ ] Add a failing data/seed regression test that locates `植物生态学` and asserts the `学术研究类课程组` association.
+- [ ] Implement the smallest deterministic normalization and data correction supported by the curriculum source.
+- [ ] Run focused frontend normalization/OCR tests and related API seed/parser tests.
+- [ ] Commit as `fix(import): preserve complete course-system labels`.
+
+### Task 7: Representative Sample And Publication Acceptance
+
+- [ ] Use the user-provided sample images that contain real course rows to exercise the existing import flow; verify long course names, credits, academic-term handling, and course-system labels without exposing personal data.
+- [ ] Run complete frontend tests, relevant API tests, ESLint, Next.js build, and `git diff --check`.
+- [ ] Start the local site and inspect desktop `1440x900`, mobile `375x812` and `320x800`, light/dark modes, reduced motion, feedback Toast, 首页 → 设置 → 上一步/下一步, and one representative screenshot import.
+- [ ] Confirm only the approved A/B/C scope is present in the worktree.
+- [ ] Commit any final test-only corrections, push the current `codex/` branch, and create or update a ready-for-review PR with a clear summary, validation evidence, and no sensitive sample content.
+
 ## Execution Handoff
 
 Plan complete and saved to `docs/superpowers/plans/2026-07-29-course-planner-landing-page.md`.
