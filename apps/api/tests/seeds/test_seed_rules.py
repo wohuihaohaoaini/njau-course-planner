@@ -272,6 +272,20 @@ def test_ecology_research_track_uses_eight_credit_source_evidence() -> None:
     )
 
 
+def test_ecology_plant_ecology_retains_research_track_classification() -> None:
+    rules = load_seed_file(PROGRAM_PATHS["ecology-2024"])
+    research_rule = next(
+        rule
+        for rule in rules.requirements
+        if requirement_suffix(rule.requirement_id) == "research-track"
+    )
+    plant_ecology = next(course for course in rules.catalog if course.name == "植物生态学")
+
+    assert research_rule.name == "学术研究类课程组（推免要求）"
+    assert research_rule.requirement_id in plant_ecology.tag_requirement_ids
+    assert requirement_suffix(plant_ecology.primary_requirement_id) == "professional-elective"
+
+
 def test_practice_mapping_uses_only_normalized_section_headings() -> None:
     manifest = json.loads(
         (PROGRAM_DIR / "2024-curriculum-manifest.json").read_text(encoding="utf-8")
