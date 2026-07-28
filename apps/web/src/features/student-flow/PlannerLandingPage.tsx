@@ -1,9 +1,13 @@
 "use client";
 
 import { Bug } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 import { ThemeToggle } from "./ThemeToggle";
 
+
+const feedbackEmail = "duibuqiqinaide@gmail.com";
+const toastDurationMs = 2500;
 
 export type PlannerLandingPageProps = {
   onStart: () => void;
@@ -12,6 +16,38 @@ export type PlannerLandingPageProps = {
 export function PlannerLandingPage({
   onStart,
 }: PlannerLandingPageProps) {
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  function replaceToast(message: string) {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+
+    setToastMessage(message);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage(null);
+      toastTimerRef.current = null;
+    }, toastDurationMs);
+  }
+
+  async function copyFeedbackEmail() {
+    try {
+      await navigator.clipboard.writeText(feedbackEmail);
+      replaceToast("邮箱已复制，可用于提交反馈或 Bug。");
+    } catch {
+      replaceToast(`复制失败，请手动使用 ${feedbackEmail}。`);
+    }
+  }
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
   return (
     <div className="planner-landing">
       <header className="planner-landing-header">
@@ -21,6 +57,7 @@ export function PlannerLandingPage({
           <button
             className="planner-landing-feedback"
             type="button"
+            onClick={copyFeedbackEmail}
           >
             <Bug aria-hidden="true" />
             反馈 / 报 Bug
@@ -46,6 +83,15 @@ export function PlannerLandingPage({
           </p>
         </div>
       </main>
+      {toastMessage ? (
+        <div
+          className="planner-landing-toast"
+          role="status"
+          aria-live="polite"
+        >
+          {toastMessage}
+        </div>
+      ) : null}
     </div>
   );
 }

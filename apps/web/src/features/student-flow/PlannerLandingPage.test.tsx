@@ -1,12 +1,31 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { PlannerLandingPage } from "./PlannerLandingPage";
 
 
+const feedbackEmail = "duibuqiqinaide@gmail.com";
+const successMessage = "邮箱已复制，可用于提交反馈或 Bug。";
+const failureMessage = `复制失败，请手动使用 ${feedbackEmail}。`;
+
+function installClipboard(writeText: ReturnType<typeof vi.fn>) {
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: { writeText },
+  });
+}
+
 afterEach(() => {
   cleanup();
+  vi.clearAllTimers();
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -43,5 +62,71 @@ describe("PlannerLandingPage", () => {
 
     await user.click(screen.getByRole("button", { name: "开始规划" }));
     expect(onStart).toHaveBeenCalledTimes(1);
+  });
+
+  test("copies the feedback email and replaces the toast timer", async () => {
+    vi.useFakeTimers();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    installClipboard(writeText);
+    render(<PlannerLandingPage onStart={vi.fn()} />);
+
+    const feedbackButton = screen.getByRole("button", {
+      name: "反馈 / 报 Bug",
+    });
+    fireEvent.click(feedbackButton);
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(writeText).toHaveBeenCalledWith(feedbackEmail);
+    expect(screen.getAllByRole("status")).toHaveLength(1);
+    expect(screen.getByRole("status")).toHaveTextContent(successMessage);
+
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    fireEvent.click(feedbackButton);
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
+    expect(screen.getByRole("status")).toHaveTextContent(successMessage);
+
+    act(() => {
+      vi.advanceTimersByTime(1900);
+    });
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  test("shows a usable fallback when clipboard access fails", async () => {
+    vi.useFakeTimers();
+    installClipboard(vi.fn().mockRejectedValue(new Error("denied")));
+    render(<PlannerLandingPage onStart={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "反馈 / 报 Bug" }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(screen.getByRole("status")).toHaveTextContent(failureMessage);
+  });
+
+  test("clears the pending toast timer when unmounted", async () => {
+    vi.useFakeTimers();
+    const clearTimeoutSpy = vi.spyOn(window, "clearTimeout");
+    installClipboard(vi.fn().mockResolvedValue(undefined));
+    const { unmount } = render(<PlannerLandingPage onStart={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "反馈 / 报 Bug" }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    unmount();
+
+    expect(clearTimeoutSpy).toHaveBeenCalled();
   });
 });

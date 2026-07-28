@@ -655,6 +655,23 @@ label:hover .planner-motion-glyph[data-variant="complete"] svg {
   line-height: 1.7;
 }
 
+.planner-landing-toast {
+  position: fixed;
+  z-index: 20;
+  right: 24px;
+  bottom: 24px;
+  max-width: min(420px, calc(100vw - 48px));
+  padding: 12px 16px;
+  border: 1px solid var(--landing-divider);
+  border-radius: 6px;
+  background: var(--landing-surface);
+  color: var(--landing-text);
+  box-shadow: 0 12px 30px rgb(40 38 32 / 12%);
+  font-size: 13px;
+  line-height: 1.5;
+  animation: planner-landing-toast-enter 180ms ease-out both;
+}
+
 .planner-landing-feedback:focus-visible,
 .planner-landing-start:focus-visible {
   outline: 2px solid var(--landing-accent);
@@ -665,6 +682,18 @@ label:hover .planner-motion-glyph[data-variant="complete"] svg {
   from {
     opacity: 0;
     transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes planner-landing-toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
   }
 
   to {
@@ -706,6 +735,12 @@ label:hover .planner-motion-glyph[data-variant="complete"] svg {
   .planner-landing-start {
     width: min(100%, 280px);
   }
+
+  .planner-landing-toast {
+    right: 20px;
+    bottom: 20px;
+    max-width: calc(100vw - 40px);
+  }
 }
 
 @media (max-width: 360px) {
@@ -730,7 +765,8 @@ label:hover .planner-motion-glyph[data-variant="complete"] svg {
 
 @media (prefers-reduced-motion: reduce) {
   .planner-landing-header,
-  .planner-landing-content {
+  .planner-landing-content,
+  .planner-landing-toast {
     animation: none;
   }
 
