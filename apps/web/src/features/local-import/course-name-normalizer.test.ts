@@ -129,6 +129,7 @@ describe("OCR course-name lexicon correction", () => {
   test.each([
     ["大学生心理健康教育", { credits: 2 }],
     ["大学生创新创业基础", { credits: 2 }],
+    ["Python程序设计", { credits: 3, courseSystem: "计算机类" }],
     ["作物种苗生产技术", { courseSystem: "其他专业推荐选修课" }],
   ])("returns confirmed metadata for %s", (courseName, expected) => {
     expect(getConfirmedCourseMetadata(courseName)).toEqual(expected);
