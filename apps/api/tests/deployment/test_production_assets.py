@@ -56,3 +56,12 @@ def test_docker_context_excludes_local_dependencies_and_secrets() -> None:
     assert "**/.next" in dockerignore
     assert ".git" in dockerignore
     assert ".env.production" in dockerignore
+
+
+def test_web_image_is_locked_and_non_root() -> None:
+    dockerfile = text("deploy/web.Dockerfile")
+    assert "node:24-alpine" in dockerfile
+    assert "pnpm install --frozen-lockfile" in dockerfile
+    assert "ARG NEXT_PUBLIC_API_BASE_URL" in dockerfile
+    assert "USER nextjs" in dockerfile
+    assert "apps/web/server.js" in dockerfile
