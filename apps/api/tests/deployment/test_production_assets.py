@@ -81,3 +81,16 @@ def test_postgres_is_private_and_persistent() -> None:
     assert "postgres:17-alpine" in compose
     assert "postgres_data:/var/lib/postgresql/data" in compose
     assert "internal: true" in compose
+
+
+def test_deploy_script_has_required_safety_gates() -> None:
+    script = text("scripts/deploy-production.sh")
+    assert "set -Eeuo pipefail" in script
+    assert "DEPLOY_HOST" in script
+    assert "git diff --quiet" in script
+    assert "openssl rand -hex 24" in script
+    assert "chmod 600 .env.production" in script
+    assert "docker compose" in script
+    assert "api/v1/programs" in script
+    assert "deployed-commit" in script
+    assert "reset --hard" not in script
