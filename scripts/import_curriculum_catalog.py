@@ -153,6 +153,13 @@ PROGRAMS = (
     ),
 )
 
+CONFIRMED_COURSE_ALIASES = {
+    (
+        "ecology-2024",
+        normalize_course_name("Python程序设计Ⅱ"),
+    ): ("Python程序设计",),
+}
+
 
 def decimal_text(value: Decimal) -> str:
     text = format(value, "f")
@@ -541,6 +548,15 @@ def build_program(
             for alias in (candidate.english_name, candidate.course_name)
             if alias and normalize_course_name(alias) != normalize_course_name(catalog_name)
         ]
+        aliases.extend(
+            CONFIRMED_COURSE_ALIASES.get(
+                (
+                    spec.program_version_id,
+                    normalize_course_name(catalog_name),
+                ),
+                (),
+            )
+        )
         if existing is None:
             course = CatalogCourse(
                 course_id=course_id_for(

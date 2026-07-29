@@ -107,6 +107,35 @@ def test_professor_open_research_course_counts_by_confirmed_system() -> None:
     assert body["unresolved_courses"] == []
 
 
+def test_ecology_python_programming_alias_counts_as_public_required() -> None:
+    request = payload()
+    request["courses"] = [
+        {
+            "record_id": "python-programming",
+            "course_name": "Python程序设计",
+            "credits": "3.0",
+            "academic_year": "2024-2025",
+            "term": 2,
+            "source_attribute": "必修",
+            "source_system": "计算机类",
+            "status": "COMPLETED",
+        }
+    ]
+
+    response = client.post("/api/v1/analysis/course-plan", json=request)
+
+    assert response.status_code == 200
+    body = response.json()
+    public_required = next(
+        item
+        for item in body["progress"]
+        if item["requirement_id"] == "ecology.public-required"
+    )
+    assert Decimal(public_required["completed_credits"]) == Decimal("3.0")
+    assert public_required["completed_courses"] == 1
+    assert body["unresolved_courses"] == []
+
+
 def test_analysis_rejects_grade_field() -> None:
     invalid = payload()
     invalid["courses"][0]["grade"] = 90
