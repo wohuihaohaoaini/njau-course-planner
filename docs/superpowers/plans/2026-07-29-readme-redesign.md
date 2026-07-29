@@ -191,7 +191,8 @@ Expected: one H1, the planned H2 sections, and balanced triple-backtick fences.
 Run:
 
 ```powershell
-rg -n "锛|鈻|(?:[0-9]{1,3}\.){3}[0-9]{1,3}|BEGIN .* PRIVATE KEY" README.md
+rg -n "锛|鈻|BEGIN .* PRIVATE KEY" README.md
+rg -n -P "\b(?!127\.0\.0\.1\b)(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b" README.md
 ```
 
 Expected: no matches.

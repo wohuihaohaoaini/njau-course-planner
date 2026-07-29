@@ -1,16 +1,124 @@
-# NJAU Course Planner
+# 南农选课辅助指南
 
-## Local development
+面向南京农业大学学生的个人选课规划工具。它把培养方案、已修课程和当前选课状态放在一起，帮助学生重点了解需要主动选择的课程、培养方案模块进度和后续学期安排。
 
-From a clean checkout, install the locked Python and Node dependencies from
-the repository root:
+第一版主要面向已经完成大类分流的学生，目前优先支持资源与环境科学学院及相关实验班的 2024 级培养方案。
+
+> 本工具仅供个人选课规划参考，最终以南京农业大学培养方案、选课系统和学院审核结果为准。
+
+## 项目定位
+
+学校选课系统能够展示课程和成绩，但不一定能直观回答这些问题：
+
+- 培养方案中的必修课、专业选修课和通识课程分别完成了多少。
+- 哪些课程由学校统一安排，哪些课程需要学生主动选择。
+- 当前培养方案学期应重点关注哪些自选课程。
+- 已选课程中是否存在名称识别错误、合法别名或需要人工确认的对应关系。
+- 通识教育、文化素质、教授开放研究和其他专业推荐课程还需要关注哪些方向。
+
+本项目不连接教务系统，不要求学生提交教务系统账号或密码，也不分析成绩、绩点、排名或推免分数。
+
+## 主要功能
+
+- **培养方案选择**：选择已经发布并审核过的专业、年级和培养方案版本。
+- **课程记录导入**：在浏览器中导入课程截图、XLS 或 XLSX 文件。
+- **浏览器本地 OCR**：识别课程名称、学分、学期、课程属性和课程体系。
+- **课程纠错与确认**：修正常见 OCR 错字，应用已确认课程元数据，并在分析前统一人工确认。
+- **培养方案匹配**：按照课程名称、学分和合法别名匹配培养方案课程，不依赖成绩单中不存在的课程代码。
+- **课程进度分析**：统计培养方案模块完成情况，区分学校安排课程与学生自选课程。
+- **选课方向建议**：结合培养方案学期、通识类别和公开开课目录，提示下一阶段应关注的自选方向。
+- **公开课程目录**：查询已导入的文化素质、教授开放研究和其他专业推荐课程。
+- **多校区支持**：支持卫岗、浦口和滨江校区。
+
+## 当前支持范围
+
+目前已经发布以下 2024 级培养方案：
+
+1. 农业资源与环境
+2. 生态学
+3. 环境科学
+4. 环境工程
+5. 金善宝书院生命科学实验班（环境生物学方向）
+
+当前版本还没有覆盖：
+
+- 南京农业大学全部专业和全部年级。
+- 未完成大类分流的新生完整选课流程。
+- 管理员审核与公共规则发布后台。
+- 教务系统账号登录、验证码处理或自动选课。
+- 学校正式毕业资格审核。
+
+## 隐私与使用说明
+
+学生个人数据和学校公开数据采用不同处理方式：
+
+- 学生成绩截图、课程表格、OCR 结果和人工修改内容默认在浏览器本地处理。
+- 学生个人课程记录不会写入服务器 PostgreSQL。
+- 服务器数据库只保存公开培养方案、公共课程规则和公开开课目录。
+- 公共培养方案或公开课程文件的服务器解析过程只在请求内存中完成，不写入磁盘。
+- 网站不会收集教务系统账号、密码、成绩、绩点或排名。
+
+请勿在公开 Issue、Pull Request 或日志中上传包含姓名、学号、联系方式或其他个人信息的原始截图。
+
+## 技术架构
+
+```mermaid
+flowchart LR
+    Browser["学生浏览器"] --> Caddy["Caddy :80"]
+    Caddy --> Web["Next.js Web"]
+    Caddy -->|"/api/*"| API["FastAPI"]
+    API --> DB["PostgreSQL"]
+```
+
+- **Web**：Next.js、React、TypeScript、Tailwind CSS、Tesseract.js 和 SheetJS。
+- **API**：FastAPI、Pydantic、SQLAlchemy 和 Alembic。
+- **PostgreSQL**：保存公开培养方案、规则版本和公开开课目录。
+- **Caddy**：生产环境唯一公开入口，将 `/api/*` 同源转发到 FastAPI，其余请求转发到 Next.js。
+- **Docker Compose**：编排 PostgreSQL、数据库迁移、API、Web 和 Caddy。
+
+生产环境只公开 Caddy 的 TCP 80 端口。PostgreSQL 5432、FastAPI 8000 和 Next.js 3000 仅在 Docker 网络中可见。
+
+## 项目结构
+
+```text
+.
+├── apps/
+│   ├── api/                    # FastAPI、规则引擎、数据库和测试
+│   └── web/                    # Next.js 前端、本地 OCR 和学生流程
+├── data/
+│   └── rules/                  # 已确认的公共规则、培养方案和课程目录
+├── deploy/
+│   ├── api.Dockerfile
+│   ├── web.Dockerfile
+│   └── Caddyfile
+├── docs/                       # 设计、实施计划、验证与部署文档
+├── scripts/
+│   ├── deploy-production.sh    # 生产部署脚本
+│   └── import_curriculum_catalog.py
+├── compose.yaml                # 本地 PostgreSQL
+└── compose.production.yaml     # 生产环境服务编排
+```
+
+## 本地开发
+
+### 1. 环境要求
+
+- Python 3.12+
+- `uv`
+- Node.js 24+
+- Corepack 与 pnpm 10.27.0
+- Docker Engine 与 Docker Compose
+
+### 2. 安装依赖
+
+在仓库根目录执行：
 
 ```powershell
 uv sync --directory apps/api --locked --all-groups
 corepack pnpm install --frozen-lockfile
 ```
 
-Start PostgreSQL, migrate the public schema, and seed the public rule data:
+### 3. 启动数据库并同步公共规则
 
 ```powershell
 docker compose up -d postgres
@@ -19,101 +127,218 @@ uv run --directory apps/api alembic -c alembic.ini upgrade head
 uv run --directory apps/api python -m app.services.seed_rules
 ```
 
-`docker compose ps postgres` should show a healthy service before starting the
-API. The seed command is idempotent and may be run again after rule-data
-changes.
+`docker compose ps postgres` 应显示数据库为 healthy。规则同步命令可以重复执行，会按照仓库中的公开规则文件更新数据库。
 
-The web client defaults to `http://localhost:8000` when
-`NEXT_PUBLIC_API_BASE_URL` is unset. To configure it explicitly, copy
-`apps/web/.env.example` to `apps/web/.env.local` and set, for local
-development:
+### 4. 配置前端 API 地址
+
+将示例环境文件复制为本地环境文件：
 
 ```powershell
 Copy-Item apps/web/.env.example apps/web/.env.local
 ```
 
-Set `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000` in
-`apps/web/.env.local` for local development.
+确认 `apps/web/.env.local` 包含：
 
-Run the API and web development servers in separate terminals:
+```dotenv
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+```
 
-In the first terminal, start the API:
+### 5. 启动 API 和 Web
+
+在第一个终端启动 FastAPI：
 
 ```powershell
 uv run --directory apps/api uvicorn app.main:app --reload --port 8000
 ```
 
-In a second terminal, start the web client:
+在第二个终端启动 Next.js：
 
 ```powershell
 corepack pnpm --dir apps/web dev
 ```
 
-On Windows hosts where port 3000 is unavailable, start the web terminal with:
+默认访问地址为 `http://localhost:3000`。
+
+如果 Windows 上的 3000 端口被占用，可以使用：
 
 ```powershell
 corepack pnpm --dir apps/web dev --hostname 127.0.0.1 --port 3200
 ```
 
-The API permits the `http://127.0.0.1:3200` development origin for this
-fallback.
+然后访问 `http://127.0.0.1:3200`。
 
-For a deployed web client, configure the API's permitted origins in
-`apps/api/.env` (or the deployment environment) as a JSON array. The value
-must use this exact JSON syntax:
+## 服务器部署
 
-```dotenv
-NJAU_CORS_ORIGINS=["https://planner.example.edu","https://planner-preview.example.edu"]
+以下流程适用于 Ubuntu 24.04 测试服务器。IP 测试阶段使用 HTTP；正式公开使用前应配置域名和 HTTPS。
+
+### 1. 安装基础工具和 Docker
+
+```bash
+apt-get update
+apt-get install -y ca-certificates curl git
+install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg \
+  -o /etc/apt/keyrings/docker.asc
+chmod a+r /etc/apt/keyrings/docker.asc
+. /etc/os-release
+printf 'deb [arch=%s signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu %s stable\n' \
+  "$(dpkg --print-architecture)" "$VERSION_CODENAME" \
+  > /etc/apt/sources.list.d/docker.list
+apt-get update
+apt-get install -y docker-ce docker-ce-cli containerd.io \
+  docker-buildx-plugin docker-compose-plugin
+systemctl enable --now docker
 ```
 
-Without `NJAU_CORS_ORIGINS`, the API permits only the two local development
-origins: `http://localhost:3000` and `http://127.0.0.1:3200`.
+确认安装成功：
 
-## Service checks
+```bash
+docker version
+docker compose version
+```
 
-`GET /api/v1/health` is a liveness check only; it does not establish a
-database connection. Database-dependent readiness is demonstrated by the
-accepted `GET /api/v1/programs` and `POST /api/v1/analysis/course-plan`
-requests used in the acceptance checks.
+### 2. 克隆代码
 
-The API stores only public rules. Student course inputs are analyzed in memory
-and are not persisted.
+正式分支合并后建议部署 `main`：
 
-## Public document parsing
+```bash
+git clone --branch main --single-branch \
+  https://github.com/wohuihaohaoaini/njau-course-planner.git \
+  /opt/njau-course-planner
+cd /opt/njau-course-planner
+```
 
-`POST /api/v1/parsing/documents` accepts one public curriculum DOCX, public
-course-list XLS/XLSX, or freshman-handbook PDF. Uploads are parsed in bounded
-memory, are never written to disk or PostgreSQL, and are released when the
-request ends. The endpoint does not accept academic-system credentials.
+如果需要部署尚未合并的审核分支，请将 `main` 替换为实际分支名称，并在下一步向脚本传入同一分支名称。
 
-Phase 2A covers public documents only. Phase 2B parses a student's own
-course-selection history locally in the browser; personal records and images
-are not sent to or retained by the API. Parsed results are advisory and do not
-replace the university's official selection or graduation review.
+### 3. 执行部署
 
-See `docs/verification/phase-2a-document-parsing.md` for accepted reference
-counts, privacy checks, and repeatable verification commands.
+```bash
+cd /opt/njau-course-planner
+export DEPLOY_HOST="YOUR_SERVER_IP"
+./scripts/deploy-production.sh main
+```
 
-Phase 1 maintains one current published public-rule snapshot for each
-cohort-based `program_version_id`; reseeding reconciles that snapshot with the
-checked-in JSON. Immutable publication history, draft/review workflows, and
-rollback are deliberately deferred to Phase 5 governance work.
+部署脚本会：
 
-南京农业大学个人课程规划助手，面向已经完成大类分流的学生。后续更新未分流学生。
+1. 拒绝脏工作区和非 fast-forward Git 更新。
+2. 首次运行时生成随机 PostgreSQL 密码。
+3. 创建权限为 `600` 的 `.env.production`。
+4. 构建非 root API 和 Web 镜像。
+5. 执行 Alembic 迁移并同步公开规则。
+6. 启动 PostgreSQL、FastAPI、Next.js 和 Caddy。
+7. 检查首页、API 健康状态和培养方案目录。
+8. 记录当前部署提交和上一个部署提交。
 
-项目根据培养方案、已完成课程和本轮选课情况，帮助学生了解课程模块进度与下一学期需要关注的课程类别。它不连接教务系统账号，不代替学校正式选课或毕业审核，也不分析分数、绩点和排名。
+生产前端使用：
 
-## 当前状态
+```dotenv
+NEXT_PUBLIC_API_BASE_URL=/
+```
 
-- 已发布农业资源与环境、生态学、环境工程、环境科学、生命科学实验班（环境生物学方向）五份 2024 级培养方案目录。
-- 已完成浏览器本地 XLS/XLSX 与图片课程记录导入、人工确认、课程状态复核和无状态培养方案分析流程。
-- 已导入 2025-2026 学年第一学期三类公开开课记录，共 1054 条；结果页只对仍有缺口的课程方向显示当前校区建议。
-- 已确认南京农业大学通识教育六类、8 门、10 学分规则，且分析合同拒绝成绩、绩点和排名字段。
-- 公共规则发布治理、浏览器 IndexedDB 持久化、端到端试用和正式部署仍未完成；当前版本属于内部验证版本。
+浏览器会从当前网站的 `/api/*` 请求后端，因此数字 IP、临时测试域名和未来正式域名不需要分别构建 API 地址。
 
-## 文档
+更完整的部署、域名和 HTTPS 说明见 [IP 测试部署手册](docs/deployment/ip-test-deployment.md)。
 
-- `docs/superpowers/specs/2026-07-11-njau-course-planner-design.md`
-- `docs/superpowers/plans/2026-07-11-njau-course-planner-v1-roadmap.md`
-- `docs/superpowers/plans/2026-07-11-njau-course-planner-foundation-rule-engine.md`
-- `docs/verification/phase-4-public-catalog.md`
+## 线上检查
+
+查看容器状态：
+
+```bash
+docker compose --env-file .env.production \
+  -f compose.production.yaml ps
+```
+
+检查首页和 API：
+
+```bash
+curl --fail http://127.0.0.1/
+curl --fail http://127.0.0.1/api/v1/health
+curl --fail http://127.0.0.1/api/v1/programs
+```
+
+预期结果：
+
+- `postgres`、`api` 和 `web` 为 healthy。
+- Caddy 正常监听 80。
+- `/api/v1/health` 返回 `ok`。
+- `/api/v1/programs` 返回已经发布的培养方案。
+- 主机不对外监听 3000、8000 或 5432。
+
+## 更新与回滚
+
+### 更新
+
+先将新提交推送到 GitHub，再在服务器运行：
+
+```bash
+cd /opt/njau-course-planner
+export DEPLOY_HOST="YOUR_SERVER_IP"
+./scripts/deploy-production.sh main
+```
+
+脚本会从远程分支获取最新提交，只接受 fast-forward 更新，并重新执行构建、迁移、规则同步和健康检查。
+
+### 回滚
+
+查看上一个部署提交：
+
+```bash
+cat deploy/runtime/previous-commit
+```
+
+确认提交后切换到该版本，并在不删除数据库卷和 `.env.production` 的情况下重建：
+
+```bash
+git checkout PREVIOUS_COMMIT
+docker compose --env-file .env.production \
+  -f compose.production.yaml up -d --build
+```
+
+完成应急检查后，应回到正常部署分支再执行下一次更新。
+
+## 测试与质量检查
+
+前端测试、Lint 和生产构建：
+
+```powershell
+corepack pnpm --dir apps/web test
+corepack pnpm --dir apps/web lint
+$env:NEXT_PUBLIC_API_BASE_URL="/"
+corepack pnpm --dir apps/web build
+```
+
+后端测试与静态检查：
+
+```powershell
+apps/api/.venv/Scripts/python.exe -m pytest apps/api/tests -q
+apps/api/.venv/Scripts/python.exe -m ruff check apps/api scripts
+```
+
+生产 Compose 配置检查：
+
+```powershell
+docker compose --env-file .env.production.example \
+  -f compose.production.yaml config
+```
+
+## 项目状态
+
+当前版本属于可部署的校内测试版本，已经完成：
+
+- 五份 2024 级培养方案数据发布。
+- 通识教育六类、8 门、10 学分公共规则。
+- 学生截图和表格的浏览器本地导入。
+- OCR 课程纠错、固定元数据、合法别名和人工确认。
+- 培养方案进度分析与学生自选课程建议。
+- 公开课程目录和三校区筛选。
+- Docker Compose 生产部署与服务器健康检查。
+
+后续重点包括扩大专业覆盖、完善公共规则治理、增强 OCR 长课程名称识别、建立管理员审核流程，以及配置正式域名与 HTTPS。
+
+## 相关文档
+
+- [产品与规则引擎设计](docs/superpowers/specs/2026-07-11-njau-course-planner-design.md)
+- [第一版路线图](docs/superpowers/plans/2026-07-11-njau-course-planner-v1-roadmap.md)
+- [生产 IP 部署设计](docs/superpowers/specs/2026-07-29-production-ip-deployment-design.md)
+- [IP 测试部署手册](docs/deployment/ip-test-deployment.md)
+- [公开课程目录验证](docs/verification/phase-4-public-catalog.md)
