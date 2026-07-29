@@ -37,3 +37,22 @@ def test_repository_contains_no_production_secret() -> None:
     assert "planner_local_only" not in example
     assert "POSTGRES_PASSWORD=" in example
     assert "DEPLOY_HOST" in example
+
+
+def test_api_image_is_locked_and_non_root() -> None:
+    dockerfile = text("deploy/api.Dockerfile")
+    assert "python:3.12-slim" in dockerfile
+    assert "uv sync --frozen --no-dev" in dockerfile
+    assert "COPY data /app/data" in dockerfile
+    assert "USER app" in dockerfile
+    assert '"uvicorn"' in dockerfile
+    assert '"app.main:app"' in dockerfile
+
+
+def test_docker_context_excludes_local_dependencies_and_secrets() -> None:
+    dockerignore = text(".dockerignore")
+    assert "**/node_modules" in dockerignore
+    assert "**/.venv" in dockerignore
+    assert "**/.next" in dockerignore
+    assert ".git" in dockerignore
+    assert ".env.production" in dockerignore
