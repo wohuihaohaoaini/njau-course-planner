@@ -349,6 +349,41 @@ describe("browser-local OCR row projection", () => {
     );
   });
 
+  test("uses three credits and the computer system for Python programming", () => {
+    const result = projectOcrWords(
+      [
+        word("序号", 40, 20),
+        word("课程名称", 180, 20),
+        word("成绩", 340, 20),
+        word("学分", 430, 20),
+        word("学年学期", 560, 20),
+        word("课程属性", 720, 20),
+        word("课程体系", 880, 20),
+        word("考试性质", 1020, 20),
+        word("14", 40, 70),
+        word("Python程序设计", 180, 70),
+        word("SECRET_VALUE", 340, 70),
+        word("8", 430, 70),
+        word("2024-2025-2", 560, 70),
+        word("必修", 720, 70),
+        word("错误类别", 880, 70),
+        word("SECRET_KIND", 1020, 70),
+      ],
+      "COMPLETED",
+    );
+
+    expect(result.candidates[0]).toEqual(
+      expect.objectContaining({
+        courseName: "Python程序设计",
+        credits: 3,
+        courseSystem: "计算机类",
+      }),
+    );
+    expect(result.warnings.map((warning) => warning.code)).toContain(
+      "OCR_CONFIRMED_METADATA_APPLIED",
+    );
+  });
+
   test("completes the truncated mathematics, physics and chemistry system", () => {
     const result = projectOcrWords(
       [

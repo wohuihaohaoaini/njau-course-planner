@@ -97,6 +97,7 @@ const exactCourseNames = new Map(
 const confirmedCourseMetadata = new Map<string, ConfirmedCourseMetadata>([
   [courseNameKey("大学生心理健康教育"), { credits: 2 }],
   [courseNameKey("大学生创新创业基础"), { credits: 2 }],
+  [courseNameKey("Python程序设计"), { credits: 3, courseSystem: "计算机类" }],
   [courseNameKey("作物种苗生产技术"), { courseSystem: "其他专业推荐选修课" }],
 ]);
 const confirmedNameAliases = new Map<string, string>([
