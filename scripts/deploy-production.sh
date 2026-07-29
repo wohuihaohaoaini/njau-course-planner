@@ -69,7 +69,7 @@ POSTGRES_USER=planner
 POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
 NJAU_DATABASE_URL=postgresql+psycopg://planner:${POSTGRES_PASSWORD}@postgres:5432/njau_course_planner
 NJAU_CORS_ORIGINS=["http://${DEPLOY_HOST}"]
-NEXT_PUBLIC_API_BASE_URL=http://${DEPLOY_HOST}
+NEXT_PUBLIC_API_BASE_URL=/
 DEPLOY_TAG=production
 EOF
 fi
@@ -77,7 +77,14 @@ chmod 600 .env.production
 
 grep -Fqx "NJAU_CORS_ORIGINS=[\"http://${DEPLOY_HOST}\"]" "${ENV_FILE}" \
   || fail "${ENV_FILE} is configured for a different deployment host"
-grep -Fqx "NEXT_PUBLIC_API_BASE_URL=http://${DEPLOY_HOST}" "${ENV_FILE}" \
+
+# Existing IP deployments used an absolute browser API URL. Move them to the
+# Caddy same-origin route so raw IPs, temporary DNS, and future domains work.
+if grep -Fqx "NEXT_PUBLIC_API_BASE_URL=http://${DEPLOY_HOST}" "${ENV_FILE}"; then
+  sed -i "s|^NEXT_PUBLIC_API_BASE_URL=http://${DEPLOY_HOST}$|NEXT_PUBLIC_API_BASE_URL=/|" \
+    "${ENV_FILE}"
+fi
+grep -Fqx "NEXT_PUBLIC_API_BASE_URL=/" "${ENV_FILE}" \
   || fail "${ENV_FILE} is configured for a different public API URL"
 
 compose=(

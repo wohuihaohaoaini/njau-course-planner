@@ -131,8 +131,8 @@ Return to the deployment branch before the next normal update.
 After the IP test is accepted:
 
 1. Point a domain A record to the server.
-2. Replace both browser-facing URLs in `.env.production` with the HTTPS
-   domain.
+2. Replace `NJAU_CORS_ORIGINS` in `.env.production` with the HTTPS domain.
+   Keep `NEXT_PUBLIC_API_BASE_URL=/` so browser API requests remain same-origin.
 3. Replace the `:80` Caddy site address with the domain.
 4. Rebuild the web image and restart the Compose application.
 5. Verify Caddy obtained a certificate and HTTP redirects to HTTPS.

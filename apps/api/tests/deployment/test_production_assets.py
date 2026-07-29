@@ -94,3 +94,12 @@ def test_deploy_script_has_required_safety_gates() -> None:
     assert "api/v1/programs" in script
     assert "deployed-commit" in script
     assert "reset --hard" not in script
+
+
+def test_production_web_uses_same_origin_api_routes() -> None:
+    example = text(".env.production.example")
+    script = text("scripts/deploy-production.sh")
+
+    assert "NEXT_PUBLIC_API_BASE_URL=/" in example
+    assert "NEXT_PUBLIC_API_BASE_URL=/" in script
+    assert 'grep -Fqx "NEXT_PUBLIC_API_BASE_URL=/"' in script
