@@ -507,7 +507,8 @@
       "name": "Python程序设计Ⅱ",
       "credits": "3",
       "aliases": [
-        "Python ProgrammingⅡ"
+        "Python ProgrammingⅡ",
+        "Python程序设计"
       ],
       "primary_requirement_id": "ecology.public-required",
       "tag_requirement_ids": [],

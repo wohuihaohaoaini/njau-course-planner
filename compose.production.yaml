@@ -1,0 +1,120 @@
+name: njau-course-planner
+
+x-api-image: &api-image
+  image: njau-course-planner-api:${DEPLOY_TAG:-production}
+  build:
+    context: .
+    dockerfile: deploy/api.Dockerfile
+
+x-default-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - backend
+    logging: *default-logging
+
+  migrate:
+    <<: *api-image
+    environment:
+      NJAU_DATABASE_URL: ${NJAU_DATABASE_URL:?NJAU_DATABASE_URL is required}
+      NJAU_CORS_ORIGINS: ${NJAU_CORS_ORIGINS:?NJAU_CORS_ORIGINS is required}
+    command:
+      - sh
+      - -c
+      - alembic -c alembic.ini upgrade head && python -m app.services.seed_rules
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - backend
+    restart: "no"
+
+  api:
+    <<: *api-image
+    environment:
+      NJAU_DATABASE_URL: ${NJAU_DATABASE_URL:?NJAU_DATABASE_URL is required}
+      NJAU_CORS_ORIGINS: ${NJAU_CORS_ORIGINS:?NJAU_CORS_ORIGINS is required}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen("http://127.0.0.1:8000/api/v1/health", timeout=3)
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - backend
+      - frontend
+    logging: *default-logging
+
+  web:
+    image: njau-course-planner-web:${DEPLOY_TAG:-production}
+    build:
+      context: .
+      dockerfile: deploy/web.Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:?NEXT_PUBLIC_API_BASE_URL is required}
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch("http://127.0.0.1:3000").then((response) => { if (!response.ok) process.exit(1); }).catch(() => process.exit(1))
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - frontend
+    logging: *default-logging
+
+  caddy:
+    image: caddy:2.10-alpine
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    ports:
+      - "80:80"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+    restart: unless-stopped
+    networks:
+      - frontend
+    logging: *default-logging
+
+volumes:
+  postgres_data:
+
+networks:
+  backend:
+    internal: true
+  frontend:
