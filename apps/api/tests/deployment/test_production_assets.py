@@ -65,3 +65,19 @@ def test_web_image_is_locked_and_non_root() -> None:
     assert "ARG NEXT_PUBLIC_API_BASE_URL" in dockerfile
     assert "USER nextjs" in dockerfile
     assert "apps/web/server.js" in dockerfile
+
+
+def test_caddy_preserves_api_prefix() -> None:
+    caddy = text("deploy/Caddyfile")
+    assert ":80" in caddy
+    assert "handle /api/*" in caddy
+    assert "reverse_proxy api:8000" in caddy
+    assert "reverse_proxy web:3000" in caddy
+    assert "handle_path /api/*" not in caddy
+
+
+def test_postgres_is_private_and_persistent() -> None:
+    compose = text("compose.production.yaml")
+    assert "postgres:17-alpine" in compose
+    assert "postgres_data:/var/lib/postgresql/data" in compose
+    assert "internal: true" in compose
