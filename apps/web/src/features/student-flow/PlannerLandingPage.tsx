@@ -9,6 +9,23 @@ import { ThemeToggle } from "./ThemeToggle";
 const feedbackEmail = "duibuqiqinaide@gmail.com";
 const toastDurationMs = 2500;
 
+function copyTextWithLegacyFallback(text: string) {
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.readOnly = true;
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  document.body.appendChild(textarea);
+  textarea.select();
+  textarea.setSelectionRange(0, text.length);
+
+  try {
+    return document.execCommand?.("copy") ?? false;
+  } finally {
+    textarea.remove();
+  }
+}
+
 export type PlannerLandingPageProps = {
   onStart: () => void;
 };
@@ -32,10 +49,24 @@ export function PlannerLandingPage({
   }
 
   async function copyFeedbackEmail() {
+    let copied = false;
+
     try {
-      await navigator.clipboard.writeText(feedbackEmail);
-      replaceToast("邮箱已复制，可用于提交反馈或 Bug。");
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(feedbackEmail);
+        copied = true;
+      }
     } catch {
+      // Some browsers expose the Clipboard API but reject it on HTTP pages.
+    }
+
+    if (!copied) {
+      copied = copyTextWithLegacyFallback(feedbackEmail);
+    }
+
+    if (copied) {
+      replaceToast("邮箱已复制，可用于提交反馈或 Bug。");
+    } else {
       replaceToast(`复制失败，请手动使用 ${feedbackEmail}。`);
     }
   }

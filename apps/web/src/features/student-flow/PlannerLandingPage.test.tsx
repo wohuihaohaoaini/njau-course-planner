@@ -22,6 +22,13 @@ function installClipboard(writeText: ReturnType<typeof vi.fn>) {
   });
 }
 
+function removeClipboard() {
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: undefined,
+  });
+}
+
 afterEach(() => {
   cleanup();
   vi.clearAllTimers();
@@ -113,6 +120,26 @@ describe("PlannerLandingPage", () => {
     });
 
     expect(screen.getByRole("status")).toHaveTextContent(failureMessage);
+  });
+
+  test("uses a legacy copy fallback when the Clipboard API is unavailable", async () => {
+    vi.useFakeTimers();
+    removeClipboard();
+    const execCommand = vi.fn().mockReturnValue(true);
+    Object.defineProperty(document, "execCommand", {
+      configurable: true,
+      value: execCommand,
+    });
+    render(<PlannerLandingPage onStart={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "反馈 / 报 Bug" }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(execCommand).toHaveBeenCalledWith("copy");
+    expect(screen.getByRole("status")).toHaveTextContent(successMessage);
+    expect(document.querySelector("textarea")).not.toBeInTheDocument();
   });
 
   test("clears the pending toast timer when unmounted", async () => {
