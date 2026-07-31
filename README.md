@@ -167,6 +167,18 @@ corepack pnpm --dir apps/web dev --hostname 127.0.0.1 --port 3200
 
 然后访问 `http://127.0.0.1:3200`。
 
+### 管理员后台
+
+在 `apps/api/.env` 中配置仅由管理员掌握的随机密钥：
+
+```dotenv
+NJAU_ADMIN_API_KEY=replace-with-a-long-random-secret
+```
+
+启动前后端后访问 `http://127.0.0.1:3200/admin`。管理员可以上传培养方案
+DOCX、校对课程与模块规则、运行发布检查，并将通过检查的版本发布到学生端。
+管理密钥只保存在当前浏览器会话中，不要将其提交到 GitHub 或发送给学生。
+
 ## 服务器部署
 
 以下流程适用于 Ubuntu 24.04 测试服务器。IP 测试阶段使用 HTTP；正式公开使用前应配置域名和 HTTPS。
@@ -228,6 +240,9 @@ export DEPLOY_HOST="YOUR_SERVER_IP"
 6. 启动 PostgreSQL、FastAPI、Next.js 和 Caddy。
 7. 检查首页、API 健康状态和培养方案目录。
 8. 记录当前部署提交和上一个部署提交。
+
+首次部署会在服务器私有的 `.env.production` 中生成管理员密钥。需要登录后台时，
+通过 SSH 在服务器读取 `NJAU_ADMIN_API_KEY`；不要把该值写入公开文档、Issue 或日志。
 
 生产前端使用：
 

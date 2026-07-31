@@ -1,7 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -25,6 +25,7 @@ class Settings(BaseSettings):
             "http://127.0.0.1:3200",
         ]
     )
+    admin_api_key: SecretStr | None = None
 
 
 @lru_cache

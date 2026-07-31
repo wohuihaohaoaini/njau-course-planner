@@ -1,10 +1,12 @@
 from app.db.base import Base
-from app.db.models import catalog, offerings, program, rules  # noqa: F401
+from app.db.models import admin, catalog, offerings, program, rules  # noqa: F401
 from sqlalchemy import UniqueConstraint
 
 
-def test_only_public_rule_tables_exist() -> None:
+def test_only_public_rule_and_admin_governance_tables_exist() -> None:
     assert set(Base.metadata.tables) == {
+        "admin_publication_events",
+        "curriculum_drafts",
         "source_documents",
         "program_versions",
         "courses",
