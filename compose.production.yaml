@@ -54,6 +54,7 @@ services:
     environment:
       NJAU_DATABASE_URL: ${NJAU_DATABASE_URL:?NJAU_DATABASE_URL is required}
       NJAU_CORS_ORIGINS: ${NJAU_CORS_ORIGINS:?NJAU_CORS_ORIGINS is required}
+      NJAU_ADMIN_API_KEY: ${NJAU_ADMIN_API_KEY:?NJAU_ADMIN_API_KEY is required}
     depends_on:
       migrate:
         condition: service_completed_successfully

@@ -69,11 +69,16 @@ POSTGRES_USER=planner
 POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
 NJAU_DATABASE_URL=postgresql+psycopg://planner:${POSTGRES_PASSWORD}@postgres:5432/njau_course_planner
 NJAU_CORS_ORIGINS=["http://${DEPLOY_HOST}"]
+NJAU_ADMIN_API_KEY=$(openssl rand -hex 32)
 NEXT_PUBLIC_API_BASE_URL=/
 DEPLOY_TAG=production
 EOF
 fi
 chmod 600 .env.production
+
+if ! grep -q "^NJAU_ADMIN_API_KEY=" "${ENV_FILE}"; then
+  printf 'NJAU_ADMIN_API_KEY=%s\n' "$(openssl rand -hex 32)" >> "${ENV_FILE}"
+fi
 
 grep -Fqx "NJAU_CORS_ORIGINS=[\"http://${DEPLOY_HOST}\"]" "${ENV_FILE}" \
   || fail "${ENV_FILE} is configured for a different deployment host"
