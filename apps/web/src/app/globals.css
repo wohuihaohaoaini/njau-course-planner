@@ -196,8 +196,7 @@ body {
 }
 
 .planner-navigation-trigger:focus-visible,
-.planner-navigation-simple:focus-visible,
-.planner-dropdown-item:focus-visible {
+.planner-navigation-simple:focus-visible {
   outline: 2px solid var(--action-bg);
   outline-offset: 2px;
 }
@@ -244,6 +243,8 @@ body {
 }
 
 .planner-dropdown-item {
+  display: flex;
+  align-items: center;
   width: 100%;
   min-height: 38px;
   padding: 8px 10px;
@@ -252,12 +253,6 @@ body {
   font-size: 13px;
   line-height: 1.4;
   text-align: left;
-  transition: background-color 160ms ease, color 160ms ease;
-}
-
-.planner-dropdown-item:hover {
-  background: var(--surface-raised);
-  color: var(--text-primary);
 }
 
 .planner-navigation-lock {
@@ -672,6 +667,173 @@ label:hover .planner-motion-glyph[data-variant="complete"] svg {
   animation: planner-landing-toast-enter 180ms ease-out both;
 }
 
+.planner-dialog-backdrop {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  display: grid;
+  padding: 20px;
+  background: rgb(15 15 14 / 46%);
+  place-items: center;
+  animation: planner-dialog-backdrop-enter 160ms ease-out both;
+}
+
+.planner-dialog {
+  width: min(520px, 100%);
+  max-height: min(680px, calc(100svh - 40px));
+  overflow: auto;
+  padding: 24px;
+  border: 1px solid var(--divider);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  box-shadow: 0 24px 72px rgb(0 0 0 / 28%);
+  animation: planner-dialog-enter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.planner-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.planner-dialog-header h2 {
+  margin-top: 4px;
+  font-family: Georgia, "Songti SC", STSong, serif;
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.planner-dialog-eyebrow {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.planner-dialog-close {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--divider);
+  border-radius: 6px;
+  color: var(--text-secondary);
+}
+
+.planner-dialog-close svg,
+.planner-dialog-actions svg {
+  width: 16px;
+  height: 16px;
+}
+
+.planner-dialog-description {
+  margin-top: 18px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.planner-dialog-field {
+  display: grid;
+  gap: 8px;
+  margin-top: 22px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.planner-dialog-field input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--divider);
+  border-radius: 6px;
+  background: var(--surface-page);
+  color: var(--text-primary);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.planner-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.planner-dialog-actions button,
+.planner-dialog-actions a {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: 1px solid var(--divider);
+  border-radius: 6px;
+  background: var(--surface-page);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.planner-dialog-actions button:first-child {
+  border-color: var(--action-bg);
+  background: var(--action-bg);
+  color: var(--action-text);
+}
+
+.planner-dialog button:focus-visible,
+.planner-dialog a:focus-visible,
+.planner-dialog input:focus-visible {
+  outline: 2px solid var(--action-bg);
+  outline-offset: 2px;
+}
+
+.planner-guide-list {
+  display: grid;
+  gap: 0;
+  margin-top: 20px;
+  counter-reset: guide-step;
+}
+
+.planner-guide-list li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  padding: 14px 0;
+  border-top: 1px solid var(--divider);
+  counter-increment: guide-step;
+}
+
+.planner-guide-list li::before {
+  content: counter(guide-step, decimal-leading-zero);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.planner-guide-list strong,
+.planner-guide-list span {
+  grid-column: 2;
+}
+
+.planner-guide-list strong {
+  font-size: 14px;
+}
+
+.planner-guide-list span {
+  margin-top: 5px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
 .planner-landing-feedback:focus-visible,
 .planner-landing-start:focus-visible {
   outline: 2px solid var(--landing-accent);
@@ -699,6 +861,22 @@ label:hover .planner-motion-glyph[data-variant="complete"] svg {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes planner-dialog-backdrop-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes planner-dialog-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -741,6 +919,21 @@ label:hover .planner-motion-glyph[data-variant="complete"] svg {
     bottom: 20px;
     max-width: calc(100vw - 40px);
   }
+
+  .planner-dialog-backdrop {
+    padding: 12px;
+    align-items: end;
+  }
+
+  .planner-dialog {
+    max-height: calc(100svh - 24px);
+    padding: 20px;
+  }
+
+  .planner-dialog-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 360px) {
@@ -766,7 +959,9 @@ label:hover .planner-motion-glyph[data-variant="complete"] svg {
 @media (prefers-reduced-motion: reduce) {
   .planner-landing-header,
   .planner-landing-content,
-  .planner-landing-toast {
+  .planner-landing-toast,
+  .planner-dialog-backdrop,
+  .planner-dialog {
     animation: none;
   }
 
