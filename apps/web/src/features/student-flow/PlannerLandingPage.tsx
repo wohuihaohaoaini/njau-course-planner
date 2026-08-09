@@ -3,10 +3,10 @@
 import { Bug } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { FeedbackDialog } from "./FeedbackDialog";
 import { ThemeToggle } from "./ThemeToggle";
 
 
-const feedbackEmail = "duibuqiqinaide@gmail.com";
 const toastDurationMs = 2500;
 
 export type PlannerLandingPageProps = {
@@ -17,7 +17,9 @@ export function PlannerLandingPage({
   onStart,
 }: PlannerLandingPageProps) {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const toastTimerRef = useRef<number | null>(null);
+  const feedbackButtonRef = useRef<HTMLButtonElement>(null);
 
   function replaceToast(message: string) {
     if (toastTimerRef.current !== null) {
@@ -31,13 +33,10 @@ export function PlannerLandingPage({
     }, toastDurationMs);
   }
 
-  async function copyFeedbackEmail() {
-    try {
-      await navigator.clipboard.writeText(feedbackEmail);
-      replaceToast("邮箱已复制，可用于提交反馈或 Bug。");
-    } catch {
-      replaceToast(`复制失败，请手动使用 ${feedbackEmail}。`);
-    }
+  function handleCopyResult(copied: boolean) {
+    replaceToast(copied
+      ? "邮箱已复制，可用于提交反馈或 Bug。"
+      : "无法自动复制，请选中邮箱后按 Ctrl+C。");
   }
 
   useEffect(() => {
@@ -56,8 +55,9 @@ export function PlannerLandingPage({
           <ThemeToggle />
           <button
             className="planner-landing-feedback"
+            ref={feedbackButtonRef}
             type="button"
-            onClick={copyFeedbackEmail}
+            onClick={() => setFeedbackOpen(true)}
           >
             <Bug aria-hidden="true" />
             反馈 / 报 Bug
@@ -83,6 +83,12 @@ export function PlannerLandingPage({
           </p>
         </div>
       </main>
+      <FeedbackDialog
+        onClose={() => setFeedbackOpen(false)}
+        onCopyResult={handleCopyResult}
+        open={feedbackOpen}
+        returnFocusRef={feedbackButtonRef}
+      />
       {toastMessage ? (
         <div
           className="planner-landing-toast"
