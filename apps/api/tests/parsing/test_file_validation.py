@@ -162,6 +162,19 @@ def test_rejects_double_extensions(name: str) -> None:
     assert upload.file.closed
 
 
+def test_accepts_a_curriculum_filename_with_a_dotted_revision() -> None:
+    name = "生态学（2024级）--2025.3.docx"
+    content_type = (
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    )
+    upload = make_upload(name, make_zip("word/document.xml"), content_type)
+
+    document = validate(upload)
+
+    assert document.safe_name == name
+    assert document.format is DocumentFormat.DOCX
+
+
 @pytest.mark.parametrize("name", ["../handbook.pdf", "C:\\uploads\\handbook.pdf"])
 def test_rejects_path_components_after_sanitizing_the_name(name: str) -> None:
     upload = make_upload(name, b"%PDF-1.7", "application/pdf")

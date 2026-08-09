@@ -77,13 +77,20 @@ async def read_validated_upload(
 def _validated_name(name: str | None) -> str:
     original_name = name or ""
     safe_name = Path(original_name).name
+    suffixes = Path(safe_name).suffixes
+    has_embedded_document_extension = any(
+        suffix.lower() in _EXTENSIONS for suffix in suffixes[:-1]
+    )
     if (
         not safe_name
         or safe_name != original_name
         or "/" in original_name
         or "\\" in original_name
-        or any(ord(character) < 32 or ord(character) == 127 for character in original_name)
-        or len(Path(safe_name).suffixes) != 1
+        or any(
+            ord(character) < 32 or ord(character) == 127 for character in original_name
+        )
+        or not suffixes
+        or has_embedded_document_extension
     ):
         raise DocumentValidationError("UNSAFE_FILENAME")
     return safe_name
@@ -125,5 +132,8 @@ def _validate_metadata(
     extension_format = _EXTENSIONS.get(Path(safe_name).suffix.lower())
     expected_content_type = _CONTENT_TYPES[document_format]
     actual_content_type = content_type.partition(";")[0].strip().lower()
-    if extension_format is not document_format or actual_content_type != expected_content_type:
+    if (
+        extension_format is not document_format
+        or actual_content_type != expected_content_type
+    ):
         raise DocumentValidationError("FORMAT_MISMATCH")

@@ -9,6 +9,17 @@ from pydantic import Field
 
 from app.domain.catalog import CatalogCourse
 from app.domain.contracts import StrictModel
+from app.domain.curriculum_sections import (
+    PRIMARY_DEFINITIONS,
+    PROFESSIONAL_ELECTIVE,
+    SourceTagDefinition,
+    clean_section_name,
+    declared_credit,
+    known_tag,
+    normalize_section,
+    primary_for_candidate,
+    tag_for_candidate,
+)
 from app.domain.enums import (
     AnalysisGoal,
     CountingMode,
@@ -17,7 +28,7 @@ from app.domain.enums import (
 )
 from app.domain.matcher import normalize_course_name
 from app.domain.rules import RequirementRule, RuleSet
-from app.parsing.contracts import DocumentParseResult, ParsedCourseCandidate
+from app.parsing.contracts import DocumentParseResult
 
 
 class AdminProgramMetadata(StrictModel):
@@ -83,45 +94,8 @@ class AdminValidationReport(StrictModel):
     issues: list[AdminValidationIssue]
 
 
-def _has_section(candidate: ParsedCourseCandidate, heading: str) -> bool:
-    normalized = re.sub(r"\s+", "", heading)
-    return any(
-        re.sub(r"\s+", "", section).startswith(normalized)
-        for section in candidate.evidence.section_path
-    )
-
-
 def _requirement_id(program_version_id: str, suffix: str) -> str:
     return f"{program_version_id}.{suffix}"
-
-
-def _mapping(
-    program_version_id: str,
-    candidate: ParsedCourseCandidate,
-) -> tuple[str, SelectionMode, bool]:
-    if _has_section(candidate, "集中实践环节"):
-        return (
-            _requirement_id(program_version_id, "practice"),
-            SelectionMode.ASSIGNED,
-            False,
-        )
-    if _has_section(candidate, "专业必修课"):
-        return (
-            _requirement_id(program_version_id, "professional-required"),
-            SelectionMode.AUTO_PRELOADED,
-            True,
-        )
-    if _has_section(candidate, "专业选修课"):
-        return (
-            _requirement_id(program_version_id, "professional-elective"),
-            SelectionMode.SELF_SELECT,
-            True,
-        )
-    return (
-        _requirement_id(program_version_id, "public-required"),
-        SelectionMode.AUTO_PRELOADED,
-        True,
-    )
 
 
 def _course_id(
@@ -131,8 +105,7 @@ def _course_id(
     course_code: str | None,
 ) -> str:
     identity = (
-        f"{program_version_id}:{normalize_course_name(name)}:"
-        f"{credits.normalize()}"
+        f"{program_version_id}:{normalize_course_name(name)}:{credits.normalize()}"
     )
     digest = sha256(identity.encode("utf-8")).hexdigest()[:12]
     code = re.sub(r"[^a-z0-9._-]+", "-", (course_code or "uncoded").casefold())
@@ -146,21 +119,42 @@ def build_admin_draft(
     if parsed.source_sha256 != metadata.source_sha256:
         raise ValueError("source SHA-256 does not match parsed document")
 
-    totals = {
-        "public-required": Decimal("0"),
-        "professional-required": Decimal("0"),
-        "professional-elective": Decimal("0"),
-        "practice": Decimal("0"),
+    totals = {definition.suffix: Decimal("0") for definition in PRIMARY_DEFINITIONS}
+    declared_primary: dict[str, set[Decimal]] = {
+        definition.suffix: set() for definition in PRIMARY_DEFINITIONS
     }
+    used_primary_suffixes: set[str] = set()
+    tag_definitions: dict[str, SourceTagDefinition] = {}
+    declared_tags: dict[str, set[Decimal]] = {}
     courses: list[AdminCourseDraft] = []
     for candidate in parsed.course_candidates:
-        primary, selection_mode, in_scope = _mapping(
+        primary = primary_for_candidate(candidate)
+        used_primary_suffixes.add(primary.suffix)
+        primary_requirement_id = _requirement_id(
             metadata.program_version_id,
-            candidate,
+            primary.suffix,
         )
-        suffix = primary.rsplit(".", 1)[-1]
         if candidate.credit.counted:
-            totals[suffix] += candidate.credit.value
+            totals[primary.suffix] += candidate.credit.value
+        declared = declared_credit(
+            candidate.evidence.section_path,
+            primary.headings,
+        )
+        if declared is not None:
+            declared_primary[primary.suffix].add(declared)
+
+        tag = tag_for_candidate(candidate)
+        tag_ids: list[str] = []
+        if tag is not None:
+            tag_definitions.setdefault(tag.suffix, tag)
+            tag_ids.append(_requirement_id(metadata.program_version_id, tag.suffix))
+            tag_credit = declared_credit(
+                candidate.evidence.section_path,
+                tag.headings,
+            )
+            if tag_credit is not None:
+                declared_tags.setdefault(tag.suffix, set()).add(tag_credit)
+
         courses.append(
             AdminCourseDraft(
                 course_id=_course_id(
@@ -177,64 +171,119 @@ def build_admin_draft(
                     if candidate.english_name is not None
                     else []
                 ),
-                primary_requirement_id=primary,
+                primary_requirement_id=primary_requirement_id,
+                tag_requirement_ids=tag_ids,
                 counts_toward_progress=(
-                    candidate.included_in_progress and in_scope
+                    candidate.credit.counted
+                    and candidate.included_in_progress
+                    and primary.included_in_scope
                 ),
                 recommended_term=(
                     candidate.terms[0] if len(candidate.terms) == 1 else None
                 ),
-                selection_mode=selection_mode,
+                selection_mode=primary.selection_mode,
                 source_section=candidate.evidence.section_path,
                 source_row_number=candidate.evidence.row_number,
             )
         )
 
-    definitions = [
-        ("public-required", "公共必修课", True, RequirementKind.ORDINARY, 20),
-        (
-            "professional-required",
-            "专业必修课",
-            True,
-            RequirementKind.ORDINARY,
-            10,
-        ),
-        (
-            "professional-elective",
-            "专业选修课",
-            True,
-            RequirementKind.ORDINARY,
-            30,
-        ),
-        (
-            "practice",
-            "集中实践环节（不纳入学生选课建议）",
-            False,
-            RequirementKind.PRACTICE_EXCLUDED,
-            90,
-        ),
-    ]
-    requirements = [
-        AdminRequirementDraft(
-            requirement_id=_requirement_id(metadata.program_version_id, suffix),
-            name=name,
-            minimum_credits=(
-                Decimal("0")
-                if suffix == "professional-elective"
-                else totals[suffix]
-            ),
-            recommendation_priority=priority,
-            kind=kind,
-            included_in_scope=included,
+    for parsed_requirement in parsed.requirement_candidates:
+        tag = known_tag(
+            [
+                *parsed_requirement.evidence.section_path,
+                parsed_requirement.requirement_name,
+            ]
         )
-        for suffix, name, included, kind, priority in definitions
-        if totals[suffix] > 0
-    ]
+        if tag is None:
+            cleaned_name = clean_section_name(parsed_requirement.requirement_name)
+            tag = next(
+                (
+                    definition
+                    for definition in tag_definitions.values()
+                    if normalize_section(definition.name)
+                    == normalize_section(cleaned_name)
+                ),
+                None,
+            )
+        if tag is None:
+            continue
+        tag_definitions.setdefault(tag.suffix, tag)
+        declared_tags.setdefault(tag.suffix, set()).add(
+            parsed_requirement.required_credit.value
+        )
+
+    model_warnings: list[str] = []
+
+    def resolved_minimum(
+        values: set[Decimal],
+        fallback: Decimal,
+        requirement_name: str,
+    ) -> Decimal:
+        if not values:
+            return fallback
+        if len(values) > 1:
+            model_warnings.append(
+                f"课程模块“{requirement_name}”出现多个最低学分，"
+                "已采用较大的数值，请人工核对。"
+            )
+        return max(values)
+
+    requirements: list[AdminRequirementDraft] = []
+    for definition in PRIMARY_DEFINITIONS:
+        if definition.suffix not in used_primary_suffixes:
+            continue
+        fallback = (
+            Decimal("0")
+            if definition is PROFESSIONAL_ELECTIVE
+            else totals[definition.suffix]
+        )
+        requirements.append(
+            AdminRequirementDraft(
+                requirement_id=_requirement_id(
+                    metadata.program_version_id,
+                    definition.suffix,
+                ),
+                name=definition.name,
+                minimum_credits=resolved_minimum(
+                    declared_primary[definition.suffix],
+                    fallback,
+                    definition.name,
+                ),
+                recommendation_priority=definition.priority,
+                kind=definition.kind,
+                included_in_scope=definition.included_in_scope,
+            )
+        )
+
+    for tag in tag_definitions.values():
+        requirements.append(
+            AdminRequirementDraft(
+                requirement_id=_requirement_id(
+                    metadata.program_version_id,
+                    tag.suffix,
+                ),
+                name=tag.name,
+                minimum_credits=resolved_minimum(
+                    declared_tags.get(tag.suffix, set()),
+                    Decimal("0"),
+                    tag.name,
+                ),
+                recommendation_priority=tag.priority,
+                kind=RequirementKind.ADDITIONAL_TAG,
+                counting_mode=CountingMode.TAG,
+                included_in_scope=tag.included_in_scope,
+                active_goals=list(tag.active_goals),
+            )
+        )
+
     return AdminCurriculumDraft(
         metadata=metadata,
         requirements=requirements,
         courses=courses,
-        parser_warnings=[warning.message for warning in parsed.warnings],
+        parser_warnings=[
+            *(warning.message for warning in parsed.warnings),
+            *model_warnings,
+        ],
     )
 
 
@@ -243,8 +292,7 @@ def validate_admin_draft(
 ) -> AdminValidationReport:
     issues: list[AdminValidationIssue] = []
     requirements = {
-        requirement.requirement_id: requirement
-        for requirement in draft.requirements
+        requirement.requirement_id: requirement for requirement in draft.requirements
     }
     if len(requirements) != len(draft.requirements):
         issues.append(
@@ -256,6 +304,8 @@ def validate_admin_draft(
         )
 
     identities: set[tuple[str, Decimal]] = set()
+    primary_references: set[str] = set()
+    tag_references: set[str] = set()
     for course in draft.courses:
         identity = (normalize_course_name(course.name), course.credits)
         if identity in identities:
@@ -268,6 +318,8 @@ def validate_admin_draft(
                 )
             )
         identities.add(identity)
+        primary_references.add(course.primary_requirement_id)
+        tag_references.update(course.tag_requirement_ids)
         if course.primary_requirement_id not in requirements:
             issues.append(
                 AdminValidationIssue(
@@ -287,6 +339,15 @@ def validate_admin_draft(
                     target=course.course_id,
                 )
             )
+        if len(course.tag_requirement_ids) != len(set(course.tag_requirement_ids)):
+            issues.append(
+                AdminValidationIssue(
+                    severity=ValidationSeverity.BLOCKING,
+                    code="DUPLICATE_TAG_REQUIREMENT",
+                    message=f"课程“{course.name}”重复引用了同一附加模块。",
+                    target=course.course_id,
+                )
+            )
         if course.recommended_term is None:
             issues.append(
                 AdminValidationIssue(
@@ -298,10 +359,32 @@ def validate_admin_draft(
             )
 
     for requirement in draft.requirements:
-        has_courses = any(
-            course.primary_requirement_id == requirement.requirement_id
-            for course in draft.courses
-        )
+        if (
+            requirement.requirement_id in primary_references
+            and requirement.counting_mode is not CountingMode.PRIMARY
+        ):
+            issues.append(
+                AdminValidationIssue(
+                    severity=ValidationSeverity.BLOCKING,
+                    code="PRIMARY_REQUIREMENT_COUNTING_MODE",
+                    message=(f"主课程模块“{requirement.name}”必须使用主模块计数方式。"),
+                    target=requirement.requirement_id,
+                )
+            )
+        if (
+            requirement.requirement_id in tag_references
+            and requirement.counting_mode is not CountingMode.TAG
+        ):
+            issues.append(
+                AdminValidationIssue(
+                    severity=ValidationSeverity.BLOCKING,
+                    code="TAG_REQUIREMENT_COUNTING_MODE",
+                    message=(f"附加模块“{requirement.name}”必须使用标签计数方式。"),
+                    target=requirement.requirement_id,
+                )
+            )
+
+        has_courses = requirement.requirement_id in primary_references
         if not has_courses and requirement.counting_mode is CountingMode.PRIMARY:
             issues.append(
                 AdminValidationIssue(
@@ -313,7 +396,11 @@ def validate_admin_draft(
             )
         if (
             requirement.included_in_scope
-            and requirement.counting_mode is CountingMode.PRIMARY
+            and requirement.kind
+            not in {
+                RequirementKind.MANUAL_CHECKLIST,
+                RequirementKind.PRACTICE_EXCLUDED,
+            }
             and requirement.minimum_credits == 0
             and requirement.minimum_courses == 0
         ):

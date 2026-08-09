@@ -148,9 +148,10 @@ def test_parses_course_tables_with_section_evidence() -> None:
     assert public_course.credit.value == Decimal("4")
     assert public_course.credit.counted is True
     assert public_course.evidence.section_path == ["通识教育课程", "公共必修课程"]
-    assert public_course.evidence.original_text_sha256 == sha256(
-        " G0001 \n大学英语*\nCollege English\n 4 \n1".encode()
-    ).hexdigest()
+    assert (
+        public_course.evidence.original_text_sha256
+        == sha256(" G0001 \n大学英语*\nCollege English\n 4 \n1".encode()).hexdigest()
+    )
 
     professional_course = result.course_candidates[2]
     assert professional_course.course_code == "E0101"
@@ -202,7 +203,9 @@ def test_parses_course_tables_with_section_evidence() -> None:
     assert category_practice_course.evidence.section_path == ["专业拓展课程"]
     assert category_practice_course.included_in_progress is False
 
-    assert all("毕业要求" not in course.course_name for course in result.course_candidates)
+    assert all(
+        "毕业要求" not in course.course_name for course in result.course_candidates
+    )
     assert all(course.course_code != "MATRIX01" for course in result.course_candidates)
     assert {warning.code for warning in result.warnings} == {
         "MISSING_CATEGORY",
@@ -216,10 +219,22 @@ def test_parses_course_tables_with_section_evidence() -> None:
     assert missing_category_warnings[0].evidence is not None
     assert missing_category_warnings[0].evidence.table_index == 1
     assert all(
-        warning.code != "MISSING_CATEGORY" or warning.evidence is None or warning.evidence.table_index != 0
+        warning.code != "MISSING_CATEGORY"
+        or warning.evidence is None
+        or warning.evidence.table_index != 0
         for warning in result.warnings
     )
     assert all(len(warning.message) > 0 for warning in result.warnings)
+
+    assert len(result.requirement_candidates) == 1
+    research_requirement = result.requirement_candidates[0]
+    assert research_requirement.requirement_name == "学术研究类选修"
+    assert research_requirement.required_credit.value == Decimal("6")
+    assert research_requirement.required_course_count == 0
+    assert research_requirement.evidence.section_path == [
+        "专业选修课程",
+        "学术研究类选修",
+    ]
 
     serialized = result.model_dump(mode="json")
     assert serialized["course_candidates"][0]["english_name"] == "College English"

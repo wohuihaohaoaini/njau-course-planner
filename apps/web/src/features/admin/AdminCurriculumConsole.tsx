@@ -5,9 +5,11 @@ import {
   CheckCircle2,
   FileText,
   LogOut,
+  Plus,
   Rocket,
   Save,
   ShieldCheck,
+  Trash2,
   Upload,
 } from "lucide-react";
 import { FormEvent, useEffect, useState } from "react";
@@ -31,6 +33,11 @@ import type {
   DraftSummary,
   ImportMetadata,
 } from "./contracts";
+import {
+  addRequirement,
+  isRequirementReferenced,
+  removeRequirement,
+} from "./requirement-draft";
 
 
 const defaultMetadata: ImportMetadata = {
@@ -180,17 +187,27 @@ function ImportPanel({
 function RequirementEditor({
   requirement,
   onChange,
+  onRemove,
+  removeDisabled,
 }: {
   requirement: AdminRequirement;
   onChange: (next: AdminRequirement) => void;
+  onRemove: () => void;
+  removeDisabled: boolean;
 }) {
   return (
     <tr className="border-b border-[var(--divider)] align-top">
-      <td className="p-2"><input className="workspace-input w-52 px-2 text-sm" value={requirement.name} onChange={(event) => onChange({ ...requirement, name: event.target.value })} /></td>
-      <td className="p-2"><input className="workspace-input w-24 px-2 text-sm" type="number" step="0.5" value={requirement.minimum_credits} onChange={(event) => onChange({ ...requirement, minimum_credits: Number(event.target.value) })} /></td>
-      <td className="p-2"><input className="workspace-input w-20 px-2 text-sm" type="number" value={requirement.minimum_courses} onChange={(event) => onChange({ ...requirement, minimum_courses: Number(event.target.value) })} /></td>
+      <td className="p-2"><input aria-label={`模块“${requirement.name}”名称`} className="workspace-input w-52 px-2 text-sm" value={requirement.name} onChange={(event) => onChange({ ...requirement, name: event.target.value })} /></td>
+      <td className="p-2"><input aria-label={`模块“${requirement.name}”最低学分`} className="workspace-input w-24 px-2 text-sm" type="number" step="0.5" value={requirement.minimum_credits} onChange={(event) => onChange({ ...requirement, minimum_credits: Number(event.target.value) })} /></td>
+      <td className="p-2"><input aria-label={`模块“${requirement.name}”最低门数`} className="workspace-input w-20 px-2 text-sm" type="number" value={requirement.minimum_courses} onChange={(event) => onChange({ ...requirement, minimum_courses: Number(event.target.value) })} /></td>
       <td className="p-2">
-        <select className="workspace-input w-36 px-2 text-sm" value={requirement.kind} onChange={(event) => onChange({ ...requirement, kind: event.target.value as AdminRequirement["kind"] })}>
+        <select aria-label={`模块“${requirement.name}”计数方式`} className="workspace-input w-32 px-2 text-sm" value={requirement.counting_mode} onChange={(event) => onChange({ ...requirement, counting_mode: event.target.value as AdminRequirement["counting_mode"] })}>
+          <option value="PRIMARY">主模块</option>
+          <option value="TAG">附加标签</option>
+        </select>
+      </td>
+      <td className="p-2">
+        <select aria-label={`模块“${requirement.name}”类型`} className="workspace-input w-36 px-2 text-sm" value={requirement.kind} onChange={(event) => onChange({ ...requirement, kind: event.target.value as AdminRequirement["kind"] })}>
           <option value="ORDINARY">普通模块</option>
           <option value="GENERAL_EDUCATION">通识教育</option>
           <option value="ADDITIONAL_TAG">附加标签</option>
@@ -198,7 +215,20 @@ function RequirementEditor({
           <option value="PRACTICE_EXCLUDED">实践排除</option>
         </select>
       </td>
-      <td className="p-2 text-center"><input type="checkbox" checked={requirement.included_in_scope} onChange={(event) => onChange({ ...requirement, included_in_scope: event.target.checked })} /></td>
+      <td className="p-2"><input aria-label={`模块“${requirement.name}”优先级`} className="workspace-input w-20 px-2 text-sm" type="number" min="1" max="100" value={requirement.recommendation_priority} onChange={(event) => onChange({ ...requirement, recommendation_priority: Number(event.target.value) })} /></td>
+      <td className="p-2 text-center"><input aria-label={`模块“${requirement.name}”纳入分析`} type="checkbox" checked={requirement.included_in_scope} onChange={(event) => onChange({ ...requirement, included_in_scope: event.target.checked })} /></td>
+      <td className="p-2 text-center">
+        <button
+          className="workspace-secondary-action inline-grid h-9 w-9 place-items-center"
+          type="button"
+          aria-label={`删除模块“${requirement.name}”`}
+          title={removeDisabled ? "该模块仍被课程引用，请先调整课程归类" : "删除模块"}
+          disabled={removeDisabled}
+          onClick={onRemove}
+        >
+          <Trash2 className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </td>
     </tr>
   );
 }
@@ -215,17 +245,35 @@ function CourseEditor({
   return (
     <tr className="border-b border-[var(--divider)] align-top">
       <td className="p-2">
-        <input className="workspace-input w-56 px-2 text-sm" value={course.name} onChange={(event) => onChange({ ...course, name: event.target.value })} />
+        <input aria-label={`课程“${course.name}”名称`} className="workspace-input w-56 px-2 text-sm" value={course.name} onChange={(event) => onChange({ ...course, name: event.target.value })} />
         <p className="mt-1 max-w-56 truncate text-[10px] text-[var(--text-muted)]">{course.source_section.join(" / ")}</p>
       </td>
-      <td className="p-2"><input className="workspace-input w-20 px-2 text-sm" type="number" step="0.5" value={course.credits} onChange={(event) => onChange({ ...course, credits: Number(event.target.value) })} /></td>
+      <td className="p-2"><input aria-label={`课程“${course.name}”学分`} className="workspace-input w-20 px-2 text-sm" type="number" step="0.5" value={course.credits} onChange={(event) => onChange({ ...course, credits: Number(event.target.value) })} /></td>
       <td className="p-2">
-        <select className="workspace-input w-44 px-2 text-sm" value={course.primary_requirement_id} onChange={(event) => onChange({ ...course, primary_requirement_id: event.target.value })}>
-          {requirements.map((requirement) => <option key={requirement.requirement_id} value={requirement.requirement_id}>{requirement.name}</option>)}
+        <select aria-label={`课程“${course.name}”的主模块`} className="workspace-input w-44 px-2 text-sm" value={course.primary_requirement_id} onChange={(event) => onChange({ ...course, primary_requirement_id: event.target.value })}>
+          {requirements.filter((requirement) => requirement.counting_mode === "PRIMARY").map((requirement) => <option key={requirement.requirement_id} value={requirement.requirement_id}>{requirement.name}</option>)}
         </select>
       </td>
       <td className="p-2">
-        <select className="workspace-input w-36 px-2 text-sm" value={course.selection_mode} onChange={(event) => onChange({ ...course, selection_mode: event.target.value as AdminCourse["selection_mode"] })}>
+        <select
+          className="workspace-input h-20 w-48 px-2 py-1 text-sm"
+          multiple
+          aria-label={`课程“${course.name}”的课程体系`}
+          title="可选择多个课程体系"
+          value={course.tag_requirement_ids}
+          onChange={(event) => onChange({
+            ...course,
+            tag_requirement_ids: Array.from(
+              event.currentTarget.selectedOptions,
+              (option) => option.value,
+            ),
+          })}
+        >
+          {requirements.filter((requirement) => requirement.counting_mode === "TAG").map((requirement) => <option key={requirement.requirement_id} value={requirement.requirement_id}>{requirement.name}</option>)}
+        </select>
+      </td>
+      <td className="p-2">
+        <select aria-label={`课程“${course.name}”选择方式`} className="workspace-input w-36 px-2 text-sm" value={course.selection_mode} onChange={(event) => onChange({ ...course, selection_mode: event.target.value as AdminCourse["selection_mode"] })}>
           <option value="AUTO_PRELOADED">学校置入</option>
           <option value="SELF_SELECT">学生自选</option>
           <option value="LOTTERY">抽签</option>
@@ -233,8 +281,8 @@ function CourseEditor({
           <option value="UNKNOWN">待确认</option>
         </select>
       </td>
-      <td className="p-2"><input className="workspace-input w-20 px-2 text-sm" type="number" min="1" max="8" value={course.recommended_term ?? ""} onChange={(event) => onChange({ ...course, recommended_term: event.target.value ? Number(event.target.value) : null })} /></td>
-      <td className="p-2"><input className="workspace-input w-52 px-2 text-sm" value={course.aliases.join("，")} onChange={(event) => onChange({ ...course, aliases: event.target.value.split(/[，,]/).map((item) => item.trim()).filter(Boolean) })} /></td>
+      <td className="p-2"><input aria-label={`课程“${course.name}”推荐学期`} className="workspace-input w-20 px-2 text-sm" type="number" min="1" max="8" value={course.recommended_term ?? ""} onChange={(event) => onChange({ ...course, recommended_term: event.target.value ? Number(event.target.value) : null })} /></td>
+      <td className="p-2"><input aria-label={`课程“${course.name}”合法别名`} className="workspace-input w-52 px-2 text-sm" value={course.aliases.join("，")} onChange={(event) => onChange({ ...course, aliases: event.target.value.split(/[，,]/).map((item) => item.trim()).filter(Boolean) })} /></td>
     </tr>
   );
 }
@@ -427,11 +475,22 @@ export function AdminCurriculumConsole() {
               ) : null}
 
               <div className="mt-8">
-                <h3 className="mb-3 flex items-center gap-2 font-semibold"><FileText className="h-4 w-4" aria-hidden="true" />课程模块规则</h3>
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+                  <h3 className="flex items-center gap-2 font-semibold"><FileText className="h-4 w-4" aria-hidden="true" />课程模块规则</h3>
+                  <button
+                    className="workspace-secondary-action flex items-center gap-2 px-3 text-sm"
+                    type="button"
+                    disabled={selected.status === "PUBLISHED"}
+                    onClick={() => setWorkingDraft((current) => current ? addRequirement(current) : current)}
+                  >
+                    <Plus className="h-4 w-4" aria-hidden="true" />
+                    新增模块
+                  </button>
+                </div>
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[760px] text-left text-xs">
-                    <thead className="border-y border-[var(--divider)] text-[var(--text-secondary)]"><tr><th className="p-2">模块名称</th><th className="p-2">最低学分</th><th className="p-2">最低门数</th><th className="p-2">类型</th><th className="p-2 text-center">纳入分析</th></tr></thead>
-                    <tbody>{workingDraft.requirements.map((requirement, index) => <RequirementEditor key={requirement.requirement_id} requirement={requirement} onChange={(next) => setWorkingDraft((current) => current ? { ...current, requirements: current.requirements.map((item, itemIndex) => itemIndex === index ? next : item) } : current)} />)}</tbody>
+                  <table className="w-full min-w-[1040px] text-left text-xs">
+                    <thead className="border-y border-[var(--divider)] text-[var(--text-secondary)]"><tr><th className="p-2">模块名称</th><th className="p-2">最低学分</th><th className="p-2">最低门数</th><th className="p-2">计数方式</th><th className="p-2">类型</th><th className="p-2">优先级</th><th className="p-2 text-center">纳入分析</th><th className="p-2 text-center">操作</th></tr></thead>
+                    <tbody>{workingDraft.requirements.map((requirement, index) => <RequirementEditor key={requirement.requirement_id} requirement={requirement} removeDisabled={isRequirementReferenced(workingDraft, requirement.requirement_id)} onRemove={() => setWorkingDraft((current) => current ? removeRequirement(current, requirement.requirement_id) : current)} onChange={(next) => setWorkingDraft((current) => current ? { ...current, requirements: current.requirements.map((item, itemIndex) => itemIndex === index ? next : item) } : current)} />)}</tbody>
                   </table>
                 </div>
               </div>
@@ -439,8 +498,8 @@ export function AdminCurriculumConsole() {
               <div className="mt-10">
                 <h3 className="mb-3 font-semibold">课程校对（{workingDraft.courses.length} 门）</h3>
                 <div className="max-h-[720px] overflow-auto border-y border-[var(--divider)]">
-                  <table className="w-full min-w-[1120px] text-left text-xs">
-                    <thead className="sticky top-0 z-10 bg-[var(--surface-raised)] text-[var(--text-secondary)]"><tr><th className="p-2">课程名称</th><th className="p-2">学分</th><th className="p-2">主模块</th><th className="p-2">选择方式</th><th className="p-2">学期</th><th className="p-2">合法别名</th></tr></thead>
+                  <table className="w-full min-w-[1320px] text-left text-xs">
+                    <thead className="sticky top-0 z-10 bg-[var(--surface-raised)] text-[var(--text-secondary)]"><tr><th className="p-2">课程名称</th><th className="p-2">学分</th><th className="p-2">主模块</th><th className="p-2">课程体系</th><th className="p-2">选择方式</th><th className="p-2">学期</th><th className="p-2">合法别名</th></tr></thead>
                     <tbody>{workingDraft.courses.map((course, index) => <CourseEditor key={course.course_id} course={course} requirements={workingDraft.requirements} onChange={(next) => setWorkingDraft((current) => current ? { ...current, courses: current.courses.map((item, itemIndex) => itemIndex === index ? next : item) } : current)} />)}</tbody>
                   </table>
                 </div>
