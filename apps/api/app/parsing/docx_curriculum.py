@@ -20,6 +20,7 @@ from app.parsing.contracts import (
     DocumentParseResult,
     ParseWarning,
     ParsedCourseCandidate,
+    ParsedRequirementCandidate,
     SourceEvidence,
 )
 from app.parsing.file_validation import ValidatedDocument
@@ -33,6 +34,13 @@ _LEVEL_FOUR = re.compile(r"^[①②③④⑤⑥⑦⑧⑨⑩]\s*(.+)$")
 _PARENTHESIZED_CREDIT = re.compile(r"^[（(]\s*(\d+(?:\.\d+)?)\s*[）)]$")
 _PLAIN_CREDIT = re.compile(r"^\d+(?:\.\d+)?$")
 _PRACTICE_KEYWORDS = ("实践", "实习", "毕业")
+_REQUIRED_CREDIT_PATTERNS = (
+    re.compile(r"(?:须|需).*?修满\s*(\d+(?:\.\d+)?)\s*学分"),
+    re.compile(
+        r"(?:最低(?:选修|修读)?|至少(?:选修|修读)?)[^\d]{0,12}"
+        r"(\d+(?:\.\d+)?)\s*学分"
+    ),
+)
 
 
 class CurriculumLoadError(Exception):
@@ -56,10 +64,49 @@ def parse_curriculum_docx(document: ValidatedDocument) -> DocumentParseResult:
     for block in _iter_blocks(word_document):
         if isinstance(block, Paragraph):
             _update_sections(sections, block.text)
+            _parse_requirement_paragraph(document, result, block.text, sections)
             continue
         _parse_table(document, result, block, table_index, sections)
         table_index += 1
     return result
+
+
+def _parse_requirement_paragraph(
+    document: ValidatedDocument,
+    result: DocumentParseResult,
+    paragraph_text: str,
+    sections: dict[int, str],
+) -> None:
+    normalized = compact_text(paragraph_text)
+    if not normalized or not sections:
+        return
+    match = None
+    for pattern in _REQUIRED_CREDIT_PATTERNS:
+        match = pattern.search(normalized)
+        if match is not None:
+            break
+    if match is None:
+        return
+
+    credit_text = match.group(1)
+    section_path = list(sections.values())
+    result.requirement_candidates.append(
+        ParsedRequirementCandidate(
+            requirement_name=section_path[-1],
+            required_credit=CreditValue(
+                value=Decimal(credit_text),
+                counted=True,
+                original=credit_text,
+            ),
+            required_course_count=0,
+            confidence=CandidateConfidence.HIGH,
+            evidence=SourceEvidence(
+                file_name=document.safe_name,
+                section_path=section_path,
+                original_text_sha256=sha256(paragraph_text.encode("utf-8")).hexdigest(),
+            ),
+        )
+    )
 
 
 def _load_document(content: bytes):
@@ -128,7 +175,9 @@ def _course_positions(header: list[str]) -> dict[str, int] | None:
     }
     positions: dict[str, int] = {}
     for key, names in aliases.items():
-        match = next((index for index, value in enumerate(header) if value in names), None)
+        match = next(
+            (index for index, value in enumerate(header) if value in names), None
+        )
         if match is not None:
             positions[key] = match
     if not {"code", "name", "credit", "term"}.issubset(positions):
@@ -150,7 +199,9 @@ def _parse_course_row(
 
     credit = _parse_credit(_value_at(values, positions["credit"]))
     if credit is None:
-        _warn(result, "INVALID_CREDIT", "Course row has an unrecognized credit", evidence)
+        _warn(
+            result, "INVALID_CREDIT", "Course row has an unrecognized credit", evidence
+        )
         return
 
     terms = parse_course_terms(_value_at(values, positions["term"]))
@@ -171,7 +222,9 @@ def _parse_course_row(
     if course_code is None:
         _warn(result, "MISSING_COURSE_CODE", "Course row has no course code", evidence)
 
-    progress_text = " ".join([*evidence.section_path, category or "", title.course_name])
+    progress_text = " ".join(
+        [*evidence.section_path, category or "", title.course_name]
+    )
     result.course_candidates.append(
         ParsedCourseCandidate(
             course_code=course_code,
