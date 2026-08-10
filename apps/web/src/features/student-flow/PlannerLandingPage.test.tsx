@@ -13,7 +13,7 @@ import { PlannerLandingPage } from "./PlannerLandingPage";
 
 const feedbackEmail = "duibuqiqinaide@gmail.com";
 const successMessage = "邮箱已复制，可用于提交反馈或 Bug。";
-const failureMessage = `复制失败，请手动使用 ${feedbackEmail}。`;
+const failureMessage = "无法自动复制，请选中邮箱后按 Ctrl+C。";
 
 function installClipboard(writeText: ReturnType<typeof vi.fn>) {
   Object.defineProperty(navigator, "clipboard", {
@@ -71,16 +71,31 @@ describe("PlannerLandingPage", () => {
     expect(onStart).toHaveBeenCalledTimes(1);
   });
 
-  test("copies the feedback email and replaces the toast timer", async () => {
+  test("opens a feedback dialog without copying before explicit confirmation", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    installClipboard(writeText);
+    render(<PlannerLandingPage onStart={vi.fn()} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "反馈 / 报 Bug" }));
+
+    expect(screen.getByRole("dialog", { name: "提交反馈或 Bug" })).toBeVisible();
+    expect(screen.getByRole("textbox", { name: "反馈邮箱" })).toHaveValue(feedbackEmail);
+    expect(screen.getByRole("link", { name: "打开邮箱应用" })).toHaveAttribute(
+      "href",
+      `mailto:${feedbackEmail}?subject=${encodeURIComponent("南农选课辅助指南反馈")}`,
+    );
+    expect(writeText).not.toHaveBeenCalled();
+  });
+
+  test("copies the feedback email from the dialog and replaces the toast timer", async () => {
     vi.useFakeTimers();
     const writeText = vi.fn().mockResolvedValue(undefined);
     installClipboard(writeText);
     render(<PlannerLandingPage onStart={vi.fn()} />);
 
-    const feedbackButton = screen.getByRole("button", {
-      name: "反馈 / 报 Bug",
-    });
-    fireEvent.click(feedbackButton);
+    fireEvent.click(screen.getByRole("button", { name: "反馈 / 报 Bug" }));
+    const copyButton = screen.getByRole("button", { name: "复制邮箱" });
+    fireEvent.click(copyButton);
 
     await act(async () => {
       await Promise.resolve();
@@ -93,7 +108,7 @@ describe("PlannerLandingPage", () => {
     act(() => {
       vi.advanceTimersByTime(2000);
     });
-    fireEvent.click(feedbackButton);
+    fireEvent.click(copyButton);
     await act(async () => {
       await Promise.resolve();
     });
@@ -115,11 +130,23 @@ describe("PlannerLandingPage", () => {
     render(<PlannerLandingPage onStart={vi.fn()} />);
 
     fireEvent.click(screen.getByRole("button", { name: "反馈 / 报 Bug" }));
+    fireEvent.click(screen.getByRole("button", { name: "复制邮箱" }));
     await act(async () => {
       await Promise.resolve();
     });
 
     expect(screen.getByRole("status")).toHaveTextContent(failureMessage);
+    expect(screen.getByRole("textbox", { name: "反馈邮箱" })).toHaveValue(feedbackEmail);
+  });
+
+  test("closes the feedback dialog with its close button", async () => {
+    const user = userEvent.setup();
+    render(<PlannerLandingPage onStart={vi.fn()} />);
+
+    await user.click(screen.getByRole("button", { name: "反馈 / 报 Bug" }));
+    await user.click(screen.getByRole("button", { name: "关闭反馈窗口" }));
+
+    expect(screen.queryByRole("dialog", { name: "提交反馈或 Bug" })).not.toBeInTheDocument();
   });
 
   test("uses a legacy copy fallback when the Clipboard API is unavailable", async () => {
@@ -133,6 +160,7 @@ describe("PlannerLandingPage", () => {
     render(<PlannerLandingPage onStart={vi.fn()} />);
 
     fireEvent.click(screen.getByRole("button", { name: "反馈 / 报 Bug" }));
+    fireEvent.click(screen.getByRole("button", { name: "复制邮箱" }));
     await act(async () => {
       await Promise.resolve();
     });
@@ -149,6 +177,7 @@ describe("PlannerLandingPage", () => {
     const { unmount } = render(<PlannerLandingPage onStart={vi.fn()} />);
 
     fireEvent.click(screen.getByRole("button", { name: "反馈 / 报 Bug" }));
+    fireEvent.click(screen.getByRole("button", { name: "复制邮箱" }));
     await act(async () => {
       await Promise.resolve();
     });

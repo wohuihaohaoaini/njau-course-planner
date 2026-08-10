@@ -3,6 +3,7 @@
 import { ChevronDown, LockKeyhole } from "lucide-react";
 import { useEffect, useRef, useState, type FocusEvent } from "react";
 
+import { PlannerDialog } from "./PlannerDialog";
 import { ThemeToggle } from "./ThemeToggle";
 
 export type StudentFlowStep = "SETUP" | "IMPORT" | "REVIEW" | "ANALYZING" | "RESULT";
@@ -42,13 +43,19 @@ const stepLabels: readonly [StudentFlowStep, string][] = [
   ["RESULT", "结果"],
 ];
 
+const guideSteps = [
+  ["选择培养方案和当前学期", "确定系统需要对照的规则版本。"],
+  ["导入并确认课程", "上传成绩截图后，在最后统一核对识别结果。"],
+  ["查看选课建议", "重点查看学生可自主选择的课程与学期提醒。"],
+] as const;
+
 function MenuColumn({ items }: { items: readonly string[] }) {
   return (
     <div className="planner-dropdown-column">
       {items.map((item) => (
-        <button className="planner-dropdown-item" key={item} type="button">
+        <span className="planner-dropdown-item" key={item}>
           {item}
-        </button>
+        </span>
       ))}
     </div>
   );
@@ -57,10 +64,12 @@ function MenuColumn({ items }: { items: readonly string[] }) {
 export function PlannerNavigation({ step }: { step: StudentFlowStep }) {
   const [persistentMenu, setPersistentMenu] = useState<MenuKey | null>(null);
   const [hoveredMenu, setHoveredMenu] = useState<MenuKey | null>(null);
+  const [guideOpen, setGuideOpen] = useState(false);
   const openMenu = hoveredMenu ?? persistentMenu;
   const navigationRef = useRef<HTMLElement>(null);
   const trainingTriggerRef = useRef<HTMLButtonElement>(null);
   const analysisTriggerRef = useRef<HTMLButtonElement>(null);
+  const guideTriggerRef = useRef<HTMLButtonElement>(null);
   const suppressFocusOpenRef = useRef(false);
   const pointerActivationRef = useRef<{ menu: MenuKey; wasPersistent: boolean } | null>(null);
 
@@ -176,7 +185,14 @@ export function PlannerNavigation({ step }: { step: StudentFlowStep }) {
             );
           })}
           <li className="planner-navigation-menu-group">
-            <button className="planner-navigation-simple" type="button">使用说明</button>
+            <button
+              className="planner-navigation-simple"
+              ref={guideTriggerRef}
+              type="button"
+              onClick={() => setGuideOpen(true)}
+            >
+              使用说明
+            </button>
           </li>
         </ul>
 
@@ -199,6 +215,25 @@ export function PlannerNavigation({ step }: { step: StudentFlowStep }) {
           </li>
         ))}
       </ol>
+      <PlannerDialog
+        closeLabel="关闭使用说明"
+        eyebrow="三步完成"
+        onClose={() => setGuideOpen(false)}
+        open={guideOpen}
+        returnFocusRef={guideTriggerRef}
+        title="使用说明"
+        titleId="usage-guide-title"
+      >
+        <ol className="planner-guide-list">
+          {guideSteps.map(([title, description]) => (
+            <li key={title}>
+              <strong>{title}</strong>
+              <span>{description}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="planner-dialog-description">本工具只用于规划参考，最终结果以学校培养方案和选课系统为准。</p>
+      </PlannerDialog>
     </nav>
   );
 }

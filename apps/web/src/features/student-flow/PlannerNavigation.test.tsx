@@ -37,7 +37,8 @@ describe("PlannerNavigation", () => {
     expect(panel).toBeVisible();
     expect(panel).toHaveAttribute("data-align", "end");
     for (const label of ["方案导入", "课程体系", "毕业要求", "通识教育要求", "培养方案建议修读"]) {
-      expect(within(panel as HTMLElement).getByRole("button", { name: label })).toBeVisible();
+      expect(within(panel as HTMLElement).getByText(label)).toBeVisible();
+      expect(within(panel as HTMLElement).queryByRole("button", { name: label })).not.toBeInTheDocument();
     }
     for (const button of screen.getAllByRole("button")) {
       expect(button).toHaveAttribute("type", "button");
@@ -79,7 +80,7 @@ describe("PlannerNavigation", () => {
     expect(trigger).toHaveAttribute("aria-expanded", "true");
   });
 
-  test("opens on focus and Escape from an item closes the menu and restores trigger focus", async () => {
+  test("opens on focus and Escape closes the menu and restores trigger focus", async () => {
     const user = userEvent.setup();
     render(<PlannerNavigation step="REVIEW" />);
     const trigger = screen.getByRole("button", { name: "培养方案" });
@@ -87,8 +88,7 @@ describe("PlannerNavigation", () => {
     await user.tab();
     expect(trigger).toHaveFocus();
     expect(trigger).toHaveAttribute("aria-expanded", "true");
-    const item = screen.getByRole("button", { name: "课程体系" });
-    item.focus();
+    trigger.focus();
     await user.keyboard("{Escape}");
 
     expect(trigger).toHaveAttribute("aria-expanded", "false");
@@ -106,9 +106,9 @@ describe("PlannerNavigation", () => {
 
     expect(trainingTrigger).toHaveAttribute("aria-expanded", "false");
     expect(analysisTrigger).toHaveAttribute("aria-expanded", "true");
-    expect(screen.queryByRole("button", { name: "方案导入" })).not.toBeInTheDocument();
+    expect(screen.queryByText("方案导入")).not.toBeInTheDocument();
     for (const label of ["导入成绩截图", "统一检查课程", "生成选课建议", "公共课程目录", "专业选修课", "规则说明"]) {
-      expect(screen.getByRole("button", { name: label })).toBeVisible();
+      expect(screen.getByText(label)).toBeVisible();
     }
   });
 
@@ -159,5 +159,17 @@ describe("PlannerNavigation", () => {
     render(<PlannerNavigation step="SETUP" />);
 
     expect(screen.getByLabelText("课程数据仅在当前浏览器中处理")).toBeVisible();
+  });
+
+  test("opens and closes a real usage guide", async () => {
+    const user = userEvent.setup();
+    render(<PlannerNavigation step="SETUP" />);
+
+    await user.click(screen.getByRole("button", { name: "使用说明" }));
+    expect(screen.getByRole("dialog", { name: "使用说明" })).toBeVisible();
+    expect(screen.getByText("选择培养方案和当前学期")).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "关闭使用说明" }));
+    expect(screen.queryByRole("dialog", { name: "使用说明" })).not.toBeInTheDocument();
   });
 });

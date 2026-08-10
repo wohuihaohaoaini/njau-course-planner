@@ -3,28 +3,11 @@
 import { Bug } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { FeedbackDialog } from "./FeedbackDialog";
 import { ThemeToggle } from "./ThemeToggle";
 
 
-const feedbackEmail = "duibuqiqinaide@gmail.com";
 const toastDurationMs = 2500;
-
-function copyTextWithLegacyFallback(text: string) {
-  const textarea = document.createElement("textarea");
-  textarea.value = text;
-  textarea.readOnly = true;
-  textarea.style.position = "fixed";
-  textarea.style.opacity = "0";
-  document.body.appendChild(textarea);
-  textarea.select();
-  textarea.setSelectionRange(0, text.length);
-
-  try {
-    return document.execCommand?.("copy") ?? false;
-  } finally {
-    textarea.remove();
-  }
-}
 
 export type PlannerLandingPageProps = {
   onStart: () => void;
@@ -34,7 +17,9 @@ export function PlannerLandingPage({
   onStart,
 }: PlannerLandingPageProps) {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const toastTimerRef = useRef<number | null>(null);
+  const feedbackButtonRef = useRef<HTMLButtonElement>(null);
 
   function replaceToast(message: string) {
     if (toastTimerRef.current !== null) {
@@ -48,27 +33,10 @@ export function PlannerLandingPage({
     }, toastDurationMs);
   }
 
-  async function copyFeedbackEmail() {
-    let copied = false;
-
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(feedbackEmail);
-        copied = true;
-      }
-    } catch {
-      // Some browsers expose the Clipboard API but reject it on HTTP pages.
-    }
-
-    if (!copied) {
-      copied = copyTextWithLegacyFallback(feedbackEmail);
-    }
-
-    if (copied) {
-      replaceToast("邮箱已复制，可用于提交反馈或 Bug。");
-    } else {
-      replaceToast(`复制失败，请手动使用 ${feedbackEmail}。`);
-    }
+  function handleCopyResult(copied: boolean) {
+    replaceToast(copied
+      ? "邮箱已复制，可用于提交反馈或 Bug。"
+      : "无法自动复制，请选中邮箱后按 Ctrl+C。");
   }
 
   useEffect(() => {
@@ -87,8 +55,9 @@ export function PlannerLandingPage({
           <ThemeToggle />
           <button
             className="planner-landing-feedback"
+            ref={feedbackButtonRef}
             type="button"
-            onClick={copyFeedbackEmail}
+            onClick={() => setFeedbackOpen(true)}
           >
             <Bug aria-hidden="true" />
             反馈 / 报 Bug
@@ -114,6 +83,12 @@ export function PlannerLandingPage({
           </p>
         </div>
       </main>
+      <FeedbackDialog
+        onClose={() => setFeedbackOpen(false)}
+        onCopyResult={handleCopyResult}
+        open={feedbackOpen}
+        returnFocusRef={feedbackButtonRef}
+      />
       {toastMessage ? (
         <div
           className="planner-landing-toast"
